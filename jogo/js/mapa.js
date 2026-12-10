@@ -5,7 +5,7 @@ import { sfx } from './sound.js';
 export const PLACES = [
   { id: 'superquadra', name: 'Superquadra', icon: '🏢', color: '#2f7de1', at: [868, 655] },
   { id: 'esplanada', name: 'Esplanada', icon: '🏛️', color: '#14984a', at: [1225, 450] },
-  { id: 'catedral', name: 'Catedral', icon: '⛪', color: '#8a5bd6', at: [1005, 330] },
+  { id: 'catedral', name: 'Catedral', icon: '⛪', color: '#8a5bd6', at: [1005, 560] },
   { id: 'lago', name: 'Lago Paranoá', icon: '⛵', color: '#0e8fc9', at: [1410, 770] },
   { id: 'agua-mineral', name: 'Água Mineral', icon: '🚲', color: '#c0582f', at: [300, 190] },
   { id: 'torre', name: 'Torre de TV', icon: '🗼', color: '#e63946', at: [560, 340] },
