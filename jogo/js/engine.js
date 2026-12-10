@@ -31,7 +31,9 @@ export async function startScene(scene) {
   const app = new Application();
   await app.init({ resizeTo: window, background: '#8fd0f6', antialias: true, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, 2) });
   document.getElementById('game').appendChild(app.canvas);
-  await loadAll('./assets/', (p) => { bar.style.width = `${Math.round(p * 90)}%`; });
+  const gl = app.renderer.gl;
+  const maxTex = Math.min(4096, gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096);
+  await loadAll('./assets/', (p) => { bar.style.width = `${Math.round(p * 90)}%`; }, maxTex);
 
   // ----------------------------------------------------------------- camadas
   const sky = new Container();

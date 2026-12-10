@@ -5,7 +5,10 @@ import { Assets, Sprite } from 'pixi.js';
 let manifest = {};
 const textures = {};
 
-export async function loadAll(base, onProgress) {
+// `maxSize`: maior imagem que a placa de vídeo aceita. Tablets costumam aceitar só 4096 px;
+// acima disso a imagem fica PRETA. Os fundos largos (3400 de largura) são rasterizados
+// numa resolução menor para caber.
+export async function loadAll(base, onProgress, maxSize = 4096) {
   manifest = await (await fetch(`${base}manifest.json`)).json();
   const queue = Object.keys(manifest);
   const total = queue.length;
@@ -14,7 +17,7 @@ export async function loadAll(base, onProgress) {
   const loadOne = async (name) => {
     for (let attempt = 1; ; attempt++) {
       try {
-        return await Assets.load({ src: `${base}${name}.svg`, data: { resolution: manifest[name].res || 2 } });
+        return await Assets.load({ src: `${base}${name}.svg`, data: { resolution: Math.min(manifest[name].res || 2, (maxSize - 2) / Math.max(manifest[name].w, manifest[name].h)) } });
       } catch (err) {
         if (attempt >= 4) throw err;
         await new Promise((r) => setTimeout(r, 250 * attempt));
