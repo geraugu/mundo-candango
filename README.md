@@ -257,3 +257,14 @@ O caiaque é criado com `ctx.addBoat(x, y, cor, área)` e funciona como a bicicl
 - **Na cúpula (porta "Entrar"):** céu estrelado com o Cruzeiro do Sul. O projetor faz o céu girar e liga as linhas da constelação. Os 8 planetas giram em volta do Sol; tocar num planeta mostra o nome dele. Há poltronas para sentar.
 
 **Comer e beber:** quem segura comida leva à boca e come em 3 mordidas (pipoca, picolé, pastel). Bebida (caldo de cana) é em 3 goles. Tocar na criança dá uma mordida na hora.
+
+**Editar o personagem:** toque na criança e depois no ✏️. Abre uma tela só de edição, com a criança grande à esquerda mostrando ao vivo como vai ficar, e as opções separadas em abas:
+
+- **Rosto:** pele, olhos (redondos, grandes, feliz, estrela) e boca (sorriso, dentes, língua, surpresa).
+- **Cabelo:** penteado e cor.
+- **Roupa:** Brasil, camiseta, basquete, vôlei, vestido ou macacão, com a cor da camisa ou do vestido. Também tem a parte de baixo (short, calça ou saia) e a cor dela.
+- **Casaco:** jaqueta ou moletom, com cor.
+- **Calçados:** tênis, bota, sandália ou galocha, com cor.
+- **Acessórios:** na cabeça (laço, boné, tiara, chapéu, coroa), óculos (redondo, de sol, coração) e bolsa (pochete, bolsa, mochila).
+
+O botão 🎲 Sortear monta um visual surpresa. As peças tingíveis são desenhadas em cinza no `tools/gen-poc-assets.mjs` (seção GUARDA-ROUPA) e o jogo pinta com a cor escolhida.

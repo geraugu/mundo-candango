@@ -3,7 +3,7 @@
 // Cada cena (js/scenes/*.js) só descreve o cenário e chama as funções deste contexto.
 import { Application, Container, Graphics, Sprite, Text, Texture, ColorMatrixFilter, Rectangle } from 'pixi.js';
 import { loadAll, sprite } from './assets.js';
-import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, OUTFITS, ACCESSORIES, HIP_Y } from './rig.js';
+import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, HIP_Y, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS } from './rig.js';
 import { Animal, loadFrames } from './animal.js';
 import { sfx } from './sound.js';
 
@@ -853,15 +853,11 @@ export async function startScene(scene) {
 
   // ----------------------------------------------------------- interface HTML
   const panel = document.getElementById('panel');
-  let editing = false;                 // painel de mudar o visual aberto?
   function select(c) {
-    if (selected !== c) editing = false;
     selected = c;
     for (const x of chars) x.selected = x === c;
     renderPanel();
   }
-  const chips = (key, entries, cur) => entries.map(([v, label]) => `<button class="chip ${cur === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${label}</button>`).join('');
-  const swatches = (key, colors, cur) => colors.map((c) => `<button class="sw ${cur === c ? 'on' : ''}" style="background:${c}" data-k="${key}" data-v="${c}" aria-label="${c}"></button>`).join('');
   // painel fica do lado oposto ao personagem, para não cobrir ele
   let panelRight = false;
   function placePanel() {
@@ -873,28 +869,127 @@ export async function startScene(scene) {
     panel.classList.toggle('right', panelRight);
   }
   function renderPanel() {
-    if (!selected) { panel.hidden = true; return; }
-    const L = selected.look;
+    if (!selected || editor.open) { panel.hidden = true; return; }
     const hint = selected.seat?.kind === 'boat' ? 'toque na água para remar' : selected.seat?.kind === 'bike' ? 'toque no chão para pedalar' : selected.swim ? 'toque no chão para sair da água' : 'toque no chão para andar';
     panel.hidden = false;
-    const head = `<div class="ph"><strong>${selected.name}</strong><span>${hint}</span><button class="x edit ${editing ? 'on' : ''}" data-edit aria-label="Mudar o visual">✏️</button><button class="x" data-close aria-label="Fechar">✕</button></div>`;
-    panel.classList.toggle('small', !editing);
-    if (!editing) { panel.innerHTML = head; return; }
-    panel.innerHTML = `${head}
-      <div class="row"><b>Pele</b>${swatches('skin', SKINS, L.skin)}</div>
-      <div class="row"><b>Cabelo</b>${swatches('hairColor', HAIR_COLORS, L.hairColor)}</div>
-      <div class="row">${chips('hairStyle', Object.entries(HAIR_STYLES).map(([k, v]) => [k, v.label]), L.hairStyle)}</div>
-      <div class="row">${chips('outfit', Object.entries(OUTFITS).map(([k, v]) => [k, v.label]), L.outfit)}${chips('accessory', Object.entries(ACCESSORIES).map(([k, v]) => [k, v.label]), L.accessory)}</div>`;
+    panel.classList.add('small');
+    panel.innerHTML = `<div class="ph"><strong>${selected.name}</strong><span>${hint}</span><button class="x edit" data-edit aria-label="Mudar o visual">✏️</button><button class="x" data-close aria-label="Fechar">✕</button></div>`;
   }
   panel.addEventListener('click', (e) => {
-    if (e.target.closest('[data-edit]')) { editing = !editing; sfx.pop(); renderPanel(); return; }
-    if (e.target.closest('[data-close]')) { selected = null; chars.forEach((c) => { c.selected = false; }); renderPanel(); return; }
-    const b = e.target.closest('[data-k]');
-    if (!b || !selected) return;
-    selected.setLook({ [b.dataset.k]: b.dataset.v });
-    saveLook(selected.name, selected.look);
-    sfx.pop();
+    if (e.target.closest('[data-edit]')) { sfx.pop(); openEditor(selected); return; }
+    if (e.target.closest('[data-close]')) { selected = null; chars.forEach((c) => { c.selected = false; }); renderPanel(); }
+  });
+
+  // ------------------------------------------------------- tela de edição
+  // Ocupa a tela toda: o personagem grande à esquerda (prévia ao vivo) e as
+  // opções separadas em grupos à direita.
+  const opts = (o) => Object.entries(o).map(([k, v]) => [k, v.label]);
+  const noBottom = (L) => !TOPS[L.top]?.skirt && !TOPS[L.top]?.leg;
+  const EDIT_GROUPS = [
+    { label: '😊 Rosto', rows: [
+      { label: 'Pele', key: 'skin', colors: SKINS },
+      { label: 'Olhos', key: 'eyes', options: opts(EYES) },
+      { label: 'Boca', key: 'mouth', options: opts(MOUTHS) },
+    ] },
+    { label: '💇 Cabelo', rows: [
+      { label: 'Penteado', key: 'hairStyle', options: opts(HAIR_STYLES) },
+      { label: 'Cor do cabelo', key: 'hairColor', colors: HAIR_COLORS },
+    ] },
+    { label: '👕 Roupa', rows: [
+      { label: 'Camisa ou vestido', key: 'top', options: opts(TOPS) },
+      { label: (L) => (L.top === 'vestido' ? 'Cor do vestido' : 'Cor da camisa'), key: 'topColor', colors: CLOTH_COLORS, show: (L) => !TOPS[L.top]?.fixed },
+      { label: 'Parte de baixo', key: 'bottom', options: opts(BOTTOMS), show: noBottom },
+      { label: 'Cor da parte de baixo', key: 'bottomColor', colors: CLOTH_COLORS, show: noBottom },
+    ] },
+    { label: '🧥 Casaco', rows: [
+      { label: 'Casaco', key: 'jacket', options: opts(JACKETS) },
+      { label: 'Cor do casaco', key: 'jacketColor', colors: CLOTH_COLORS, show: (L) => L.jacket !== 'nenhum' },
+    ] },
+    { label: '👟 Calçados', rows: [
+      { label: 'Calçado', key: 'shoes', options: opts(SHOES) },
+      { label: 'Cor do calçado', key: 'shoeColor', colors: CLOTH_COLORS },
+    ] },
+    { label: '🎒 Acessórios', rows: [
+      { label: 'Na cabeça', key: 'accessory', options: opts(ACCESSORIES) },
+      { label: 'Óculos', key: 'glasses', options: opts(GLASSES) },
+      { label: 'Bolsa', key: 'bag', options: opts(BAGS) },
+    ] },
+  ];
+  const edEl = document.createElement('div');
+  edEl.id = 'editor';
+  edEl.hidden = true;
+  edEl.innerHTML = `<div class="ed-left"><div class="ed-name"></div><div class="ed-prev"></div>
+      <div class="ed-actions"><button class="btn" data-rand>🎲 Sortear</button><button class="btn ok" data-done>✅ Pronto</button></div></div>
+    <div class="ed-right"><div class="ed-tabs"></div><div class="ed-rows"></div></div>`;
+  document.body.appendChild(edEl);
+  const editor = { open: false, who: null, tab: 0, prev: null, doll: null };
+  async function openEditor(c) {
+    if (!c) return;
+    editor.open = true;
+    editor.who = c;
+    edEl.hidden = false;
+    panel.hidden = true;
+    edEl.querySelector('.ed-name').textContent = c.name;
+    if (!editor.prev) {
+      const pa = new Application();
+      await pa.init({ width: 320, height: 400, backgroundAlpha: 0, antialias: true, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, 2) });
+      edEl.querySelector('.ed-prev').appendChild(pa.canvas);
+      pa.ticker.add((t) => editor.doll?.update(t.deltaMS / 1000));
+      editor.prev = pa;
+    }
+    editor.prev.ticker.start();
+    editor.doll?.root.destroy({ children: true });
+    editor.doll = new Character(c.name, { ...c.look }, 160, 385);
+    editor.doll.size = 1.45;
+    editor.prev.stage.addChild(editor.doll.root);
+    renderEditor();
+  }
+  function closeEditor() {
+    editor.open = false;
+    edEl.hidden = true;
+    editor.prev?.ticker.stop();
+    sfx.magic();
+    editor.who?.cheer();
     renderPanel();
+  }
+  function renderEditor() {
+    const L = editor.who.look;
+    edEl.querySelector('.ed-tabs').innerHTML = EDIT_GROUPS.map((g, i) => `<button class="tab ${i === editor.tab ? 'on' : ''}" data-tab="${i}">${g.label}</button>`).join('');
+    edEl.querySelector('.ed-rows').innerHTML = EDIT_GROUPS[editor.tab].rows.filter((r) => !r.show || r.show(L)).map((r) => {
+      const label = typeof r.label === 'function' ? r.label(L) : r.label;
+      const body = r.colors
+        ? r.colors.map((c) => `<button class="sw ${L[r.key] === c ? 'on' : ''}" style="background:${c}" data-k="${r.key}" data-v="${c}" aria-label="${c}"></button>`).join('')
+        : r.options.map(([v, l]) => `<button class="chip ${L[r.key] === v ? 'on' : ''}" data-k="${r.key}" data-v="${v}">${l}</button>`).join('');
+      return `<div class="ed-row"><b>${label}</b><div class="ed-opts">${body}</div></div>`;
+    }).join('');
+  }
+  function applyLook(patch) {
+    const c = editor.who;
+    c.setLook(patch);
+    saveLook(c.name, c.look);
+    editor.doll.setLook(patch);
+    editor.doll.cheer();
+    sfx.pop();
+    renderEditor();
+  }
+  edEl.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-tab]');
+    if (t) { editor.tab = Number(t.dataset.tab); sfx.click(); renderEditor(); return; }
+    if (e.target.closest('[data-done]')) { closeEditor(); return; }
+    if (e.target.closest('[data-rand]')) {
+      const pick = (a) => a[Math.floor(Math.random() * a.length)];
+      const keys = (o) => Object.keys(o);
+      applyLook({
+        eyes: pick(keys(EYES)), mouth: pick(keys(MOUTHS)), hairStyle: pick(keys(HAIR_STYLES)), hairColor: pick(HAIR_COLORS),
+        top: pick(keys(TOPS)), topColor: pick(CLOTH_COLORS), bottom: pick(keys(BOTTOMS)), bottomColor: pick(CLOTH_COLORS),
+        jacket: Math.random() < 0.3 ? pick(keys(JACKETS)) : 'nenhum', jacketColor: pick(CLOTH_COLORS),
+        shoes: pick(keys(SHOES)), shoeColor: pick(CLOTH_COLORS),
+        accessory: pick(keys(ACCESSORIES)), glasses: Math.random() < 0.4 ? pick(keys(GLASSES)) : 'nenhum', bag: Math.random() < 0.4 ? pick(keys(BAGS)) : 'nenhum',
+      });
+      return;
+    }
+    const b = e.target.closest('[data-k]');
+    if (b) applyLook({ [b.dataset.k]: b.dataset.v });
   });
 
   document.getElementById('night').addEventListener('click', (e) => {

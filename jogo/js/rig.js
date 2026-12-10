@@ -11,15 +11,80 @@ export const HAIR_STYLES = {
   chiquinhas: { label: 'Maria-chiquinha', back: 'hair_chiquinhas_back', front: 'hair_chiquinhas_front' },
   longo: { label: 'Longo', back: 'hair_longo_back', front: 'hair_longo_front' },
 };
-export const OUTFITS = {
-  brasil: { label: 'Camisa do Brasil', torso: 'outfit_brasil_torso', sleeve: 'outfit_brasil_sleeve', leg: 'outfit_brasil_leg', shoe: 'shoe_tenis' },
-  candango: { label: 'Macacão de obra', torso: 'outfit_candango_torso', sleeve: 'outfit_candango_sleeve', leg: 'outfit_candango_leg', shoe: 'shoe_bota' },
+// Guarda-roupa. Peças com `tint` levam a cor escolhida; `det` é o detalhe por cima (cor própria).
+export const CLOTH_COLORS = ['#e63946', '#f28c28', '#ffd23f', '#3fae6a', '#2f8fd6', '#1f3a8a', '#8888c2', '#ff8fb1', '#ffffff', '#3b3b4a'];
+export const TOPS = {
+  brasil: { label: '🇧🇷 Brasil', torso: 'top_brasil', sleeve: 'outfit_brasil_sleeve', fixed: true },
+  camiseta: { label: '👕 Camiseta', torso: 'top_camiseta', sleeve: 'sleeve_curta' },
+  basquete: { label: '🏀 Basquete', torso: 'top_basquete', det: 'top_basquete_det' },
+  volei: { label: '🏐 Vôlei', torso: 'top_volei', det: 'top_volei_det', sleeve: 'sleeve_curta' },
+  vestido: { label: '👗 Vestido', torso: 'top_vestido', det: 'top_vestido_det', skirt: 'saia_vestido' },
+  macacao: { label: '👷 Macacão', torso: 'outfit_candango_torso', sleeve: 'outfit_candango_sleeve', leg: 'outfit_candango_leg', fixed: true },
+};
+export const JACKETS = {
+  nenhum: { label: 'Sem casaco' },
+  jaqueta: { label: '🧥 Jaqueta', torso: 'casaco_jaqueta', det: 'casaco_jaqueta_det', sleeve: 'sleeve_longa' },
+  moletom: { label: '🧶 Moletom', torso: 'casaco_moletom', det: 'casaco_moletom_det', sleeve: 'sleeve_longa' },
+};
+export const BOTTOMS = {
+  short: { label: '🩳 Short', leg: 'bottom_short_leg', waist: 'bottom_waist' },
+  calca: { label: '👖 Calça', leg: 'bottom_calca_leg', waist: 'bottom_waist' },
+  saia: { label: '🩰 Saia', skirt: 'saia_curta', waist: 'bottom_waist' },
+};
+export const SHOES = {
+  tenis: { label: '👟 Tênis', file: 'shoe_tenis2', det: 'shoe_tenis2_det' },
+  bota: { label: '🥾 Bota', file: 'shoe_bota2', det: 'shoe_bota2_det' },
+  sandalia: { label: '🩴 Sandália', file: 'shoe_sandalia', det: 'shoe_sandalia_det' },
+  galocha: { label: '☔ Galocha', file: 'shoe_galocha' },
+};
+export const EYES = {
+  redondo: { label: '👀 Redondos', file: 'face_eyes_open' },
+  grandes: { label: '🥺 Grandes', file: 'face_eyes_grandes' },
+  feliz: { label: '😊 Feliz', file: 'face_eyes_feliz' },
+  estrela: { label: '🤩 Estrela', file: 'face_eyes_estrela' },
+};
+export const MOUTHS = {
+  sorriso: { label: '🙂 Sorriso', file: 'face_mouth_smile' },
+  dentes: { label: '😁 Dentes', file: 'face_mouth_dentes' },
+  lingua: { label: '😛 Língua', file: 'face_mouth_lingua' },
+  o: { label: '😮 Surpresa', file: 'face_mouth_o' },
 };
 export const ACCESSORIES = {
-  nenhum: { label: 'Nenhum' },
-  laco: { label: 'Laço', file: 'acc_laco' },
-  bone: { label: 'Boné', file: 'acc_bone' },
+  nenhum: { label: 'Nada' },
+  laco: { label: '🎀 Laço', file: 'acc_laco' },
+  bone: { label: '🧢 Boné', file: 'acc_bone' },
+  tiara: { label: '💐 Tiara', file: 'acc_tiara' },
+  chapeu: { label: '👒 Chapéu', file: 'acc_chapeu' },
+  coroa: { label: '👑 Coroa', file: 'acc_coroa' },
 };
+export const GLASSES = {
+  nenhum: { label: 'Sem óculos' },
+  redondo: { label: '👓 Redondo', file: 'acc_oculos_redondo' },
+  sol: { label: '🕶️ De sol', file: 'acc_oculos_sol' },
+  coracao: { label: '💖 Coração', file: 'acc_oculos_coracao' },
+};
+export const BAGS = {
+  nenhum: { label: 'Sem bolsa' },
+  pochete: { label: '👝 Pochete', front: 'bag_pochete' },
+  bolsa: { label: '👜 Bolsa', front: 'bag_bolsa' },
+  mochila: { label: '🎒 Mochila', back: 'bag_mochila', front: 'bag_mochila_alca' },
+};
+// compatibilidade com o visual antigo ({ outfit: 'brasil' | 'candango' })
+export const OUTFITS = { brasil: { label: 'Camisa do Brasil' }, candango: { label: 'Macacão de obra' } };
+export const DEFAULT_LOOK = {
+  hairStyle: 'curto', eyes: 'redondo', mouth: 'sorriso', top: 'camiseta', topColor: '#2f8fd6',
+  jacket: 'nenhum', jacketColor: '#e63946', bottom: 'short', bottomColor: '#2457c9', shoes: 'tenis', shoeColor: '#ffffff',
+  accessory: 'nenhum', glasses: 'nenhum', bag: 'nenhum',
+};
+export function normalizeLook(look) {
+  const L = { ...DEFAULT_LOOK, ...look };
+  if (look.outfit && !look.top) {
+    L.top = look.outfit === 'candango' ? 'macacao' : 'brasil';
+    if (look.outfit === 'candango') L.shoes = 'bota', L.shoeColor = '#7a4a26';
+  }
+  delete L.outfit;
+  return L;
+}
 
 // Pivôs (em pixels de cada arquivo de arte)
 const HEAD = [80, 146];
@@ -37,7 +102,7 @@ const hex = (c) => parseInt(c.slice(1), 16);
 export class Character {
   constructor(name, look, x, y) {
     this.name = name;
-    this.look = { hairStyle: 'curto', outfit: 'brasil', accessory: 'nenhum', ...look };
+    this.look = normalizeLook(look);
     this.size = 0.95;
     this.facing = 1;
     this.root = new Container();
@@ -73,7 +138,7 @@ export class Character {
   }
 
   setLook(patch) {
-    Object.assign(this.look, patch);
+    this.look = normalizeLook({ ...this.look, ...patch });
     this.build();
   }
 
@@ -83,10 +148,17 @@ export class Character {
     for (const c of this.body.removeChildren()) c.destroy({ children: true });
 
     const L = this.look;
-    const o = OUTFITS[L.outfit] || OUTFITS.brasil;
+    const top = TOPS[L.top] || TOPS.camiseta;
+    const jacket = JACKETS[L.jacket] || JACKETS.nenhum;
+    const bottom = top.skirt || top.leg ? null : (BOTTOMS[L.bottom] || BOTTOMS.short);
+    const shoe = SHOES[L.shoes] || SHOES.tenis;
+    const bag = BAGS[L.bag] || BAGS.nenhum;
     const h = HAIR_STYLES[L.hairStyle] || HAIR_STYLES.curto;
     const skin = hex(L.skin);
     const hair = hex(L.hairColor);
+    const topTint = top.fixed ? undefined : hex(L.topColor);
+    const jacketTint = hex(L.jacketColor);
+    const bottomTint = hex(L.bottomColor);
     const part = (name, [px, py], tint) => {
       const s = spriteAt(name, px, py);
       s.eventMode = 'none'; // o toque é tratado pela camada `hit`; partes passivas "engoliriam" o toque no item
@@ -98,20 +170,40 @@ export class Character {
     this.headBack.y = NECK_Y;
     if (h.back) this.headBack.addChild(part(h.back, HEAD, hair));
 
+    const backpack = new Container();
+    if (bag.back) { const b = part(bag.back, [55, 80]); b.y = -48; backpack.addChild(b); }
+
     this.legs = [-1, 1].map((side) => {
       const c = new Container();
       c.position.set(side * HIP[0], HIP[1]);
-      c.addChild(part('leg_skin', LEG, skin), part(o.leg, LEG), part(o.shoe, LEG));
+      c.addChild(part('leg_skin', LEG, skin));
+      if (top.leg) c.addChild(part(top.leg, LEG));
+      else if (bottom?.leg) c.addChild(part(bottom.leg, LEG, bottomTint));
+      c.addChild(part(shoe.file, LEG, hex(L.shoeColor)));
+      if (shoe.det) c.addChild(part(shoe.det, LEG));
       return c;
     });
 
-    this.torso = part(o.torso, TORSO);
+    // cintura (short/calça/saia) atrás da camisa; saia/vestido na frente das pernas
+    const lower = new Container();
+    if (bottom?.waist) { const w = part(bottom.waist, TORSO, bottomTint); w.y = -48; lower.addChild(w); }
+    const skirtFile = top.skirt || bottom?.skirt;
+    if (skirtFile) { const sk = part(skirtFile, [60, 4], top.skirt ? topTint : bottomTint); sk.y = -54; lower.addChild(sk); }
+
+    this.torso = new Container();
     this.torso.y = -48;
+    this.torso.addChild(part(top.torso, TORSO, topTint));
+    if (top.det) this.torso.addChild(part(top.det, TORSO));
+    if (jacket.torso) this.torso.addChild(part(jacket.torso, TORSO, jacketTint));
+    if (jacket.det) this.torso.addChild(part(jacket.det, TORSO));
+    if (bag.front) this.torso.addChild(part(bag.front, TORSO));
 
     this.arms = [-1, 1].map((side) => {
       const c = new Container();
       c.position.set(side * SHOULDER[0], SHOULDER[1]);
-      c.addChild(part('arm_skin', ARM, skin), part(o.sleeve, ARM));
+      c.addChild(part('arm_skin', ARM, skin));
+      if (top.sleeve) c.addChild(part(top.sleeve, ARM, topTint));
+      if (jacket.sleeve) c.addChild(part(jacket.sleeve, ARM, jacketTint));
       c.hand = new Container();
       c.hand.y = 51;
       c.addChild(c.hand);
@@ -120,15 +212,17 @@ export class Character {
 
     this.head = new Container();
     this.head.y = NECK_Y;
-    this.eyesOpen = part('face_eyes_open', HEAD);
+    this.eyesOpen = part((EYES[L.eyes] || EYES.redondo).file, HEAD);
     this.eyesClosed = part('face_eyes_closed', HEAD);
-    this.mouthSmile = part('face_mouth_smile', HEAD);
+    this.mouthSmile = part((MOUTHS[L.mouth] || MOUTHS.sorriso).file, HEAD);
     this.mouthOpen = part('face_mouth_open', HEAD);
     this.head.addChild(part('head_skin', HEAD, skin), this.eyesOpen, this.eyesClosed, this.mouthSmile, this.mouthOpen, part(h.front, HEAD, hair));
+    const gl = GLASSES[L.glasses];
+    if (gl?.file) this.head.addChild(part(gl.file, HEAD));
     const acc = ACCESSORIES[L.accessory];
     if (acc?.file) this.head.addChild(part(acc.file, HEAD));
 
-    this.body.addChild(this.headBack, this.legs[0], this.legs[1], this.torso, this.arms[0], this.arms[1], this.head);
+    this.body.addChild(backpack, this.headBack, this.legs[0], this.legs[1], lower, this.torso, this.arms[0], this.arms[1], this.head);
     if (held) this.arms[1].hand.addChild(held);
   }
 

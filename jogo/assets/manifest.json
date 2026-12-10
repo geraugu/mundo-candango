@@ -888,5 +888,215 @@
   "w": 150,
   "h": 170,
   "res": 2
+ },
+ "top_camiseta": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_basquete": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_basquete_det": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_volei": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_volei_det": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_vestido": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_vestido_det": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_brasil": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "sleeve_curta": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "casaco_jaqueta": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "casaco_jaqueta_det": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "casaco_moletom": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "casaco_moletom_det": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "sleeve_longa": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "bottom_waist": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "bottom_short_leg": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "bottom_calca_leg": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "saia_curta": {
+  "w": 120,
+  "h": 64,
+  "res": 3
+ },
+ "saia_vestido": {
+  "w": 120,
+  "h": 64,
+  "res": 3
+ },
+ "shoe_tenis2": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "shoe_tenis2_det": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "shoe_bota2": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "shoe_bota2_det": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "shoe_sandalia": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "shoe_sandalia_det": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "shoe_galocha": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "face_eyes_grandes": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "face_eyes_feliz": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "face_eyes_estrela": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "face_mouth_dentes": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "face_mouth_lingua": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "face_mouth_o": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "acc_oculos_redondo": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "acc_oculos_sol": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "acc_oculos_coracao": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "acc_tiara": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "acc_chapeu": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "acc_coroa": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "bag_pochete": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "bag_bolsa": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "bag_mochila": {
+  "w": 110,
+  "h": 92,
+  "res": 3
+ },
+ "bag_mochila_alca": {
+  "w": 90,
+  "h": 84,
+  "res": 3
  }
 }

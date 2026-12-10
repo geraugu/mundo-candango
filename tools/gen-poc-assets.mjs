@@ -1386,5 +1386,104 @@ out('pc_projetor', 300, 320, `<rect x="130" y="150" width="40" height="170" fill
 out('pc_poltrona', 150, 170, `<path d="M20 20 Q10 10 24 6 L70 0 Q84 0 84 14 L90 100 L140 104 Q150 106 148 120 L146 140 L20 140Z" fill="#3a5ab0" stroke="#1f2a5a" stroke-width="5" stroke-linejoin="round"/>
   <rect x="60" y="140" width="20" height="30" fill="#2b2b3a"/>`, '', 2);
 
+// ===================================================================== GUARDA-ROUPA
+// Peças "tingíveis" (cinza-claro + contorno cinza): o jogo pinta com a cor escolhida.
+// Os detalhes (_det) têm cor própria e ficam por cima, sem tingir.
+{
+  const G = lin('g', [[0, '#ffffff'], [1, '#d4d4d4']]);
+  const GS = lin('g', [[0, '#ffffff'], [1, '#d4d4d4']], 1, 0);
+  const OL = '#707070';
+  const st = `stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
+  const SHIRT = 'M16 8 Q45 1 74 8 Q86 12 86 28 L84 70 Q45 78 6 70 L4 28 Q4 12 16 8Z';
+  const shade = '<path d="M70 12 Q84 16 84 30 L82 68 Q76 70 70 71Z" fill="#000" opacity=".07"/>';
+  // Tronco 90x84 (pivô 45,74)
+  out('top_camiseta', 90, 84, `<path d="${SHIRT}" fill="url(#g)" ${st}/>${shade}<path d="M32 6 Q45 16 58 6" stroke="${OL}" stroke-width="3" fill="none"/>`, G);
+  out('top_basquete', 90, 84, `<path d="M26 5 Q45 18 64 5 L72 7 Q80 22 84 36 L84 72 Q45 79 6 72 L6 36 Q10 22 18 7Z" fill="url(#g)" ${st}/>${shade}`, G);
+  out('top_basquete_det', 90, 84, `<path d="M26 5 Q45 18 64 5" stroke="#fff" stroke-width="4" fill="none"/><path d="M18 8 Q10 22 7 36 M72 8 Q80 22 83 36" stroke="#fff" stroke-width="4" fill="none"/>
+    <text x="45" y="60" font-size="26" font-weight="900" text-anchor="middle" fill="#fff" stroke="#2b2340" stroke-width="1.5" font-family="Arial, sans-serif">23</text>`);
+  out('top_volei', 90, 84, `<path d="${SHIRT}" fill="url(#g)" ${st}/>${shade}`, G);
+  out('top_volei_det', 90, 84, `<path d="M32 5 L45 22 L58 5" stroke="#fff" stroke-width="4" fill="none" stroke-linejoin="round"/>
+    <path d="M8 30 L8 68 M82 30 L82 68" stroke="#fff" stroke-width="4"/>
+    <text x="45" y="62" font-size="24" font-weight="900" text-anchor="middle" fill="#fff" stroke="#2b2340" stroke-width="1.5" font-family="Arial, sans-serif">5</text>
+    <circle cx="66" cy="28" r="6" fill="#fff" stroke="#2b2340" stroke-width="1.5"/><path d="M61 26 Q66 30 71 26" stroke="#2b2340" stroke-width="1.2" fill="none"/>`);
+  out('top_vestido', 90, 84, `<path d="M24 4 L31 4 L33 18 Q45 24 57 18 L59 4 L66 4 Q86 18 84 40 L82 74 Q45 80 8 74 L6 40 Q4 18 24 4Z" fill="url(#g)" ${st}/>${shade}`, G);
+  out('top_vestido_det', 90, 84, `<path d="M8 66 Q45 74 82 66" stroke="#fff" stroke-width="6" fill="none"/><circle cx="45" cy="70" r="5" fill="#fff" stroke="#bbb" stroke-width="1.5"/>
+    ${[20, 45, 70].map((x) => `<circle cx="${x}" cy="44" r="3.5" fill="#fff" opacity=".85"/>`).join('')}`);
+  out('top_brasil', 90, 84, `
+    <path d="${SHIRT}" fill="url(#t)" stroke="#9a7a00" stroke-width="3"/>${shade}
+    <path d="M33 6 L45 22 L57 6" stroke="#14984a" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M6 69 Q45 77 84 69" stroke="#14984a" stroke-width="3" fill="none"/>
+    <text x="45" y="58" font-size="20" font-weight="900" text-anchor="middle" fill="#14984a" font-family="Arial, sans-serif">10</text>
+    <circle cx="63" cy="30" r="5.5" fill="#2457c9" stroke="#142f73" stroke-width="1.5"/>`, lin('t', [[0, '#ffe766'], [1, '#f0c000']]));
+  // Manga curta (40x80, pivô 20,10)
+  out('sleeve_curta', 40, 80, `<path d="M7 5 Q20 0 33 5 L34 30 Q20 35 6 30Z" fill="url(#g)" ${st}/>`, GS);
+  // Casacos: jaqueta (aberta na frente) e moletom com capuz
+  out('casaco_jaqueta', 90, 84, `<path d="M16 8 Q30 3 38 5 L37 77 Q20 77 5 73 L4 28 Q4 12 16 8Z" fill="url(#g)" ${st}/>
+    <path d="M74 8 Q60 3 52 5 L53 77 Q70 77 85 73 L86 28 Q86 12 74 8Z" fill="url(#g)" ${st}/>
+    <path d="M38 5 L28 22 L34 26 M52 5 L62 22 L56 26" stroke="${OL}" stroke-width="3" fill="none"/>
+    <path d="M10 52 H28 M62 52 H80" stroke="${OL}" stroke-width="3"/>`, G);
+  out('casaco_jaqueta_det', 90, 84, `${[30, 46, 62].map((y) => `<circle cx="33" cy="${y}" r="3" fill="#ffd166" stroke="#a87a14" stroke-width="1.2"/>`).join('')}`);
+  out('casaco_moletom', 90, 84, `<path d="M14 2 Q45 -4 76 2 Q82 10 74 16 Q45 22 16 16 Q8 10 14 2Z" fill="url(#g)" ${st}/>
+    <path d="${SHIRT}" fill="url(#g)" ${st}/>${shade}
+    <path d="M24 46 L66 46 L70 66 L20 66Z" fill="none" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M6 70 Q45 78 84 70" stroke="${OL}" stroke-width="5" fill="none"/>`, G);
+  out('casaco_moletom_det', 90, 84, `<path d="M38 14 L36 34 M52 14 L54 34" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="35" r="2.5" fill="#fff"/><circle cx="54" cy="35" r="2.5" fill="#fff"/>`);
+  out('sleeve_longa', 40, 80, `<path d="M7 5 Q20 0 33 5 L32 52 Q20 56 8 52Z" fill="url(#g)" ${st}/><path d="M8 46 Q20 50 32 46" stroke="${OL}" stroke-width="3" fill="none"/>`, GS);
+  // Parte de baixo
+  out('bottom_waist', 90, 84, `<path d="M5 58 L85 58 L87 82 L3 82Z" fill="url(#g)" ${st}/>`, G);
+  out('bottom_short_leg', 40, 80, `<path d="M5 1 L35 1 L36 36 Q20 40 4 36Z" fill="url(#g)" ${st}/>`, GS);
+  out('bottom_calca_leg', 40, 80, `<path d="M6 1 L34 1 L33 60 Q20 63 7 60Z" fill="url(#g)" ${st}/><path d="M8 54 Q20 57 32 54" stroke="${OL}" stroke-width="2.5" fill="none"/>`, GS);
+  // Saia (120x64, pivô 60,4): curta (para "parte de baixo") e a do vestido (com babado)
+  out('saia_curta', 120, 64, `<path d="M22 4 L98 4 L114 48 Q60 58 6 48Z" fill="url(#g)" ${st}/>
+    <path d="M40 6 L32 50 M60 6 L60 54 M80 6 L88 50" stroke="${OL}" stroke-width="2.5" opacity=".6"/>`, G);
+  out('saia_vestido', 120, 64, `<path d="M22 4 L98 4 L114 46 Q60 56 6 46Z" fill="url(#g)" ${st}/>
+    <path d="M6 46 Q16 58 26 48 Q36 60 46 50 Q56 62 66 50 Q76 62 86 50 Q96 60 106 48 Q112 56 114 46" fill="url(#g)" ${st}/>`, G);
+  // Calçados (40x80, pivô 20,6)
+  out('shoe_tenis2', 40, 80, `<path d="M4 68 Q4 56 20 56 Q36 56 37 68 Q37 76 20 76 Q3 76 4 68Z" fill="url(#g)" ${st}/>`, G);
+  out('shoe_tenis2_det', 40, 80, `<path d="M4 70 Q20 74 37 70 L37 72 Q37 78 20 78 Q3 78 4 72Z" fill="#fff" stroke="#9a9a9a" stroke-width="2"/><path d="M13 60 L27 60 M14 64 L26 64" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`);
+  out('shoe_bota2', 40, 80, `<path d="M6 50 L34 50 L36 70 Q36 77 20 77 Q4 77 4 70Z" fill="url(#g)" ${st}/>`, G);
+  out('shoe_bota2_det', 40, 80, `<rect x="4" y="71" width="32" height="6" rx="2" fill="#3e2512"/><path d="M8 54 H32" stroke="#fff" stroke-width="3" opacity=".6"/>`);
+  out('shoe_sandalia', 40, 80, `<path d="M6 60 L34 60 L33 66 L7 66Z" fill="url(#g)" ${st}/><path d="M8 68 L34 68" stroke="${OL}" stroke-width="3"/>`, G);
+  out('shoe_sandalia_det', 40, 80, `<rect x="4" y="72" width="33" height="5" rx="2.5" fill="#c49a6a" stroke="#7a5a3a" stroke-width="1.5"/>`);
+  out('shoe_galocha', 40, 80, `<path d="M8 36 L32 36 L34 68 Q36 77 20 77 Q4 77 6 68Z" fill="url(#g)" ${st}/><path d="M8 40 H32" stroke="${OL}" stroke-width="3"/>`, G);
+}
+// Olhos e bocas novos (moldura da cabeça 160x170)
+{
+  const brows2 = '<path d="M51 77 Q61 71 71 76" stroke="#3b2b26" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".75"/><path d="M89 76 Q99 71 109 77" stroke="#3b2b26" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".75"/>';
+  const big = (x) => `<ellipse cx="${x}" cy="96" rx="11" ry="14" fill="#2b2233"/><ellipse cx="${x}" cy="101" rx="8" ry="8" fill="#5a7ad6" opacity=".6"/>
+    <circle cx="${x + 4}" cy="90" r="4.6" fill="#fff"/><circle cx="${x - 3.5}" cy="103" r="2.2" fill="#fff"/>
+    <path d="M${x - 11} 86 l-6 -5 M${x - 6} 83 l-3 -6 M${x + 10} 86 l6 -5" stroke="#2b2233" stroke-width="2.6" stroke-linecap="round"/>`;
+  out('face_eyes_grandes', 160, 170, brows2 + big(62) + big(98));
+  out('face_eyes_feliz', 160, 170, brows2 + '<path d="M52 100 Q62 86 72 100" stroke="#2b2233" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M88 100 Q98 86 108 100" stroke="#2b2233" stroke-width="4.5" fill="none" stroke-linecap="round"/>');
+  const star = (x) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 5 : 12; d += `${i ? 'L' : 'M'}${f(x + Math.cos(a) * rr)} ${f(97 + Math.sin(a) * rr)} `; } return `<ellipse cx="${x}" cy="96" rx="10" ry="12.5" fill="#2b2233"/><path d="${d}Z" fill="#ffd166"/><circle cx="${x + 4}" cy="90" r="2.2" fill="#fff"/>`; };
+  out('face_eyes_estrela', 160, 170, brows2 + star(62) + star(98));
+  const blush2 = '<ellipse cx="45" cy="113" rx="10" ry="6" fill="#ff6f80" opacity=".38"/><ellipse cx="115" cy="113" rx="10" ry="6" fill="#ff6f80" opacity=".38"/><path d="M76 106 Q80 110 84 106" stroke="#000" stroke-opacity=".22" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  out('face_mouth_dentes', 160, 170, blush2 + '<path d="M64 114 Q80 136 96 114Z" fill="#6e2a2a" stroke="#6e2a2a" stroke-width="2.5" stroke-linejoin="round"/><path d="M66 115 H94 L92 120 H68Z" fill="#fff"/>');
+  out('face_mouth_lingua', 160, 170, blush2 + '<path d="M68 117 Q80 127 92 117" stroke="#6e2a2a" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M76 121 Q76 133 82 132 Q88 131 86 121Z" fill="#ff7a90" stroke="#c0485c" stroke-width="2"/>');
+  out('face_mouth_o', 160, 170, blush2 + '<ellipse cx="80" cy="121" rx="7" ry="8.5" fill="#6e2a2a"/><ellipse cx="80" cy="124" rx="4" ry="3.5" fill="#ff8a9a"/>');
+  // Óculos
+  const arms2 = '<path d="M46 94 L30 90 M114 94 L130 90" stroke="#2b2340" stroke-width="3.5" stroke-linecap="round"/>';
+  out('acc_oculos_redondo', 160, 170, arms2 + '<circle cx="62" cy="97" r="16" fill="#bfe8ff" fill-opacity=".25" stroke="#2b2340" stroke-width="4"/><circle cx="98" cy="97" r="16" fill="#bfe8ff" fill-opacity=".25" stroke="#2b2340" stroke-width="4"/><path d="M78 95 Q80 91 82 95" stroke="#2b2340" stroke-width="4" fill="none"/>');
+  out('acc_oculos_sol', 160, 170, arms2 + '<path d="M44 88 H78 L76 102 Q74 112 62 112 Q48 112 46 102Z M82 88 H116 L114 102 Q112 112 98 112 Q86 112 84 102Z" fill="#2b2340" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M78 92 H82" stroke="#111" stroke-width="4"/><path d="M52 93 L60 93 M90 93 L98 93" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>');
+  const heart = (x) => `<path d="M${x} 110 C${x - 22} 96 ${x - 14} 80 ${x} 90 C${x + 14} 80 ${x + 22} 96 ${x} 110Z" fill="#ff4f8b" fill-opacity=".85" stroke="#a3214f" stroke-width="3"/>`;
+  out('acc_oculos_coracao', 160, 170, arms2 + heart(62) + heart(98) + '<path d="M76 92 H84" stroke="#a3214f" stroke-width="4"/>');
+  // Na cabeça: tiara e chapéu de palha
+  out('acc_tiara', 160, 170, `<path d="M34 72 Q36 34 80 32 Q124 34 126 72" stroke="#ff4f8b" stroke-width="8" fill="none" stroke-linecap="round"/>
+    ${[[56, 40], [80, 33], [104, 40]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i === 1 ? 10 : 7}" fill="${['#ffd166', '#fff', '#8fd3ff'][i]}" stroke="#a3214f" stroke-width="2.5"/>`).join('')}`);
+  out('acc_chapeu', 160, 170, `<ellipse cx="80" cy="58" rx="76" ry="16" fill="#f2d38a" stroke="#a8853a" stroke-width="3"/>
+    <path d="M40 58 Q40 18 80 18 Q120 18 120 58Z" fill="#f4dc9a" stroke="#a8853a" stroke-width="3"/>
+    <path d="M41 48 Q80 40 119 48 L120 56 Q80 48 40 56Z" fill="#e63946"/>
+    ${[...Array(6)].map((_, i) => `<path d="M${50 + i * 12} 26 L${48 + i * 12} 46" stroke="#a8853a" stroke-width="1.5" opacity=".5"/>`).join('')}`);
+  out('acc_coroa', 160, 170, `<path d="M44 52 L50 22 L64 40 L80 16 L96 40 L110 22 L116 52Z" fill="#ffd166" stroke="#a87a14" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="80" cy="40" r="5" fill="#e63946"/><circle cx="60" cy="46" r="3.5" fill="#2f8fd6"/><circle cx="100" cy="46" r="3.5" fill="#3fae6a"/>`);
+}
+// Bolsas (moldura do tronco 90x84, pivô 45,74) e mochila (110x92, pivô 55,80)
+out('bag_pochete', 90, 84, `<path d="M4 54 Q45 62 86 54" stroke="#2b2340" stroke-width="4" fill="none"/>
+  <rect x="26" y="50" width="40" height="22" rx="9" fill="#8888c2" stroke="#5e5a9e" stroke-width="3"/><path d="M30 58 H62" stroke="#fcbd1e" stroke-width="3"/><circle cx="60" cy="58" r="2.5" fill="#fcbd1e"/>`);
+out('bag_bolsa', 90, 84, `<path d="M14 6 L76 62" stroke="#a3214f" stroke-width="4"/>
+  <path d="M62 56 L88 56 L88 80 Q75 84 62 80Z" fill="#ff4f8b" stroke="#a3214f" stroke-width="3" stroke-linejoin="round"/><path d="M62 62 Q75 68 88 62" stroke="#a3214f" stroke-width="2.5" fill="none"/><circle cx="75" cy="66" r="3" fill="#ffd166"/>`);
+out('bag_mochila', 110, 92, `<rect x="6" y="8" width="98" height="74" rx="22" fill="#2f8fd6" stroke="#1a5e99" stroke-width="4"/><rect x="18" y="48" width="74" height="26" rx="10" fill="#1a5e99" opacity=".5"/>`);
+out('bag_mochila_alca', 90, 84, `<path d="M22 8 L20 50 M68 8 L70 50" stroke="#1a5e99" stroke-width="7" stroke-linecap="round"/>`);
+
 writeFileSync(new URL('manifest.json', OUT), `${JSON.stringify(manifest, null, 1)}\n`);
 console.log(`${Object.keys(manifest).length} arquivos gerados em jogo/assets/`);
