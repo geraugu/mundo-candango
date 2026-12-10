@@ -382,15 +382,20 @@ export async function startScene(scene) {
 
   // ------------------------------------------------------------------ câmera
   let camX = scene.camX ?? 0;
+  let camY = WORLD_H;                  // topo visível do mundo (começa encostado no chão)
   let viewScale = 1;
   function layout() {
     const W = app.screen.width;
     const H = app.screen.height;
-    viewScale = Math.max(H / WORLD_H, W / WORLD_W);
+    // zoom: em telas de tablet/celular a cena inteira deixava as crianças pequenas;
+    // mostramos só a parte de baixo e o céu/topo aparece arrastando para baixo.
+    const zoom = H < 1000 ? 1.3 : 1.15;
+    viewScale = Math.max(H / WORLD_H, W / WORLD_W) * zoom;
     world.scale.set(viewScale);
     camX = clamp(camX, 0, WORLD_W - W / viewScale);
+    camY = clamp(camY, 0, WORLD_H - H / viewScale);
     world.x = -camX * viewScale;
-    world.y = H - WORLD_H * viewScale;
+    world.y = -camY * viewScale;
     far.x = camX * 0.45; // paralaxe: o fundo anda mais devagar
     skyDay.width = skyNight.width = W;
     skyDay.height = skyNight.height = H;
@@ -411,7 +416,7 @@ export async function startScene(scene) {
 
   function begin(info, e) {
     const wp = toWorld(e.global);
-    drag = { ...info, sx: e.global.x, sy: e.global.y, cam0: camX, moved: false, slop: e.pointerType === 'mouse' ? 8 : 22, lastX: wp.x, trail: [{ x: wp.x, y: wp.y, t: performance.now() }] };
+    drag = { ...info, sx: e.global.x, sy: e.global.y, cam0: camX, camY0: camY, moved: false, slop: e.pointerType === 'mouse' ? 8 : 22, lastX: wp.x, trail: [{ x: wp.x, y: wp.y, t: performance.now() }] };
     if (info.type === 'char') drag.off = { x: info.char.root.x - wp.x, y: info.char.root.y - wp.y };
     if (info.type === 'animal') drag.off = { x: info.animal.root.x - wp.x, y: info.animal.root.y - wp.y };
   }
@@ -439,6 +444,7 @@ export async function startScene(scene) {
     }
     if (drag.type === 'pan') {
       camX = drag.cam0 - (e.global.x - drag.sx) / viewScale;
+      camY = drag.camY0 - (e.global.y - drag.sy) / viewScale;
     } else if (drag.type === 'char') {
       const c = drag.char;
       c.root.x = clamp(wp.x + drag.off.x, 40, WORLD_W - 40);
@@ -740,6 +746,16 @@ export async function startScene(scene) {
   }
   const chips = (key, entries, cur) => entries.map(([v, label]) => `<button class="chip ${cur === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${label}</button>`).join('');
   const swatches = (key, colors, cur) => colors.map((c) => `<button class="sw ${cur === c ? 'on' : ''}" style="background:${c}" data-k="${key}" data-v="${c}" aria-label="${c}"></button>`).join('');
+  // painel fica do lado oposto ao personagem, para não cobrir ele
+  let panelRight = false;
+  function placePanel() {
+    if (!selected || panel.hidden) return;
+    const sx = (selected.root.x - camX) * viewScale;
+    const W = app.screen.width;
+    if (!panelRight && sx < W * 0.45) panelRight = true;
+    else if (panelRight && sx > W * 0.55) panelRight = false;
+    panel.classList.toggle('right', panelRight);
+  }
   function renderPanel() {
     if (!selected) { panel.hidden = true; return; }
     const L = selected.look;
@@ -824,6 +840,14 @@ export async function startScene(scene) {
       const off = selected.root.x - (camX + viewW / 2);
       if (Math.abs(off) > viewW * 0.18) camX += (off - Math.sign(off) * viewW * 0.18) * Math.min(1, dt * 3);
     }
+    // na roda-gigante (ou qualquer assento que sobe) a câmera sobe junto
+    if (selected?.seat && !drag) {
+      const viewH = app.screen.height / viewScale;
+      const want = selected.root.y - 330 * selected.size - viewH * 0.3;
+      if (want < camY) camY += (want - camY) * Math.min(1, dt * 3);
+      else if (selected.root.y - camY > viewH * 0.85) camY += (selected.root.y - viewH * 0.85 - camY) * Math.min(1, dt * 3);
+    }
+    placePanel();
 
     for (const c of chars) {
       if (c.seat) {

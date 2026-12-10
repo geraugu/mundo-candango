@@ -98,3 +98,7 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #panel.small .ph span { font-size: 15px; opacity: .8; font-weight: 700; }
 #panel .x.edit.on { background: #ffd166; }
 #panel:not([hidden]) ~ .tip { display: none; }
+
+/* painel no topo, do lado oposto ao personagem (para não cobrir ele) */
+#panel { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 62px); }
+#panel.right { left: auto; right: max(12px, env(safe-area-inset-right)); }
