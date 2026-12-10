@@ -508,5 +508,100 @@
   "w": 60,
   "h": 100,
   "res": 3
+ },
+ "pq_far": {
+  "w": 3400,
+  "h": 420,
+  "res": 1.5
+ },
+ "pq_ground": {
+  "w": 3400,
+  "h": 330,
+  "res": 1.5
+ },
+ "pq_roda": {
+  "w": 600,
+  "h": 600,
+  "res": 1.5
+ },
+ "pq_roda_luz": {
+  "w": 600,
+  "h": 600,
+  "res": 1
+ },
+ "pq_roda_torre": {
+  "w": 600,
+  "h": 720,
+  "res": 1.5
+ },
+ "pq_cabine_teto": {
+  "w": 100,
+  "h": 134,
+  "res": 2
+ },
+ "pq_cabine": {
+  "w": 100,
+  "h": 134,
+  "res": 2
+ },
+ "pq_carrossel_teto": {
+  "w": 520,
+  "h": 200,
+  "res": 2
+ },
+ "pq_carrossel_base": {
+  "w": 520,
+  "h": 300,
+  "res": 2
+ },
+ "pq_carrossel_luz": {
+  "w": 520,
+  "h": 200,
+  "res": 1
+ },
+ "pq_cavalo_a": {
+  "w": 120,
+  "h": 220,
+  "res": 2
+ },
+ "pq_cavalo_b": {
+  "w": 120,
+  "h": 220,
+  "res": 2
+ },
+ "pq_cavalo_c": {
+  "w": 120,
+  "h": 220,
+  "res": 2
+ },
+ "pq_piscina": {
+  "w": 900,
+  "h": 160,
+  "res": 1.5
+ },
+ "pq_onda": {
+  "w": 900,
+  "h": 60,
+  "res": 1.5
+ },
+ "pq_piscina_frente": {
+  "w": 900,
+  "h": 40,
+  "res": 1.5
+ },
+ "pq_sirene": {
+  "w": 110,
+  "h": 300,
+  "res": 2
+ },
+ "pq_placa": {
+  "w": 300,
+  "h": 220,
+  "res": 2
+ },
+ "pq_ninho": {
+  "w": 120,
+  "h": 50,
+  "res": 2
  }
 }

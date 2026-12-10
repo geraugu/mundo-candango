@@ -5,8 +5,9 @@ import aguaMineral from './scenes/agua-mineral.js';
 import esplanada from './scenes/esplanada.js';
 import lago from './scenes/lago.js';
 import catedral from './scenes/catedral.js';
+import parque from './scenes/parque.js';
 
-const SCENES = [superquadra, esplanada, catedral, lago, aguaMineral];
+const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral];
 const id = new URLSearchParams(location.search).get('cena') || SCENES[0].id;
 const scene = SCENES.find((s) => s.id === id) || SCENES[0];
 

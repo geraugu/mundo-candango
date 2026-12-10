@@ -24,7 +24,7 @@ Depois, abra http://localhost:5173. No tablet ou celular da mesma rede Wi-Fi, us
 ```
 index.html          mapa do Plano Piloto (tela inicial); lugares prontos abrem a cena, os outros têm cadeado
 jogo/               o jogo em PixiJS (WebGL)
-  index.html        tela da cena (?cena=superquadra | esplanada | catedral | lago | agua-mineral)
+  index.html        tela da cena (?cena=superquadra | esplanada | catedral | lago | parque | agua-mineral)
   js/engine.js      motor: câmera, toque/arrastar, personagens, itens, bicicleta, caiaque, piscina, dia/noite
   js/scenes/*.js    uma cena por arquivo
   js/mapa.js        o mapa (lista PLACES: tire `locked` quando a cena ficar pronta)
@@ -214,3 +214,11 @@ O caiaque é criado com `ctx.addBoat(x, y, cor, área)` e funciona como a bicicl
 - A Catedral foi **gerada com a IA do Figma** (ilustração vetorial editável) e exportada para `assets/catedral/catedral.png`.
 - A arara foi desenhada em camadas, com 4 quadros de voo e 1 pousada, em `assets/arara/`.
 - Depois de exportar, rode `tools/limpa-fundo.py` para tirar o fundo cinza.
+
+**No Parque da Cidade:**
+
+- **Roda-gigante:** gira sem parar. Solte uma criança numa cabine e ela dá a volta lá no alto. Tocar na roda dá um empurrão e ela gira mais rápido.
+- **Carrossel:** 4 cavalinhos que sobem e descem com uma musiquinha. Toque no carrossel ou ponha uma criança num cavalinho para ele começar a girar.
+- **Piscina com Ondas:** aperte o botão vermelho da sirene e vêm ondas por 12 segundos. Quem está nadando sobe e desce com elas.
+- **Quero-queros:** um casal (desenhado no Figma, página "Parque da Cidade") cuida do ninho no gramado. Se alguém chega perto, eles abrem as asas, gritam "quero-quero!" e correm para espantar.
+- **Também tem:** ciclovia vermelha com bicicleta e pipoqueiro.

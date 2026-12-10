@@ -798,7 +798,7 @@ export async function startScene(scene) {
         if (c.seat.facing) c.facing = c.seat.facing;
       } else if (c.swim) {
         if (c.pose !== 'swim' && c.pose !== 'held') c.pose = 'swim';
-        c.root.y = c.swim.y + SWIM_DEPTH + Math.sin(time * 3 + c.root.x) * 4;
+        c.root.y = c.swim.y + SWIM_DEPTH + Math.sin(time * 3 + c.root.x) * 4 + (c.swim.pool.bob?.(c.root.x, time) || 0);
       } else if (c.pose === 'walk') {
         const pool = inPool(c.root.x, c.root.y);
         if (pool) startSwim(c, pool, c.root.y);   // andou para dentro da piscina: tchibum!

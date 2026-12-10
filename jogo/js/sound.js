@@ -37,5 +37,8 @@ export const sfx = {
   pop: () => tone(660, 0.07, 'square', 0.05, -200),
   whoosh: () => tone(200, 0.5, 'sawtooth', 0.03, 300),
   magic: () => [660, 830, 990, 1320].forEach((f, i) => tone(f, 0.16, 'sine', 0.09, 0, i * 0.06)),
+  note: (freq, dur = 0.45) => { tone(freq, dur, 'triangle', 0.1); tone(freq * 2, dur * 0.6, 'sine', 0.03); },
+  queroquero: () => [0, 0.16, 0.42, 0.58].forEach((d, i) => tone(i % 2 ? 1450 : 1900, 0.11, 'square', 0.045, -500, d)),
+  siren: () => [0, 0.5, 1].forEach((d) => { tone(500, 0.45, 'sawtooth', 0.035, 500, d); }),
   bell: (base = 392) => [1, 2.4, 3.9].forEach((m, i) => tone(base * m, 1.6 - i * 0.4, 'sine', 0.14 / (i + 1))),
 };

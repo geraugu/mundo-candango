@@ -932,5 +932,109 @@ out('item_flor', 60, 100, `<path d="M30 98 L30 50 M30 70 Q18 58 14 46 M30 66 Q42
   <g stroke="#a8417a" stroke-width="1.5">${[[30, 30, '#ff6fb1'], [14, 42, '#ffd23f'], [46, 40, '#a77ae6'], [22, 22, '#ffffff'], [40, 22, '#ff8a5c']].map(([x, y, c]) => `<g fill="${c}">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${f(x + Math.cos((a * Math.PI) / 180) * 7)}" cy="${f(y + Math.sin((a * Math.PI) / 180) * 7)}" r="5.5"/>`).join('')}</g><circle cx="${x}" cy="${y}" r="4" fill="#ffd23f" stroke="none"/>`).join('')}</g>
   <path d="M22 72 L38 72 L34 86 L26 86Z" fill="#ff6fb1" stroke="#a8417a" stroke-width="2"/>`, '', 3);
 
+
+// ================================================================ PARQUE DA CIDADE
+{
+  const r = rng(77);
+  // Fundo: morrinhos, árvores e prédios bem longe
+  let trees = '';
+  for (let i = 0; i < 70; i++) {
+    const x = f(r() * 3400), y = f(250 + r() * 40), rr = f(26 + r() * 30);
+    trees += `<circle cx="${x}" cy="${y}" r="${rr}" fill="${['#6aa84f', '#5f9a45', '#78b85a'][i % 3]}"/>`;
+  }
+  let blocks = '';
+  for (let i = 0; i < 12; i++) { const x = f(r() * 3300), w = f(60 + r() * 60), h = f(50 + r() * 50); blocks += `<rect x="${x}" y="${250 - h}" width="${w}" height="${h + 30}" fill="#d9dfe2"/>`; }
+  out('pq_far', 3400, 420, `
+    <path d="M0 230 Q800 190 1700 220 T3400 210 L3400 420 L0 420Z" fill="#a9c3d3" opacity=".6"/>
+    ${blocks}${trees}
+    <rect y="290" width="3400" height="130" fill="url(#g)"/>`,
+    lin('g', [[0, '#8fc160'], [1, '#7cb553']]), 1.5);
+  // Chão: gramado e a pista (ciclovia vermelha) na frente
+  const H = 330;
+  let grass = '';
+  for (let i = 0; i < 160; i++) grass += `<path d="M${f(r() * 3400)} ${f(30 + r() * 100)} l4 -12 l4 12" stroke="#5f9f3e" stroke-width="2.5" fill="none" opacity=".6"/>`;
+  out('pq_ground', 3400, H, `
+    <rect width="3400" height="${H}" fill="#7dbb52"/>${grass}
+    <rect y="214" width="3400" height="96" fill="#c7584a"/>
+    <rect y="210" width="3400" height="8" fill="#e6e2d6"/><rect y="306" width="3400" height="8" fill="#e6e2d6"/>
+    ${[...Array(57)].map((_, i) => `<rect x="${i * 60 + 10}" y="258" width="34" height="6" rx="3" fill="#fff" opacity=".85"/>`).join('')}`, '', 1.5);
+}
+// Roda-gigante: torre (cavalete) e a roda que gira. Eixo em (300,300) da roda 600x600; torre 600x720 com eixo em (300,300).
+{
+  const R = 270;
+  let spokes = '', lights = '';
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    spokes += `<line x1="300" y1="300" x2="${f(300 + Math.cos(a) * R)}" y2="${f(300 + Math.sin(a) * R)}" stroke="#e9e3f2" stroke-width="7"/>`;
+    lights += `<circle cx="${f(300 + Math.cos(a + 0.2) * R)}" cy="${f(300 + Math.sin(a + 0.2) * R)}" r="8" fill="${['#ffd166', '#ff6b8a', '#6be3ff'][i % 3]}" stroke="#fff" stroke-width="2"/>`;
+  }
+  out('pq_roda', 600, 600, `<circle cx="300" cy="300" r="${R}" fill="none" stroke="#e63977" stroke-width="16"/>
+    <circle cx="300" cy="300" r="${R - 26}" fill="none" stroke="#ffb3c8" stroke-width="6"/>
+    <circle cx="300" cy="300" r="120" fill="none" stroke="#f2e6ff" stroke-width="6"/>
+    ${spokes}${lights}
+    <circle cx="300" cy="300" r="34" fill="#ffd166" stroke="#c48a14" stroke-width="6"/><circle cx="300" cy="300" r="12" fill="#c48a14"/>`, '', 1.5);
+  out('pq_roda_luz', 600, 600, [...Array(16)].map((_, i) => { const a = (i / 16) * Math.PI * 2 + 0.2; return `<circle cx="${f(300 + Math.cos(a) * R)}" cy="${f(300 + Math.sin(a) * R)}" r="26" fill="url(#l)"/>`; }).join(''),
+    rad('l', [[0, '#fff2a8', 0.95], [1, '#ffd166', 0]]), 1);
+  out('pq_roda_torre', 600, 720, `<path d="M300 300 L130 700 M300 300 L470 700 M300 300 L200 700 M300 300 L400 700" stroke="#5b6b8c" stroke-width="18" stroke-linecap="round"/>
+    <path d="M180 590 L420 590 M220 480 L380 480" stroke="#5b6b8c" stroke-width="10"/>
+    <rect x="80" y="690" width="440" height="30" rx="8" fill="#7d879c"/>
+    <rect x="250" y="620" width="100" height="70" rx="8" fill="#ffd166" stroke="#c48a14" stroke-width="4"/><rect x="270" y="640" width="60" height="30" rx="4" fill="#8fd3ff"/>`, '', 1.5);
+  // Cabine: pivô no topo (50,6); as crianças sentam com o quadril em y≈96
+  const cabTop = (c, d) => `<path d="M50 6 L50 30" stroke="#5b6b8c" stroke-width="6"/>
+    <path d="M10 34 Q50 18 90 34 L86 44 L14 44Z" fill="${c}" stroke="${d}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M18 44 L18 100 M82 44 L82 100" stroke="${d}" stroke-width="5"/>`;
+  out('pq_cabine_teto', 100, 134, cabTop('#fffaf0', '#6b6b7a'), '', 2);
+  const cab = (c, d) => `<path d="M6 98 L94 98 Q92 128 50 130 Q8 128 6 98Z" fill="${c}" stroke="${d}" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="16" y="104" width="68" height="8" rx="4" fill="#fff" opacity=".5"/>`;
+  out('pq_cabine', 100, 134, cab('#fffaf0', '#6b6b7a'), '', 2);
+}
+// Carrossel: teto (listrado), mastro central, base. 520x460, chão em y=460, centro x=260.
+{
+  let stripes = '';
+  for (let i = 0; i < 10; i++) stripes += `<path d="M260 40 L${30 + i * 46} 150 L${76 + i * 46} 150Z" fill="${i % 2 ? '#fff4e0' : '#e63946'}"/>`;
+  out('pq_carrossel_teto', 520, 200, `${stripes}
+    <path d="M30 150 L490 150" stroke="#b02a35" stroke-width="6"/>
+    ${[...Array(10)].map((_, i) => `<path d="M${30 + i * 46} 150 Q${53 + i * 46} 186 ${76 + i * 46} 150" fill="${i % 2 ? '#e63946' : '#fff4e0'}" stroke="#b02a35" stroke-width="3"/>`).join('')}
+    <circle cx="260" cy="36" r="14" fill="#ffd166" stroke="#c48a14" stroke-width="4"/><path d="M260 22 L260 4 L284 10 L260 16" fill="#e63946" stroke="#b02a35" stroke-width="2"/>`, '', 2);
+  out('pq_carrossel_base', 520, 300, `<rect x="250" y="0" width="20" height="250" fill="url(#m)"/>
+    <path d="M20 240 Q260 214 500 240 L500 270 Q260 296 20 270Z" fill="#ffd166" stroke="#c48a14" stroke-width="5"/>
+    <path d="M20 262 Q260 288 500 262" stroke="#e63946" stroke-width="6" fill="none"/>
+    ${[...Array(9)].map((_, i) => `<circle cx="${50 + i * 52}" cy="${f(252 + Math.sin(i / 8 * Math.PI) * 14)}" r="5" fill="#fff"/>`).join('')}`,
+    lin('m', [[0, '#ffe9a8'], [1, '#c9a040']], 1, 0), 2);
+  out('pq_carrossel_luz', 520, 200, [...Array(10)].map((_, i) => `<circle cx="${53 + i * 46}" cy="166" r="22" fill="url(#l)"/>`).join(''), rad('l', [[0, '#fff2a8', 0.9], [1, '#ffd166', 0]]), 1);
+  // Cavalinho no poste: 120x220, poste em x=60; sela (quadril da criança) em (60,118)
+  const horse = (c, d, mane) => `<rect x="56" y="0" width="8" height="220" fill="#f4e2a8" stroke="#c9a040" stroke-width="2"/>
+    <path d="M18 120 Q16 96 40 92 L84 92 Q100 92 102 108 L102 132 Q96 146 80 144 L36 144 Q18 142 18 120Z" fill="${c}" stroke="${d}" stroke-width="4"/>
+    <path d="M84 96 Q92 64 104 58 Q118 54 118 70 L116 84 Q108 88 100 84 L96 104Z" fill="${c}" stroke="${d}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M88 70 Q92 56 102 54 Q96 64 98 76 Z" fill="${mane}"/>
+    <circle cx="108" cy="68" r="3.5" fill="#2b211c"/>
+    <path d="M32 140 L24 176 M46 142 L48 180 M74 142 L76 180 M88 140 L98 172" stroke="${d}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M22 108 Q4 112 8 132" stroke="${mane}" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M44 92 Q60 84 78 92 L74 104 L48 104Z" fill="#e63946" stroke="#b02a35" stroke-width="3"/>`;
+  out('pq_cavalo_a', 120, 220, horse('#ffffff', '#8a7a6a', '#ffb3c8'), '', 2);
+  out('pq_cavalo_b', 120, 220, horse('#ffe08a', '#a07a2a', '#8fd3ff'), '', 2);
+  out('pq_cavalo_c', 120, 220, horse('#c9e7ff', '#5b7a9a', '#ffd166'), '', 2);
+}
+// Piscina com Ondas: fundo azul (água), ondas (faixa que corre), borda da frente. 900 de largura.
+out('pq_piscina', 900, 160, `<path d="M20 40 Q450 24 880 40 L900 150 L0 150Z" fill="#f1ead6" stroke="#cfc6ab" stroke-width="4"/>
+  <path d="M40 50 Q450 36 860 50 L874 132 L26 132Z" fill="url(#w)"/>`, lin('w', [[0, '#3fa7e0'], [1, '#8fdcf4']]), 1.5);
+out('pq_onda', 900, 60, `<path d="M0 30 ${[...Array(10)].map((_, i) => `Q${i * 90 + 22} 6 ${i * 90 + 45} 30 T${i * 90 + 90} 30`).join(' ')} L900 60 L0 60Z" fill="#bfeeff" opacity=".85"/>
+  <path d="M0 30 ${[...Array(10)].map((_, i) => `Q${i * 90 + 22} 6 ${i * 90 + 45} 30 T${i * 90 + 90} 30`).join(' ')}" stroke="#fff" stroke-width="5" fill="none"/>`, '', 1.5);
+out('pq_piscina_frente', 900, 40, `<path d="M26 4 L874 4 L900 36 L0 36Z" fill="#f1ead6" stroke="#cfc6ab" stroke-width="4"/>
+  ${[...Array(14)].map((_, i) => `<rect x="${40 + i * 60}" y="12" width="30" height="10" rx="3" fill="${i % 2 ? '#3fa7e0' : '#fff'}"/>`).join('')}`, '', 1.5);
+// Torre da sirene das ondas (o botão que as crianças apertam)
+out('pq_sirene', 110, 300, `<rect x="48" y="60" width="14" height="240" fill="#7d879c"/>
+  <path d="M20 60 L90 60 L80 20 L30 20Z" fill="#ffd166" stroke="#c48a14" stroke-width="4"/>
+  <circle cx="55" cy="12" r="12" fill="#e63946" stroke="#9e1f2a" stroke-width="3"/>
+  <rect x="26" y="150" width="58" height="58" rx="12" fill="#fff" stroke="#5b6b8c" stroke-width="4"/>
+  <circle cx="55" cy="179" r="18" fill="#e63946" stroke="#9e1f2a" stroke-width="4"/><text x="55" y="186" font-size="20" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">~</text>`, '', 2);
+// Pipoqueiro já existe (es_pipoqueiro). Placa do parque e ninho do quero-quero.
+out('pq_placa', 300, 220, `<rect x="40" y="110" width="12" height="110" fill="#7a5a3a"/><rect x="248" y="110" width="12" height="110" fill="#7a5a3a"/>
+  <rect x="10" y="20" width="280" height="100" rx="14" fill="#2e8b57" stroke="#1d5e3a" stroke-width="6"/>
+  <text x="150" y="62" font-size="30" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">PARQUE</text>
+  <text x="150" y="98" font-size="24" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">DA CIDADE</text>`, '', 2);
+out('pq_ninho', 120, 50, `<ellipse cx="60" cy="34" rx="56" ry="16" fill="#b89766" stroke="#7a5a3a" stroke-width="3"/>
+  ${[0, 1, 2].map((i) => `<ellipse cx="${40 + i * 20}" cy="${26 + (i % 2) * 4}" rx="11" ry="14" fill="#c9b98a" stroke="#6b5a3a" stroke-width="2.5"/><circle cx="${37 + i * 20}" cy="${22 + (i % 2) * 4}" r="2.5" fill="#4a3a2a"/><circle cx="${45 + i * 20}" cy="${30 + (i % 2) * 4}" r="3" fill="#4a3a2a"/>`).join('')}`, '', 2);
+
 writeFileSync(new URL('manifest.json', OUT), `${JSON.stringify(manifest, null, 1)}\n`);
 console.log(`${Object.keys(manifest).length} arquivos gerados em jogo/assets/`);
