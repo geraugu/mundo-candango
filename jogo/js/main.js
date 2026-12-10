@@ -6,15 +6,17 @@ import esplanada from './scenes/esplanada.js';
 import lago from './scenes/lago.js';
 import catedral from './scenes/catedral.js';
 import parque from './scenes/parque.js';
+import torre from './scenes/torre.js';
+import pastelaria from './scenes/pastelaria.js';
 
-const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral];
+const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria];
 const id = new URLSearchParams(location.search).get('cena') || SCENES[0].id;
 const scene = SCENES.find((s) => s.id === id) || SCENES[0];
 
 document.title = `${scene.title} · Mundo Candango`;
 document.querySelector('.hud h1').innerHTML = `${scene.emoji} ${scene.title} <small>Mundo Candango</small>`;
 document.querySelector('#loading strong').textContent = `Indo para ${scene.title}…`;
-document.getElementById('scenes').innerHTML = SCENES
+document.getElementById('scenes').innerHTML = SCENES.filter((s) => !s.hidden)
   .map((s) => `<a class="btn round ${s === scene ? 'on' : ''}" href="?cena=${s.id}" title="${s.title}" aria-label="${s.title}">${s.emoji}</a>`).join('');
 if (scene.tip) document.querySelector('.tip').textContent = scene.tip;
 

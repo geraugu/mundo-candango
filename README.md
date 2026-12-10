@@ -161,6 +161,7 @@ O motor fica em `jogo/js/engine.js` e cada cena é um módulo em `jogo/js/scenes
 - `jogo/?cena=catedral`: Catedral de Brasília, com campanário musical, Evangelistas, ipê e arara-canindé.
 - `jogo/?cena=lago`: Lago Paranoá, com prainha, Ponte JK ao fundo, caiaques, lago para nadar, pata com patinhos e capivara.
 - `jogo/?cena=agua-mineral`: Parque Nacional (Água Mineral), com trilha de bicicleta, piscina, macaco-prego e capivara.
+- `jogo/?cena=torre`: Torre de TV e a Feira da Torre. A pastelaria tem porta e leva para `jogo/?cena=pastelaria` (por dentro).
 
 **Para criar uma cena nova:**
 
@@ -222,3 +223,22 @@ O caiaque é criado com `ctx.addBoat(x, y, cor, área)` e funciona como a bicicl
 - **Piscina com Ondas:** aperte o botão vermelho da sirene e vêm ondas por 12 segundos. Quem está nadando sobe e desce com elas.
 - **Quero-queros:** um casal (desenhado no Figma, página "Parque da Cidade") cuida do ninho no gramado. Se alguém chega perto, eles abrem as asas, gritam "quero-quero!" e correm para espantar.
 - **Também tem:** ciclovia vermelha com bicicleta e pipoqueiro.
+
+**Na Torre de TV:**
+
+- **Pastelaria com porta:** toque em "🚪 Entrar" e as crianças vão para dentro da loja. Lá dentro, "🚪 Sair" volta para a frente da pastelaria.
+- **Elevador:** solte uma criança no elevador amarelo e ela sobe até o mirante. A câmera sobe junto.
+- **Fonte Luminosa:** os jatos dançam. Tocar muda a cor e o jeito dos jatos, e dá para nadar na bacia.
+- **Barracas da feira:** a de artesanato solta sempre-vivas 💐 e a de caldo de cana solta um copo de caldo 🥤.
+
+**Dentro da Pastelaria:**
+
+- **Fritadeira:** chia e solta um pastel.
+- **Moenda:** os rolos giram e sai um copo de caldo de cana.
+- **Freezer:** abre a tampa e sai um picolé.
+- **Balcão:** tem caixa registradora (a gaveta abre com moedinhas) e sininho. Quem fica atrás do balcão é o pasteleiro.
+- **Também tem:** banquetas e mesinha para sentar, ventilador de teto e luminárias que balançam.
+
+**Portas (para fazer outras lojas):** use `ctx.addDoor({ x, y, w, h, to, arriveX, label })`. `to` é a cena de destino e `arriveX` é onde as crianças aparecem lá. Cenas de "dentro" levam `hidden: true` para não aparecer nos botões do topo. O visual de cada criança fica salvo no navegador e vale em todas as cenas.
+
+**Basquete:** quando a bola entra na cesta, ela volta sozinha para a mão de quem jogou.

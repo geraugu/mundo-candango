@@ -603,5 +603,165 @@
   "w": 120,
   "h": 50,
   "res": 2
+ },
+ "tv_far": {
+  "w": 3000,
+  "h": 420,
+  "res": 1.5
+ },
+ "tv_ground": {
+  "w": 3000,
+  "h": 330,
+  "res": 1.5
+ },
+ "tv_torre": {
+  "w": 800,
+  "h": 840,
+  "res": 1.5
+ },
+ "tv_torre_luz": {
+  "w": 800,
+  "h": 840,
+  "res": 1
+ },
+ "tv_elevador": {
+  "w": 110,
+  "h": 130,
+  "res": 2
+ },
+ "tv_barraca_artesanato": {
+  "w": 320,
+  "h": 330,
+  "res": 2
+ },
+ "tv_barraca_caldo": {
+  "w": 320,
+  "h": 330,
+  "res": 2
+ },
+ "tv_pastelaria": {
+  "w": 520,
+  "h": 470,
+  "res": 2
+ },
+ "tv_fonte": {
+  "w": 700,
+  "h": 170,
+  "res": 1.5
+ },
+ "tv_fonte_frente": {
+  "w": 700,
+  "h": 70,
+  "res": 1.5
+ },
+ "tv_placa": {
+  "w": 320,
+  "h": 240,
+  "res": 2
+ },
+ "pa_fundo": {
+  "w": 2200,
+  "h": 1000,
+  "res": 1
+ },
+ "pa_cardapio": {
+  "w": 520,
+  "h": 320,
+  "res": 1.5
+ },
+ "pa_janela": {
+  "w": 440,
+  "h": 300,
+  "res": 1.5
+ },
+ "pa_porta": {
+  "w": 220,
+  "h": 360,
+  "res": 2
+ },
+ "pa_balcao": {
+  "w": 760,
+  "h": 250,
+  "res": 2
+ },
+ "pa_banqueta": {
+  "w": 90,
+  "h": 170,
+  "res": 2
+ },
+ "pa_fritadeira": {
+  "w": 240,
+  "h": 300,
+  "res": 2
+ },
+ "pa_moenda": {
+  "w": 280,
+  "h": 380,
+  "res": 2
+ },
+ "pa_rolo": {
+  "w": 100,
+  "h": 100,
+  "res": 2
+ },
+ "pa_caixa": {
+  "w": 180,
+  "h": 150,
+  "res": 2
+ },
+ "pa_gaveta": {
+  "w": 150,
+  "h": 36,
+  "res": 2
+ },
+ "pa_sino": {
+  "w": 70,
+  "h": 60,
+  "res": 3
+ },
+ "pa_freezer": {
+  "w": 300,
+  "h": 300,
+  "res": 2
+ },
+ "pa_tampa": {
+  "w": 300,
+  "h": 60,
+  "res": 2
+ },
+ "pa_mesa": {
+  "w": 300,
+  "h": 190,
+  "res": 2
+ },
+ "pa_cadeira": {
+  "w": 110,
+  "h": 200,
+  "res": 2
+ },
+ "pa_ventilador": {
+  "w": 360,
+  "h": 120,
+  "res": 2
+ },
+ "pa_luminaria": {
+  "w": 140,
+  "h": 240,
+  "res": 2
+ },
+ "pa_prateleira": {
+  "w": 420,
+  "h": 240,
+  "res": 2
+ },
+ "item_pastel": {
+  "w": 100,
+  "h": 70,
+  "res": 3
+ },
+ "item_caldo": {
+  "w": 56,
+  "h": 100,
+  "res": 3
  }
 }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="380" viewBox="0 0 280 380"><rect x="40" y="250" width="200" height="130" rx="10" fill="#2e9a4a" stroke="#1d5e2e" stroke-width="5"/>
+  <rect x="30" y="80" width="220" height="170" rx="16" fill="#9aa3ad" stroke="#5b6b7a" stroke-width="5"/>
+  <circle cx="140" cy="150" r="56" fill="#5b6b7a"/>
+  <path d="M120 250 L120 290 L160 290 L160 250" fill="#c9d0d8" stroke="#5b6b7a" stroke-width="4"/>
+  <rect x="100" y="40" width="20" height="60" fill="#b8c95a" stroke="#6b7a2a" stroke-width="3" transform="rotate(-20 110 70)"/>
+  <text x="140" y="330" font-size="26" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">CALDO</text></svg>

@@ -40,5 +40,7 @@ export const sfx = {
   note: (freq, dur = 0.45) => { tone(freq, dur, 'triangle', 0.1); tone(freq * 2, dur * 0.6, 'sine', 0.03); },
   queroquero: () => [0, 0.16, 0.42, 0.58].forEach((d, i) => tone(i % 2 ? 1450 : 1900, 0.11, 'square', 0.045, -500, d)),
   siren: () => [0, 0.5, 1].forEach((d) => { tone(500, 0.45, 'sawtooth', 0.035, 500, d); }),
+  caixa: () => { tone(1318, 0.12, 'triangle', 0.12); tone(1760, 0.5, 'sine', 0.12, 0, 0.1); },
+  frita: () => { for (let i = 0; i < 14; i++) tone(2600 + Math.random() * 2400, 0.05, 'square', 0.02, -800, i * 0.08); },
   bell: (base = 392) => [1, 2.4, 3.9].forEach((m, i) => tone(base * m, 1.6 - i * 0.4, 'sine', 0.14 / (i + 1))),
 };

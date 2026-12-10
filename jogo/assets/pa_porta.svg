@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="360" viewBox="0 0 220 360"><rect x="10" y="40" width="200" height="320" rx="8" fill="#9b5a2e" stroke="#5e3418" stroke-width="6"/>
+  <rect x="34" y="70" width="152" height="130" rx="6" fill="#8fd3ff" stroke="#5e3418" stroke-width="4"/>
+  <circle cx="180" cy="230" r="10" fill="#ffd166" stroke="#a87a14" stroke-width="3"/>
+  <rect x="40" y="0" width="140" height="36" rx="8" fill="#14984a"/><text x="110" y="27" font-size="24" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">SAÍDA</text></svg>

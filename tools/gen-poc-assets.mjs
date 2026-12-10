@@ -1036,5 +1036,203 @@ out('pq_placa', 300, 220, `<rect x="40" y="110" width="12" height="110" fill="#7
 out('pq_ninho', 120, 50, `<ellipse cx="60" cy="34" rx="56" ry="16" fill="#b89766" stroke="#7a5a3a" stroke-width="3"/>
   ${[0, 1, 2].map((i) => `<ellipse cx="${40 + i * 20}" cy="${26 + (i % 2) * 4}" rx="11" ry="14" fill="#c9b98a" stroke="#6b5a3a" stroke-width="2.5"/><circle cx="${37 + i * 20}" cy="${22 + (i % 2) * 4}" r="2.5" fill="#4a3a2a"/><circle cx="${45 + i * 20}" cy="${30 + (i % 2) * 4}" r="3" fill="#4a3a2a"/>`).join('')}`, '', 2);
 
+// ===================================================================== TORRE DE TV
+// Feira da Torre: barracas, pastelaria (com porta: dá para entrar), a torre com elevador
+// até o mirante e a Fonte Luminosa.
+{
+  const r = rng(91);
+  let trees = '', blocks = '';
+  for (let i = 0; i < 50; i++) {
+    const x = f(r() * 3000), y = f(262 + r() * 30), rr = f(22 + r() * 26);
+    trees += `<circle cx="${x}" cy="${y}" r="${rr}" fill="${['#6aa84f', '#5f9a45', '#78b85a'][i % 3]}"/>`;
+  }
+  for (let i = 0; i < 16; i++) { const x = f(r() * 2900), w = f(70 + r() * 80), h = f(60 + r() * 90); blocks += `<rect x="${x}" y="${260 - h}" width="${w}" height="${h + 30}" fill="${['#d9dfe2', '#cfd8de', '#e3e6e8'][i % 3]}"/>`; }
+  // Congresso bem longe, à direita (duas torres e as cúpulas)
+  const cong = `<g opacity=".75"><rect x="2540" y="120" width="26" height="140" fill="#c9d3da"/><rect x="2572" y="120" width="26" height="140" fill="#c9d3da"/>
+    <rect x="2440" y="236" width="260" height="20" fill="#d6dee4"/><path d="M2460 236 Q2490 206 2520 236Z" fill="#d6dee4"/><path d="M2620 216 Q2650 250 2680 216Z" fill="#d6dee4"/></g>`;
+  out('tv_far', 3000, 420, `<path d="M0 240 Q900 200 1800 232 T3000 222 L3000 420 L0 420Z" fill="#a9c3d3" opacity=".6"/>
+    ${blocks}${cong}${trees}<rect y="292" width="3000" height="128" fill="url(#g)"/>`,
+    lin('g', [[0, '#8fc160'], [1, '#7cb553']]), 1.5);
+  // Chão: calçadão de pedra portuguesa clara com faixas e um pouco de grama na frente
+  const H = 330;
+  let pav = '';
+  for (let i = 0; i < 52; i++) pav += `<path d="M${i * 60} 40 L${i * 60 - 40} 300" stroke="#d8cfbd" stroke-width="3" opacity=".7"/>`;
+  for (let i = 0; i < 6; i++) pav += `<path d="M0 ${60 + i * 44} H3000" stroke="#d8cfbd" stroke-width="3" opacity=".6"/>`;
+  out('tv_ground', 3000, H, `<rect width="3000" height="${H}" fill="#7dbb52"/>
+    <rect y="30" width="3000" height="270" fill="#ece5d4"/>${pav}
+    ${[...Array(15)].map((_, i) => `<path d="M${i * 200 + 40} 170 q30 -24 60 0 q30 24 60 0" stroke="#3b3b3b" stroke-width="9" fill="none" opacity=".35"/>`).join('')}
+    <rect y="296" width="3000" height="34" fill="#6aa84f"/>`, '', 1.5);
+}
+// A Torre de TV: treliça de aço que afina, base de concreto e o mirante. 800x840, pé no chão em (400,840).
+// O mirante fica em y=300 (chão do mirante); o poço do elevador é a coluna central (x=400).
+{
+  const W = 800, H = 840, base = 840, top = 0;
+  const xAt = (y, side) => { const t = (base - y) / (base - top); const half = 300 * (1 - t) + 22 * t; return 400 + side * half; };
+  let lattice = '';
+  for (let y = base - 20; y > 60; y -= 46) {
+    const y2 = y - 46;
+    lattice += `<path d="M${f(xAt(y, -1))} ${y} L${f(xAt(y2, 1))} ${y2} M${f(xAt(y, 1))} ${y} L${f(xAt(y2, -1))} ${y2}" stroke="#d94a3a" stroke-width="5" opacity=".9"/>`;
+    lattice += `<path d="M${f(xAt(y, -1))} ${y} H${f(xAt(y, 1))}" stroke="#c03a2c" stroke-width="5"/>`;
+  }
+  out('tv_torre', W, H, `
+    <path d="M${f(xAt(base, -1))} ${base} L${f(xAt(top + 60, -1))} 60 M${f(xAt(base, 1))} ${base} L${f(xAt(top + 60, 1))} 60" stroke="#c03a2c" stroke-width="16" stroke-linecap="round"/>
+    ${lattice}
+    <rect x="384" y="60" width="32" height="${base - 60}" fill="#f1e9dc" opacity=".55"/>
+    <path d="M400 60 L400 0" stroke="#9aa3ad" stroke-width="10"/><circle cx="400" cy="6" r="7" fill="#ff4d4d"/>
+    <rect x="360" y="40" width="80" height="24" rx="6" fill="#e8e1d6" stroke="#8a8a8a" stroke-width="3"/>
+    <path d="M200 300 L600 300 L640 268 L160 268Z" fill="#e8e1d6" stroke="#7d7d7d" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="186" y="214" width="428" height="54" rx="6" fill="#8fd3ff" stroke="#5b6b8c" stroke-width="5"/>
+    ${[...Array(8)].map((_, i) => `<path d="M${240 + i * 46} 214 V268" stroke="#5b6b8c" stroke-width="3"/>`).join('')}
+    <path d="M176 214 L624 214 L600 194 L200 194Z" fill="#d6cfc2" stroke="#7d7d7d" stroke-width="4"/>
+    <path d="M150 300 H650" stroke="#9aa3ad" stroke-width="6"/>
+    <path d="M60 ${base} L170 700 L630 700 L740 ${base}Z" fill="#d6cfc2" stroke="#9a9286" stroke-width="5"/>
+    <path d="M90 ${base - 30} Q400 ${base - 90} 710 ${base - 30}" stroke="#bfb6a8" stroke-width="6" fill="none"/>`, '', 1.5);
+  out('tv_torre_luz', W, H, `<circle cx="400" cy="241" r="230" fill="url(#l)"/><circle cx="400" cy="6" r="40" fill="url(#r)"/>`,
+    rad('l', [[0, '#fff2a8', 0.7], [1, '#ffd166', 0]]) + rad('r', [[0, '#ff4d4d', 1], [1, '#ff4d4d', 0]]), 1);
+  // Elevador panorâmico: 110x130, a criança senta com o quadril em (55,104)
+  out('tv_elevador', 110, 130, `<rect x="6" y="6" width="98" height="118" rx="14" fill="#8fd3ff" fill-opacity=".45" stroke="#ffd166" stroke-width="8"/>
+    <rect x="6" y="104" width="98" height="22" rx="6" fill="#ffd166" stroke="#c48a14" stroke-width="4"/>
+    <path d="M20 18 L36 18" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`, '', 2);
+}
+// Barracas da feira (lona listrada). 320x330, chão em y=330.
+{
+  const barraca = (c1, c2, goods) => {
+    let stripes = '';
+    for (let i = 0; i < 8; i++) stripes += `<rect x="${10 + i * 37.5}" y="20" width="37.5" height="70" fill="${i % 2 ? c2 : c1}"/>`;
+    return `<rect x="26" y="80" width="10" height="250" fill="#8a8f99"/><rect x="284" y="80" width="10" height="250" fill="#8a8f99"/>
+      ${stripes}<path d="M10 20 L310 20 L310 90 L10 90Z" fill="none" stroke="#7a3a2a" stroke-width="4"/>
+      ${[...Array(8)].map((_, i) => `<path d="M${10 + i * 37.5} 90 q18.75 22 37.5 0" fill="${i % 2 ? c2 : c1}" stroke="#7a3a2a" stroke-width="3"/>`).join('')}
+      <rect x="20" y="210" width="280" height="120" rx="6" fill="#c9915a" stroke="#7a5a3a" stroke-width="5"/>
+      <rect x="20" y="210" width="280" height="18" fill="#e0b07a"/>${goods}`;
+  };
+  // artesanato: cestas e bolsas de capim dourado, bonequinhas, chapéus
+  const capim = [50, 110, 170, 230].map((x, i) => `<path d="M${x} 210 Q${x} 168 ${x + 22} 166 Q${x + 44} 168 ${x + 44} 210Z" fill="#e2b13c" stroke="#a87a14" stroke-width="3"/>
+    <path d="M${x + 6} 196 H${x + 38} M${x + 4} 184 H${x + 40}" stroke="#a87a14" stroke-width="2"/>${i % 2 ? `<path d="M${x + 8} 168 Q${x + 22} 146 ${x + 36} 168" stroke="#a87a14" stroke-width="4" fill="none"/>` : ''}`).join('');
+  const bonecas = [70, 150, 230].map((x, i) => `<circle cx="${x}" cy="128" r="12" fill="#8a5a3a"/><path d="M${x - 14} 160 L${x} 136 L${x + 14} 160Z" fill="${['#e63946', '#1f8fd6', '#ffd166'][i]}"/>`).join('');
+  out('tv_barraca_artesanato', 320, 330, barraca('#f28c28', '#fff4e0', capim + `<path d="M40 112 H280" stroke="#7a5a3a" stroke-width="3"/>${bonecas}`), '', 2);
+  // caldo de cana: feixe de cana em pé e a moenda pequena
+  const canas = [...Array(7)].map((_, i) => `<rect x="${40 + i * 12}" y="${120 + (i % 3) * 6}" width="9" height="${92 - (i % 3) * 6}" rx="3" fill="#b8c95a" stroke="#6b7a2a" stroke-width="2"/>`).join('');
+  const copos = [...Array(4)].map((_, i) => `<path d="M${170 + i * 30} 186 L${192 + i * 30} 186 L${189 + i * 30} 210 L${173 + i * 30} 210Z" fill="#cde06a" stroke="#8a9a3a" stroke-width="2"/>`).join('');
+  out('tv_barraca_caldo', 320, 330, barraca('#2e9a4a', '#fffbe8', canas + copos +
+    `<rect x="190" y="120" width="70" height="60" rx="8" fill="#9aa3ad" stroke="#5b6b7a" stroke-width="4"/><circle cx="225" cy="150" r="18" fill="#c9d0d8" stroke="#5b6b7a" stroke-width="3"/>
+     <text x="160" y="62" font-size="26" text-anchor="middle" fill="#1d5e2e" font-family="sans-serif" font-weight="bold">CALDO DE CANA</text>`), '', 2);
+}
+// Pastelaria da feira: lojinha com porta. 520x470, chão em y=470; porta centrada em x=380.
+out('tv_pastelaria', 520, 470, `
+  <rect x="20" y="110" width="480" height="360" fill="#fff4e0" stroke="#c9a46a" stroke-width="5"/>
+  <rect x="20" y="380" width="480" height="90" fill="#f28c28" opacity=".25"/>
+  ${[...Array(12)].map((_, i) => `<rect x="${20 + i * 40}" y="410" width="20" height="20" fill="#1f8fd6" opacity=".35"/>`).join('')}
+  <rect x="0" y="40" width="520" height="80" rx="10" fill="#e63946" stroke="#9e1f2a" stroke-width="5"/>
+  <text x="260" y="96" font-size="46" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">PASTELARIA</text>
+  ${[...Array(10)].map((_, i) => `<path d="M${10 + i * 50} 120 q25 30 50 0" fill="${i % 2 ? '#fff' : '#ffd166'}" stroke="#c48a14" stroke-width="3"/>`).join('')}
+  <rect x="50" y="190" width="210" height="150" rx="8" fill="#8fd3ff" stroke="#7a5a3a" stroke-width="6"/>
+  <path d="M155 190 V340" stroke="#7a5a3a" stroke-width="5"/>
+  <path d="M70 300 q30 -36 60 0Z M170 300 q30 -36 60 0Z" fill="#f4c46a" stroke="#c4862a" stroke-width="3"/>
+  <rect x="40" y="340" width="230" height="18" rx="4" fill="#c9915a"/>
+  <rect x="310" y="200" width="140" height="270" rx="8" fill="#9b5a2e" stroke="#5e3418" stroke-width="6"/>
+  <rect x="328" y="220" width="104" height="110" rx="6" fill="#8fd3ff" stroke="#5e3418" stroke-width="4"/>
+  <circle cx="425" cy="350" r="8" fill="#ffd166" stroke="#a87a14" stroke-width="3"/>
+  <ellipse cx="380" cy="160" rx="34" ry="22" fill="#f4c46a" stroke="#c4862a" stroke-width="4"/><path d="M352 160 q28 8 56 0" stroke="#c4862a" stroke-width="3" fill="none"/>`, '', 2);
+// Fonte Luminosa: bacia 700x170 (água de y=40 a y=140) e a borda da frente.
+out('tv_fonte', 700, 170, `<ellipse cx="350" cy="90" rx="345" ry="78" fill="#e8e1d6" stroke="#a89f90" stroke-width="5"/>
+  <ellipse cx="350" cy="88" rx="315" ry="58" fill="url(#w)"/>
+  <rect x="330" y="40" width="40" height="40" rx="8" fill="#c9c1b2" stroke="#8a8274" stroke-width="4"/>`,
+  lin('w', [[0, '#3f8fd0'], [1, '#7fd0f0']]), 1.5);
+out('tv_fonte_frente', 700, 70, `<path d="M5 6 Q350 110 695 6 L695 30 Q350 140 5 30Z" fill="#e8e1d6" stroke="#a89f90" stroke-width="5"/>`, '', 1.5);
+out('tv_placa', 320, 240, `<rect x="40" y="120" width="12" height="120" fill="#5b6b7a"/><rect x="268" y="120" width="12" height="120" fill="#5b6b7a"/>
+  <rect x="10" y="20" width="300" height="110" rx="14" fill="#1f56c4" stroke="#123a85" stroke-width="6"/>
+  <text x="160" y="66" font-size="30" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">FEIRA DA</text>
+  <text x="160" y="108" font-size="32" text-anchor="middle" fill="#ffd166" font-family="sans-serif" font-weight="bold">TORRE DE TV</text>`, '', 2);
+
+// ============================================================ PASTELARIA (dentro)
+// Parede de azulejo, chão xadrez. O mundo tem 2200 de largura; chão de y=780 a 1000.
+{
+  let tiles = '';
+  for (let x = 0; x < 2200; x += 50) for (let y = 470; y < 780; y += 50) tiles += `<rect x="${x + 2}" y="${y + 2}" width="46" height="46" rx="4" fill="${(x / 50 + y / 50) % 2 ? '#e9f6fb' : '#ffffff'}"/>`;
+  let floor = '';
+  for (let x = 0; x < 2200; x += 80) for (let y = 780; y < 1000; y += 55) floor += `<rect x="${x}" y="${y}" width="80" height="55" fill="${(x / 80 + Math.round((y - 780) / 55)) % 2 ? '#3b3b4a' : '#f1ead6'}"/>`;
+  out('pa_fundo', 2200, 1000, `<rect width="2200" height="470" fill="#ffe3a8"/>
+    ${[...Array(22)].map((_, i) => `<rect x="${i * 100}" y="0" width="50" height="470" fill="#ffd98a" opacity=".6"/>`).join('')}
+    <rect y="440" width="2200" height="30" fill="#e63946"/>${tiles}
+    <rect y="770" width="2200" height="14" fill="#c9915a"/>${floor}
+    <rect y="0" width="2200" height="34" fill="#c9915a"/>`, '', 1);
+}
+out('pa_cardapio', 520, 320, `<rect x="6" y="6" width="508" height="308" rx="16" fill="#2f3b33" stroke="#9b5a2e" stroke-width="12"/>
+  <text x="260" y="66" font-size="44" text-anchor="middle" fill="#ffd166" font-family="sans-serif" font-weight="bold">PASTÉIS</text>
+  ${['Carne', 'Queijo', 'Frango', 'Pizza', 'Palmito', 'Chocolate'].map((s, i) => `<text x="${i < 3 ? 50 : 280}" y="${120 + (i % 3) * 52}" font-size="32" fill="#fff" font-family="sans-serif">• ${s}</text>`).join('')}
+  <text x="260" y="290" font-size="30" text-anchor="middle" fill="#9fe07a" font-family="sans-serif" font-weight="bold">CALDO DE CANA 🥤</text>`, '', 1.5);
+out('pa_janela', 440, 300, `<rect x="6" y="6" width="428" height="288" rx="10" fill="url(#c)" stroke="#9b5a2e" stroke-width="12"/>
+  <path d="M220 290 L232 40 L208 40Z" fill="#c03a2c"/><path d="M180 290 L220 60 L260 290" stroke="#d94a3a" stroke-width="8" fill="none"/>
+  <rect x="190" y="110" width="60" height="18" rx="4" fill="#e8e1d6"/><rect x="194" y="94" width="52" height="16" fill="#8fd3ff"/>
+  <path d="M220 40 V14" stroke="#9aa3ad" stroke-width="4"/>
+  <circle cx="90" cy="250" r="50" fill="#6aa84f"/><circle cx="360" cy="256" r="44" fill="#78b85a"/>
+  <path d="M220 6 V294 M6 150 H434" stroke="#9b5a2e" stroke-width="8"/>`, lin('c', [[0, '#8fd0f6'], [1, '#d6f0ff']]), 1.5);
+out('pa_porta', 220, 360, `<rect x="10" y="40" width="200" height="320" rx="8" fill="#9b5a2e" stroke="#5e3418" stroke-width="6"/>
+  <rect x="34" y="70" width="152" height="130" rx="6" fill="#8fd3ff" stroke="#5e3418" stroke-width="4"/>
+  <circle cx="180" cy="230" r="10" fill="#ffd166" stroke="#a87a14" stroke-width="3"/>
+  <rect x="40" y="0" width="140" height="36" rx="8" fill="#14984a"/><text x="110" y="27" font-size="24" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">SAÍDA</text>`, '', 2);
+// Balcão: 760x250, chão em y=250. Vitrine de pastéis na frente.
+out('pa_balcao', 760, 250, `<rect x="0" y="0" width="760" height="30" rx="8" fill="#f1ead6" stroke="#a89f90" stroke-width="4"/>
+  <rect x="14" y="30" width="732" height="220" fill="#e63946" stroke="#9e1f2a" stroke-width="5"/>
+  ${[...Array(9)].map((_, i) => `<rect x="${30 + i * 80}" y="50" width="60" height="180" rx="10" fill="#fff" opacity=".18"/>`).join('')}
+  <rect x="40" y="60" width="300" height="110" rx="10" fill="#d6f3ff" fill-opacity=".85" stroke="#9aa3ad" stroke-width="4"/>
+  ${[...Array(5)].map((_, i) => `<path d="M${60 + i * 54} 150 q24 -34 48 0Z" fill="#f4c46a" stroke="#c4862a" stroke-width="3"/>`).join('')}
+  <rect x="380" y="60" width="330" height="110" rx="10" fill="#d6f3ff" fill-opacity=".85" stroke="#9aa3ad" stroke-width="4"/>
+  ${[...Array(4)].map((_, i) => `<rect x="${410 + i * 72}" y="96" width="40" height="64" rx="6" fill="#ff8fb1" stroke="#b0476a" stroke-width="3"/><circle cx="${430 + i * 72}" cy="96" r="18" fill="#ffd166"/>`).join('')}`, '', 2);
+out('pa_banqueta', 90, 170, `<ellipse cx="45" cy="16" rx="42" ry="14" fill="#e63946" stroke="#9e1f2a" stroke-width="4"/>
+  <rect x="38" y="26" width="14" height="130" fill="#9aa3ad" stroke="#5b6b7a" stroke-width="3"/>
+  <ellipse cx="45" cy="160" rx="34" ry="9" fill="#5b6b7a"/><ellipse cx="45" cy="100" rx="26" ry="6" fill="none" stroke="#9aa3ad" stroke-width="5"/>`, '', 2);
+// Fritadeira: 240x300, chão em y=300; óleo em y≈96.
+out('pa_fritadeira', 240, 300, `<rect x="10" y="80" width="220" height="220" rx="10" fill="#c9d0d8" stroke="#5b6b7a" stroke-width="5"/>
+  <rect x="26" y="86" width="188" height="30" rx="6" fill="#e0a030"/><path d="M30 98 q20 -10 40 0 t40 0 t40 0 t40 0" stroke="#ffd166" stroke-width="5" fill="none"/>
+  <rect x="40" y="150" width="160" height="70" rx="8" fill="#9aa3ad"/><circle cx="80" cy="185" r="16" fill="#e63946" stroke="#7a1a22" stroke-width="3"/><circle cx="160" cy="185" r="16" fill="#ffd166" stroke="#a87a14" stroke-width="3"/>
+  <path d="M60 60 L180 60 L170 96 L70 96Z" fill="none" stroke="#5b6b7a" stroke-width="5"/><path d="M180 60 L230 20" stroke="#2b2b2b" stroke-width="10" stroke-linecap="round"/>`, '', 2);
+// Moenda de cana: 280x380, chão em y=380. Rolo em (140,150) é outra peça (gira).
+out('pa_moenda', 280, 380, `<rect x="40" y="250" width="200" height="130" rx="10" fill="#2e9a4a" stroke="#1d5e2e" stroke-width="5"/>
+  <rect x="30" y="80" width="220" height="170" rx="16" fill="#9aa3ad" stroke="#5b6b7a" stroke-width="5"/>
+  <circle cx="140" cy="150" r="56" fill="#5b6b7a"/>
+  <path d="M120 250 L120 290 L160 290 L160 250" fill="#c9d0d8" stroke="#5b6b7a" stroke-width="4"/>
+  <rect x="100" y="40" width="20" height="60" fill="#b8c95a" stroke="#6b7a2a" stroke-width="3" transform="rotate(-20 110 70)"/>
+  <text x="140" y="330" font-size="26" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">CALDO</text>`, '', 2);
+out('pa_rolo', 100, 100, `<circle cx="50" cy="50" r="46" fill="#c9d0d8" stroke="#5b6b7a" stroke-width="5"/>
+  ${[...Array(8)].map((_, i) => { const a = (i / 8) * Math.PI * 2; return `<line x1="50" y1="50" x2="${f(50 + Math.cos(a) * 42)}" y2="${f(50 + Math.sin(a) * 42)}" stroke="#7d879c" stroke-width="6"/>`; }).join('')}
+  <circle cx="50" cy="50" r="12" fill="#5b6b7a"/>`, '', 2);
+// Caixa registradora (180x150) e a gaveta (150x36) que abre.
+out('pa_caixa', 180, 150, `<path d="M20 40 L160 40 L172 150 L8 150Z" fill="#1f8fd6" stroke="#123a85" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="40" y="6" width="100" height="40" rx="6" fill="#2f3b33" stroke="#123a85" stroke-width="4"/><text x="90" y="36" font-size="24" text-anchor="middle" fill="#9fe07a" font-family="monospace" font-weight="bold">R$ 5</text>
+  ${[...Array(9)].map((_, i) => `<rect x="${44 + (i % 3) * 32}" y="${64 + Math.floor(i / 3) * 24}" width="26" height="18" rx="4" fill="#fff"/>`).join('')}`, '', 2);
+out('pa_gaveta', 150, 36, `<rect x="2" y="2" width="146" height="32" rx="6" fill="#e9e3d0" stroke="#123a85" stroke-width="4"/>
+  ${[0, 1, 2].map((i) => `<circle cx="${40 + i * 34}" cy="18" r="10" fill="#ffd166" stroke="#a87a14" stroke-width="3"/>`).join('')}`, '', 2);
+out('pa_sino', 70, 60, `<path d="M10 54 L60 54" stroke="#5b6b7a" stroke-width="6" stroke-linecap="round"/><path d="M14 52 Q14 18 35 16 Q56 18 56 52Z" fill="#ffd166" stroke="#a87a14" stroke-width="4"/><circle cx="35" cy="12" r="6" fill="#a87a14"/>`, '', 3);
+// Freezer de picolé (corpo 300x300 e a tampa que abre, 300x60, pivô atrás).
+out('pa_freezer', 300, 300, `<rect x="10" y="40" width="280" height="260" rx="16" fill="#fff" stroke="#9aa3ad" stroke-width="6"/>
+  <rect x="30" y="40" width="240" height="40" fill="#bfe8ff"/>
+  ${[...Array(6)].map((_, i) => `<rect x="${44 + i * 38}" y="${22 + (i % 2) * 6}" width="24" height="44" rx="8" fill="${['#ff8fb1', '#ffd166', '#9fe07a', '#8fd3ff', '#c08a5a', '#ff6b6b'][i]}"/>`).join('')}
+  <rect x="10" y="120" width="280" height="40" fill="#1f8fd6"/><text x="150" y="150" font-size="28" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">PICOLÉ</text>`, '', 2);
+out('pa_tampa', 300, 60, `<rect x="6" y="14" width="288" height="40" rx="12" fill="#d6f3ff" fill-opacity=".9" stroke="#9aa3ad" stroke-width="6"/><rect x="120" y="4" width="60" height="16" rx="6" fill="#9aa3ad"/>`, '', 2);
+// Mesa (300x190) e cadeira (110x200). A criança senta com o quadril em y≈96 da cadeira.
+out('pa_mesa', 300, 190, `<rect x="10" y="20" width="280" height="26" rx="8" fill="#f28c28" stroke="#a85a14" stroke-width="5"/>
+  <rect x="138" y="46" width="24" height="134" fill="#9aa3ad"/><ellipse cx="150" cy="182" rx="70" ry="10" fill="#5b6b7a"/>
+  <rect x="120" y="0" width="22" height="22" rx="4" fill="#ffd166" stroke="#a87a14" stroke-width="3"/><rect x="150" y="2" width="22" height="20" rx="4" fill="#e63946" stroke="#9e1f2a" stroke-width="3"/>`, '', 2);
+out('pa_cadeira', 110, 200, `<rect x="10" y="0" width="16" height="110" rx="6" fill="#1f8fd6" stroke="#123a85" stroke-width="3"/>
+  <rect x="6" y="96" width="98" height="18" rx="6" fill="#1f8fd6" stroke="#123a85" stroke-width="4"/>
+  <path d="M16 114 L12 198 M94 114 L98 198" stroke="#123a85" stroke-width="7" stroke-linecap="round"/>`, '', 2);
+// Ventilador de teto (visto de lado) e luminária pendente.
+out('pa_ventilador', 360, 120, `<rect x="174" y="0" width="12" height="70" fill="#7d879c"/>
+  <ellipse cx="180" cy="80" rx="34" ry="20" fill="#c9d0d8" stroke="#5b6b7a" stroke-width="4"/>
+  <path d="M146 78 L10 70 L10 90 Z M214 78 L350 70 L350 90 Z" fill="#9b5a2e" stroke="#5e3418" stroke-width="4" stroke-linejoin="round"/>`, '', 2);
+out('pa_luminaria', 140, 240, `<path d="M70 0 V150" stroke="#2b2b2b" stroke-width="4"/><path d="M20 210 Q20 150 70 150 Q120 150 120 210Z" fill="#14984a" stroke="#0e6a33" stroke-width="5"/>
+  <ellipse cx="70" cy="214" rx="22" ry="12" fill="#fff6c8"/>`, '', 2);
+out('pa_prateleira', 420, 240, `<rect x="10" y="80" width="400" height="16" rx="4" fill="#9b5a2e"/><rect x="10" y="200" width="400" height="16" rx="4" fill="#9b5a2e"/>
+  ${[...Array(6)].map((_, i) => `<rect x="${30 + i * 64}" y="${20 + (i % 2) * 10}" width="40" height="${60 - (i % 2) * 10}" rx="8" fill="${['#e63946', '#ffd166', '#14984a', '#1f8fd6', '#f28c28', '#a77ae6'][i]}" stroke="#2b2340" stroke-width="3" stroke-opacity=".4"/>`).join('')}
+  ${[...Array(5)].map((_, i) => `<path d="M${40 + i * 76} 200 Q${40 + i * 76} 150 ${70 + i * 76} 148 Q${100 + i * 76} 150 ${100 + i * 76} 200Z" fill="#e2b13c" stroke="#a87a14" stroke-width="3"/>`).join('')}`, '', 2);
+// Itens novos: pastel e copo de caldo de cana
+out('item_pastel', 100, 70, `<path d="M6 62 Q8 8 50 6 Q92 8 94 62Z" fill="#f4c46a" stroke="#c4862a" stroke-width="4" stroke-linejoin="round"/>
+  ${[...Array(7)].map((_, i) => `<path d="M${14 + i * 12} 60 v-8" stroke="#c4862a" stroke-width="3" stroke-linecap="round"/>`).join('')}
+  <path d="M28 30 Q50 18 72 30" stroke="#ffe3a0" stroke-width="5" fill="none" stroke-linecap="round"/>`, '', 3);
+out('item_caldo', 56, 100, `<path d="M6 20 L50 20 L44 96 L12 96Z" fill="#d7e87a" stroke="#8a9a3a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M8 34 L48 34" stroke="#fff" stroke-width="4" opacity=".7"/><path d="M34 20 L44 0" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="28" cy="22" rx="20" ry="5" fill="#f4ffc0"/>`, '', 3);
+
 writeFileSync(new URL('manifest.json', OUT), `${JSON.stringify(manifest, null, 1)}\n`);
 console.log(`${Object.keys(manifest).length} arquivos gerados em jogo/assets/`);

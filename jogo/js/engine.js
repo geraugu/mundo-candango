@@ -15,7 +15,13 @@ export const ITEM_DEFS = {
   pipoca: { file: 'item_pipoca', grip: [0.5, 0.8], icon: '🍿', food: true },
   camera: { file: 'item_camera', grip: [0.5, 0.75], icon: '📷' },
   flor: { file: 'item_flor', grip: [0.5, 0.8], icon: '💐' },
+  pastel: { file: 'item_pastel', grip: [0.5, 0.6], icon: '🥟', food: true },
+  caldo: { file: 'item_caldo', grip: [0.5, 0.7], icon: '🥤', food: true },
 };
+// O visual de cada criança fica guardado e vale em todas as cenas.
+const LOOKS_KEY = 'mundo-candango-looks';
+const savedLooks = () => { try { return JSON.parse(localStorage.getItem(LOOKS_KEY)) || {}; } catch { return {}; } };
+const saveLook = (name, look) => { try { localStorage.setItem(LOOKS_KEY, JSON.stringify({ ...savedLooks(), [name]: look })); } catch { /* sem espaço */ } };
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const rand = (a, b) => a + Math.random() * (b - a);
 const GRAVITY = 2200;
@@ -131,7 +137,7 @@ export async function startScene(scene) {
       target.cursor = 'pointer';
       target.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'pan', onTap: fn }, e); });
     },
-    addChar, spawnItem, addAnimal, loadFrames, addBike, addBoat, addPool, addHoop,
+    addChar, spawnItem, addAnimal, loadFrames, addBike, addBoat, addPool, addHoop, addDoor, goTo,
     clouds,
     // ação ao tocar numa criança segurando o item (as cenas podem acrescentar outras)
     itemActions: {
@@ -154,9 +160,42 @@ export async function startScene(scene) {
     sfx.click();
   }
 
+  // ------------------------------------------------------------------ portas
+  // Toque na porta (ou no balão "Entrar") e todo mundo vai para outra cena.
+  // arriveX: onde as crianças aparecem na cena de destino (perto da porta de lá).
+  function goTo(to, arriveX) {
+    sfx.magic();
+    const fade = document.createElement('div');
+    fade.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:0;transition:opacity .3s;z-index:60;pointer-events:none';
+    document.body.appendChild(fade);
+    requestAnimationFrame(() => { fade.style.opacity = '1'; });
+    setTimeout(() => { location.href = `?cena=${to}${arriveX != null ? `&x=${Math.round(arriveX)}` : ''}`; }, 320);
+  }
+  function addDoor({ x, y, w = 160, h = 260, to, arriveX, label = 'Entrar' }) {
+    const hit = new Container();
+    hit.position.set(x, y);
+    hit.hitArea = new Rectangle(-w / 2, -h, w, h);
+    hit.zIndex = y - 2;
+    actors.addChild(hit);
+    const badge = new Container();
+    const t = new Text({ text: `🚪 ${label}`, style: { fontFamily: 'Baloo 2, ui-rounded, system-ui, sans-serif', fontSize: 34, fontWeight: '800', fill: 0x2b2340 } });
+    t.anchor.set(0.5);
+    const bw = t.width + 44;
+    badge.addChild(new Graphics().roundRect(-bw / 2, -32, bw, 64, 32).fill(0xffffff).stroke({ width: 5, color: 0x2b2340 }), t);
+    badge.position.set(x, y - h - 40);
+    badge.zIndex = 99990;
+    actors.addChild(badge);
+    const go = () => goTo(to, arriveX);
+    ctx.onTap(hit, go);
+    ctx.onTap(badge, go);
+    const by = badge.y;
+    ctx.updaters.push((dt, time) => { badge.y = by + Math.sin(time * 3) * 8; });
+    return { hit, badge };
+  }
+
   // -------------------------------------------------------------- personagens
   function addChar(name, look, x, y) {
-    const c = new Character(name, look, x, y);
+    const c = new Character(name, { ...look, ...savedLooks()[name] }, x, y);
     actors.addChild(c.root);
     c.hit.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'char', char: c }, e); });
     ctx.chars.push(c);
@@ -382,7 +421,17 @@ export async function startScene(scene) {
 
   // ------------------------------------------------------------------ câmera
   let camX = scene.camX ?? 0;
-  let camY = WORLD_H;                  // topo visível do mundo (começa encostado no chão)
+  // chegando por uma porta: as crianças aparecem ali e a câmera começa nelas
+  const arriveX = Number(new URLSearchParams(location.search).get('x'));
+  if (arriveX) {
+    const free = ctx.chars.filter((c) => !c.seat);
+    free.forEach((c, i) => {
+      c.root.x = clamp(arriveX + (i - (free.length - 1) / 2) * 130, WALK.left, WALK.right);
+      c.root.y = WALK.bottom - 50 - (i % 2) * 40;
+    });
+  }
+  let camY = WORLD_H;
+  let arrived = false;                  // topo visível do mundo (começa encostado no chão)
   let viewScale = 1;
   function layout() {
     const W = app.screen.width;
@@ -433,6 +482,9 @@ export async function startScene(scene) {
       if (drag.type === 'item') {
         const it = drag.item;
         it.ground = it.holder ? (it.holder.seat ? it.holder.seat.standY : it.holder.root.y) : it.landY;
+        // quem arremessou (para a bola voltar para a mão dela depois da cesta)
+        it.thrower = it.holder || chars.filter((c) => !c.item && Math.abs(c.root.x - it.sprite.x) < 450)
+          .sort((a, b) => Math.abs(a.root.x - it.sprite.x) - Math.abs(b.root.x - it.sprite.x))[0] || null;
         if (it.holder) it.holder.releaseItem();
         it.vx = 0; it.vy = 0; it.flying = false; it.floating = null;
         actors.addChild(it.sprite);
@@ -506,6 +558,7 @@ export async function startScene(scene) {
     const RIM = ctx.hoop.rim;
     const it = c.item;
     const p = world.toLocal(it.sprite.getGlobalPosition());
+    it.thrower = c;
     c.releaseItem();
     c.facing = RIM.x < c.root.x ? -1 : 1;
     const miss = Math.random() < 0.25 ? (Math.random() < 0.5 ? -1 : 1) * rand(44, 70) : rand(-10, 10);
@@ -651,6 +704,7 @@ export async function startScene(scene) {
         const dx = s.x - RIM.x;
         if (Math.abs(dx) < RIM.r - r * 0.45) {
           celebrate();
+          if (it.thrower) ballReturns.push({ it, c: it.thrower, t: 1.3 });
           it.vx *= 0.15;                 // a rede segura a bola
           it.vy = Math.min(it.vy, 500);
         } else if (Math.abs(dx) < RIM.r + r * 0.9) {
@@ -691,6 +745,23 @@ export async function startScene(scene) {
   const scoreEl = document.getElementById('score');
   const cheerEl = document.getElementById('cheer');
   let score = 0;
+  // depois da cesta, a bola volta sozinha para a mão de quem jogou
+  const ballReturns = [];
+  function updateBallReturns(dt) {
+    for (let i = ballReturns.length - 1; i >= 0; i--) {
+      const r = ballReturns[i];
+      r.t -= dt;
+      if (r.t > 0) continue;
+      ballReturns.splice(i, 1);
+      const { it, c } = r;
+      if (it.holder || drag?.item === it || c.item || c === drag?.char || !chars.includes(c)) continue;
+      it.vx = 0; it.vy = 0; it.flying = false; it.floating = null;
+      burst(it.sprite.x, it.sprite.y, { n: 10, colors: [0xffffff, 0xffd166], spread: [20, 20] });
+      ctx.giveItem(c, it);
+      burst(c.root.x, c.root.y - 150, { n: 12, colors: [0xffffff, 0xffd166], spread: [30, 30] });
+      sfx.grab();
+    }
+  }
   function celebrate() {
     const RIM = ctx.hoop.rim;
     score += 1;
@@ -776,6 +847,7 @@ export async function startScene(scene) {
     const b = e.target.closest('[data-k]');
     if (!b || !selected) return;
     selected.setLook({ [b.dataset.k]: b.dataset.v });
+    saveLook(selected.name, selected.look);
     sfx.pop();
     renderPanel();
   });
@@ -824,12 +896,14 @@ export async function startScene(scene) {
       lit.filters = [];
     }
 
+    if (arriveX && !arrived) { arrived = true; camX = arriveX - app.screen.width / viewScale / 2; layout(); }
     for (const c of clouds) {
       c.x += c.speed * dt;
       if (c.x > WORLD_W + 300) c.x = -300;
     }
 
     for (const u of ctx.updaters) u(dt, time);
+    updateBallReturns(dt);
     updateRideHint(time);
     for (const b of ctx.bikes) (b.update ?? updateBike)(b, dt);
 
