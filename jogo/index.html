@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Mundo Candango</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "pixi.js": "./vendor/pixi.min.mjs" } }</script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <header class="hud">
+    <a class="btn" href="../">🗺️ <span class="hide-sm">Mapa</span></a>
+    <nav id="scenes" class="group"></nav>
+    <h1>🏢 Superquadra <small>Mundo Candango</small></h1>
+    <div class="spacer"></div>
+    <div id="score" class="btn" hidden>🏀 0</div>
+    <div id="spawn" class="group"></div>
+    <button id="night" class="btn round" aria-label="Dia ou noite">🌙</button>
+  </header>
+
+  <aside id="panel" hidden></aside>
+  <p class="tip">Toque num personagem e depois no chão para ele andar · arraste para pegar · solte no banco ou no balanço · toque no ipê · arraste a bola e jogue na cesta (ou toque em quem está com ela)</p>
+  <div id="cheer">CESTA!</div>
+
+  <div id="loading"><div><strong>Carregando a Superquadra…</strong><div class="bar"><i></i></div></div></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

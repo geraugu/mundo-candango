@@ -1,0 +1,216 @@
+# Mundo Candango
+
+Jogo infantil de faz-de-conta ambientado em **Brasília**. A criança cria personagens,
+visita lugares da cidade pelo mapa do Plano Piloto e inventa histórias arrastando
+personagens e objetos pelos cenários.
+
+É inspirado no **gênero** dos jogos de "mundo de bonecos" (como os que as crianças
+jogam no celular), mas tem nome, personagens, arte e cenários **próprios**. Nenhum
+recurso de outro jogo é usado.
+
+## Jogar
+
+- **Online:** https://geraugu.github.io/mundo-candango/
+- **No computador:** o jogo é HTML/JS puro, sem instalação nem build. Ele só precisa de um servidor local, porque usa módulos ES:
+
+```bash
+python3 -m http.server 5173
+```
+
+Depois, abra http://localhost:5173. No tablet ou celular da mesma rede Wi-Fi, use `http://<ip-do-computador>:5173`.
+
+## Estrutura
+
+```
+index.html          mapa do Plano Piloto (tela inicial); lugares prontos abrem a cena, os outros têm cadeado
+jogo/               o jogo em PixiJS (WebGL)
+  index.html        tela da cena (?cena=superquadra | esplanada | catedral | lago | agua-mineral)
+  js/engine.js      motor: câmera, toque/arrastar, personagens, itens, bicicleta, caiaque, piscina, dia/noite
+  js/scenes/*.js    uma cena por arquivo
+  js/mapa.js        o mapa (lista PLACES: tire `locked` quando a cena ficar pronta)
+  js/rig.js         personagens montados por partes (paper-doll)
+  js/animal.js      bichos animados quadro a quadro
+  assets/           arte (SVGs gerados + PNGs exportados do Figma)
+  vendor/           PixiJS 8 (offline)
+tools/              gerador da arte em SVG e limpador de fundo dos PNGs do Figma
+v0.1/               primeiro protótipo, em SVG puro (com criador de personagem)
+```
+
+Para gerar de novo a arte em SVG, rode `node tools/gen-poc-assets.mjs`.
+
+## Versão 0.1 (pasta `v0.1/`)
+
+- **Mapa do Plano Piloto** em formato de avião: Asa Norte, Asa Sul, Eixo Monumental e Lago Paranoá.
+- **6 cenários**: Superquadra (prédio sobre pilotis, parquinho e ipê), Congresso Nacional,
+  Catedral (com sinos que tocam), Torre de TV com a feirinha, Lago Paranoá com a Ponte JK
+  e Parque da Cidade (roda-gigante, carrossel e carrinho de pipoca).
+- **Criador de personagem**: idade, tom de pele, cabelo, cor do cabelo, olhos, boca,
+  10 roupas (camisa do Brasil, uniforme, vestido de chita, macacão de candango…) e acessórios.
+- **Brincar**:
+  - arrastar personagens e itens;
+  - soltar um item em cima de um personagem para ele segurar (o item vai junto quando o personagem anda);
+  - tocar no item segurado para largar;
+  - tocar no personagem para ele pular, ou tocar duas vezes para editar;
+  - jogar itens na lixeira;
+  - usar o baú com 25 itens.
+- **Cenário vivo**: botão de dia/noite (janelas e postes acendem), ipê que muda de cor
+  (amarelo, rosa, branco, roxo), barco que navega, balanço, sinos e bandeira.
+- **Tudo é salvo** no navegador (localStorage).
+- Sons sintetizados, sem arquivos de áudio.
+
+### Estrutura da v0.1
+
+```
+index.html
+css/style.css     visual, animações, layout responsivo
+js/main.js        telas (mapa, cenário, personagens, criador), arrastar e soltar
+js/avatar.js      personagens em SVG, montados a partir de partes
+js/scenes.js      cenários de Brasília e catálogo de itens
+js/map.js         mapa do Plano Piloto
+js/art.js         peças de arte reutilizáveis (céu, nuvens, árvores, ipê, postes)
+js/state.js       estado do jogo e salvamento
+js/sound.js       efeitos sonoros (Web Audio)
+```
+
+### Como adicionar um cenário
+
+1. Em `js/scenes.js`, crie uma função que devolve o SVG (1600×900) com estas camadas:
+   `skyBack()` + `<g class="land">…</g>` + `celestial()` + `<g class="glow">…</g>`.
+   Tudo que acende à noite vai na camada `glow`.
+2. Coloque o cenário no array `SCENES`, com `map: [x, y]` para a posição no mapa.
+3. Um elemento com `data-tap="boing"` (ou `bell`, `ipe`, `boat`…) fica interativo ao toque.
+
+## O jogo em PixiJS (`jogo/`)
+
+Esta é a próxima geração do motor do jogo, testada só na **Superquadra**. Abra em
+http://localhost:5173/jogo/ (com o mesmo servidor de antes).
+
+- **PixiJS 8 (WebGL)** fica em `jogo/vendor/`, sem CDN, então funciona offline.
+- **Personagem articulado** ("boneco de papel"): pernas, tronco, braços, cabeça, olhos, boca, cabelo de
+  trás e da frente, e acessório são **arquivos separados**, cada um com seu pivô. A animação é por rotação:
+  - respirar e piscar;
+  - andar com balanço dos braços;
+  - espernear quando pego;
+  - cair com "squash";
+  - pular e acenar;
+  - sentar.
+- **Cores por tint**: pele, cabelo e as flores do ipê são desenhados em tons de cinza e coloridos em tempo
+  real. Uma única arte serve para todas as cores.
+- **Cena**: câmera que arrasta para o lado, fundo com paralaxe, profundidade (quem está mais embaixo fica
+  na frente), banco e balanço onde dá para sentar, itens que caem e quicam, pétalas do ipê e dia/noite
+  com filtro de cor e luzes somadas.
+- **Brincar**:
+  - tocar no personagem e depois no chão para ele andar;
+  - arrastar para pegar;
+  - soltar no banco ou no balanço;
+  - soltar um item em cima de alguém para a pessoa segurar.
+
+### Cesta de basquete
+
+Ao lado da placa da quadra há uma cesta (`hoop_back` atrás e `hoop_front` na frente; a bola passa entre as duas).
+Há três jeitos de fazer cesta:
+- **tocar** numa criança que está segurando a bola: ela arremessa sozinha e acerta cerca de 3 em 4;
+- **arrastar a bola e soltar com um "peteleco"** na direção da cesta: o jogo ajuda na mira (`aimAssist` em
+  `js/main.js`), mas arremessos fracos, rasantes, fortes demais ou para o lado errado ainda erram;
+- **enterrar**: soltar a bola logo acima do aro.
+
+Cada cesta soma no placar 🏀 do topo, mostra "CESTA!" com confete, faz a rede balançar e todo mundo comemora,
+inclusive o tamanduá. A bola bate no aro, quica e rola no chão.
+
+### Trocar a arte provisória pela de um ilustrador
+
+A arte em `jogo/assets/` é **provisória**, gerada por `node tools/gen-poc-assets.mjs`. Para usar arte
+de verdade:
+
+1. O ilustrador entrega cada parte como SVG (ou PNG, ajustando a extensão em `js/assets.js`). Cada arquivo
+   mantém **o mesmo nome, o mesmo tamanho e o mesmo pivô** (veja as constantes `HEAD`, `TORSO`, `ARM` e
+   `LEG` em `js/rig.js`).
+2. Partes tingíveis (pele, cabelo) vêm em **tons de cinza claros**: o jogo multiplica pela cor escolhida.
+3. Atualize `assets/manifest.json` (largura, altura e resolução de cada arquivo) e não rode mais o
+   gerador, para não sobrescrever a arte nova.
+
+### Bichos com animação quadro a quadro
+
+O **tamanduá-bandeira** (feito no Figma, `tamandua_andar.zip`) usa outra técnica: em vez de partes articuladas,
+são 6 quadros de caminhada em PNG, tocados em sequência (`js/animal.js`). Os quadros ficam em
+`jogo/assets/tamandua/`, em 620×480, exportados do Figma
+(arquivo `hz7GOjBmSgqirT16J605PN`) com a camada "sombra" oculta e sem o fundo cinza do frame. A sombra é
+desenhada pelo jogo e some quando ele é levantado. Para adicionar outro bicho, exporte os quadros
+**olhando para a direita**, com o pé sempre na mesma altura, e crie um `new Animal({...})` em `js/main.js`.
+
+Para animações mais ricas (expressões, mãos, roupas que balançam), o passo seguinte é trocar a animação
+em código por **Spine** ou **Rive**, mantendo esta mesma estrutura de cena.
+
+## Próximos passos sugeridos
+
+- [ ] **Interiores**: apartamento da superquadra (quarto, cozinha, banheiro) com móveis que se usam (sentar, deitar, abrir a geladeira).
+- [ ] Mais lugares: Rodoviária do Plano Piloto, Pontão do Lago Sul, Zoológico, Memorial JK, Palácio da Alvorada, Jardim Botânico, escola e hospital.
+- [ ] Bichos do cerrado com arte própria (lobo-guará, seriema, capivara, tucano, arara) no lugar dos emojis.
+- [ ] Personagens sentarem e deitarem em pontos do cenário (banco, balanço, cabine da roda-gigante).
+- [ ] Mais roupas e cabelos, além de expressões.
+- [ ] Trilha sonora e falas curtas.
+- [ ] Virar app instalável (PWA) e funcionar offline, para usar no tablet sem internet.
+- [ ] Empacotar para Android/iOS (Capacitor) se quiser publicar na loja.
+
+## Cenas no motor PixiJS (`jogo/`)
+
+O motor fica em `jogo/js/engine.js` e cada cena é um módulo em `jogo/js/scenes/`. A cena é escolhida pela URL:
+
+- `jogo/?cena=superquadra`: parquinho, balanço, cesta de basquete e tamanduá.
+- `jogo/?cena=esplanada`: Esplanada dos Ministérios, Congresso, Praça dos Três Poderes com bandeira, Candangos, Pombal e pombos.
+- `jogo/?cena=catedral`: Catedral de Brasília, com campanário musical, Evangelistas, ipê e arara-canindé.
+- `jogo/?cena=lago`: Lago Paranoá, com prainha, Ponte JK ao fundo, caiaques, lago para nadar, pata com patinhos e capivara.
+- `jogo/?cena=agua-mineral`: Parque Nacional (Água Mineral), com trilha de bicicleta, piscina, macaco-prego e capivara.
+
+**Para criar uma cena nova:**
+
+1. Copie `scenes/agua-mineral.js`.
+2. Mude `id`, `name`, `worldW` e `walk`.
+3. Monte o cenário em `build(ctx)` usando `ctx.place`, `addChar`, `addBike`, `addPool`, `addHoop`, `addAnimal` e `updaters`.
+4. Registre a cena em `js/main.js`.
+
+**Na Água Mineral:**
+
+- **Bicicleta:** solte uma criança na bicicleta, toque nela e depois toque na trilha. Ela pedala até lá e a câmera acompanha.
+- **Piscina:** criança ou bola soltas na água nadam ou boiam. Tocar no chão faz a criança sair da água.
+- **Macaco-prego:** rouba o picolé de quem estiver com um, foge para a árvore e come. Tocar nele faz largar o picolé.
+- **Capivara:** passeia e às vezes entra na piscina.
+
+**Bichos no Figma:** a página "Água Mineral" do arquivo `hz7GOjBmSgqirT16J605PN` tem 6 quadros de caminhada de cada bicho, em camadas (cauda, pernas, corpo, cabeça). Para atualizar:
+
+1. Edite os quadros no Figma.
+2. Exporte em PNG 620×480 para `jogo/assets/<bicho>/andar_0N.png`.
+3. Rode `python3 tools/limpa-fundo.py jogo/assets/<bicho>/*.png` para tirar o fundo cinza.
+
+**Na Esplanada:**
+
+- **Congresso:** tocar na cúpula ou no prato faz eles balançarem e tocarem uma nota.
+- **Bandeira:** tocar faz ventar forte e solta confete verde e amarelo.
+- **Pipoqueiro:** tocar no carrinho faz cair um saquinho de pipoca.
+- **Pipoca:** criança com pipoca na mão atrai os pombos. Tocar nela joga milho no chão.
+- **Câmera:** tocar na criança que segura a câmera tira uma foto (flash).
+- **Pombos:** voam quando alguém passa perto ou quando são tocados. Tocar no Pombal faz o bando subir ou descer.
+
+**No Lago Paranoá:**
+
+- **Caiaque:** solte uma criança no caiaque, toque nela e depois toque na água. Ela rema até lá; o caiaque não sai da água.
+- **Lago:** quem entra na água nada. Tocar na areia faz a criança sair.
+- **Pata e patinhos:** a pata passeia com os filhotes em fila e desvia quando um caiaque chega perto. Tocar nela faz ela grasnar e nadar depressa.
+- **Pipoca:** tocar na criança com pipoca joga pipoca na água, e a família de patos vem comer.
+- **Capivara:** passeia pela margem e entra na água.
+- **À noite**, os arcos da Ponte JK acendem.
+
+O caiaque é criado com `ctx.addBoat(x, y, cor, área)` e funciona como a bicicleta (`ctx.addBike`), só que dentro da água.
+
+**Na Catedral:**
+
+- **Sinos:** os 4 sinos do campanário tocam dó, mi, sol e dó, então dá para tocar musiquinhas.
+- **Catedral:** tocar nela solta um brilho no vitral e toca os sinos em sequência.
+- **Arara-canindé:** voa entre o campanário, a cruz, o ipê e os postes. Quando uma criança segura a flor 💐, a arara pousa na cabeça dela e vai junto quando ela anda. Tocar na arara faz ela gritar e voar.
+- **Também tem:** os Evangelistas balançam quando tocados, o ipê muda de cor e há um banco para sentar.
+
+**Arte do Figma:** fica na página "Catedral" do arquivo `hz7GOjBmSgqirT16J605PN`.
+
+- A Catedral foi **gerada com a IA do Figma** (ilustração vetorial editável) e exportada para `assets/catedral/catedral.png`.
+- A arara foi desenhada em camadas, com 4 quadros de voo e 1 pousada, em `assets/arara/`.
+- Depois de exportar, rode `tools/limpa-fundo.py` para tirar o fundo cinza.

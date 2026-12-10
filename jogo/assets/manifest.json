@@ -1,0 +1,512 @@
+{
+ "head_skin": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "face_eyes_open": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "face_eyes_closed": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "face_mouth_smile": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "face_mouth_open": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "hair_curto_front": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "hair_cachos_back": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "hair_cachos_front": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "hair_chiquinhas_back": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "hair_chiquinhas_front": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "hair_longo_back": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "hair_longo_front": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "acc_laco": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "acc_bone": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "outfit_brasil_torso": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "outfit_candango_torso": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "arm_skin": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "outfit_brasil_sleeve": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "outfit_candango_sleeve": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "leg_skin": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "outfit_brasil_leg": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "outfit_candango_leg": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "shoe_tenis": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "shoe_bota": {
+  "w": 40,
+  "h": 80,
+  "res": 3
+ },
+ "item_bola": {
+  "w": 64,
+  "h": 64,
+  "res": 3
+ },
+ "item_basquete": {
+  "w": 64,
+  "h": 64,
+  "res": 3
+ },
+ "item_picole": {
+  "w": 44,
+  "h": 100,
+  "res": 3
+ },
+ "item_balao": {
+  "w": 72,
+  "h": 180,
+  "res": 3
+ },
+ "sky_day": {
+  "w": 16,
+  "h": 1000,
+  "res": 1
+ },
+ "sky_night": {
+  "w": 16,
+  "h": 1000,
+  "res": 1
+ },
+ "sun": {
+  "w": 240,
+  "h": 240,
+  "res": 2
+ },
+ "moon": {
+  "w": 200,
+  "h": 200,
+  "res": 2
+ },
+ "cloud": {
+  "w": 300,
+  "h": 130,
+  "res": 2
+ },
+ "far": {
+  "w": 2600,
+  "h": 420,
+  "res": 1.5
+ },
+ "ground": {
+  "w": 2600,
+  "h": 330,
+  "res": 1.5
+ },
+ "building": {
+  "w": 1400,
+  "h": 560,
+  "res": 2
+ },
+ "building_lights": {
+  "w": 1400,
+  "h": 560,
+  "res": 1
+ },
+ "ipe_trunk": {
+  "w": 420,
+  "h": 460,
+  "res": 2
+ },
+ "ipe_flowers": {
+  "w": 420,
+  "h": 460,
+  "res": 2
+ },
+ "bench": {
+  "w": 220,
+  "h": 120,
+  "res": 3
+ },
+ "slide": {
+  "w": 360,
+  "h": 330,
+  "res": 2
+ },
+ "swing_frame": {
+  "w": 300,
+  "h": 330,
+  "res": 2
+ },
+ "swing_seat": {
+  "w": 80,
+  "h": 180,
+  "res": 3
+ },
+ "lamp": {
+  "w": 80,
+  "h": 330,
+  "res": 2
+ },
+ "hoop_back": {
+  "w": 240,
+  "h": 420,
+  "res": 2
+ },
+ "hoop_front": {
+  "w": 240,
+  "h": 420,
+  "res": 2
+ },
+ "sign": {
+  "w": 180,
+  "h": 220,
+  "res": 2
+ },
+ "bush": {
+  "w": 220,
+  "h": 110,
+  "res": 2
+ },
+ "am_far": {
+  "w": 3000,
+  "h": 420,
+  "res": 1.5
+ },
+ "am_ground": {
+  "w": 3000,
+  "h": 330,
+  "res": 1.5
+ },
+ "am_pool": {
+  "w": 700,
+  "h": 150,
+  "res": 2
+ },
+ "am_pool_front": {
+  "w": 700,
+  "h": 150,
+  "res": 2
+ },
+ "buriti": {
+  "w": 260,
+  "h": 560,
+  "res": 2
+ },
+ "arvore_torta": {
+  "w": 320,
+  "h": 400,
+  "res": 2
+ },
+ "pequizeiro": {
+  "w": 340,
+  "h": 400,
+  "res": 2
+ },
+ "cupinzeiro": {
+  "w": 130,
+  "h": 160,
+  "res": 2
+ },
+ "canela_ema": {
+  "w": 90,
+  "h": 170,
+  "res": 2
+ },
+ "capim": {
+  "w": 130,
+  "h": 70,
+  "res": 2
+ },
+ "am_portal": {
+  "w": 560,
+  "h": 380,
+  "res": 2
+ },
+ "am_quiosque": {
+  "w": 380,
+  "h": 330,
+  "res": 2
+ },
+ "am_trilha": {
+  "w": 190,
+  "h": 230,
+  "res": 2
+ },
+ "am_placa_macaco": {
+  "w": 170,
+  "h": 230,
+  "res": 2
+ },
+ "bike_rack": {
+  "w": 280,
+  "h": 80,
+  "res": 2
+ },
+ "bike_frame": {
+  "w": 200,
+  "h": 130,
+  "res": 3
+ },
+ "bike_wheel": {
+  "w": 72,
+  "h": 72,
+  "res": 3
+ },
+ "es_far": {
+  "w": 3400,
+  "h": 420,
+  "res": 1.5
+ },
+ "es_ground": {
+  "w": 3400,
+  "h": 330,
+  "res": 1.5
+ },
+ "es_congresso": {
+  "w": 1300,
+  "h": 720,
+  "res": 1.5
+ },
+ "es_congresso_luz": {
+  "w": 1300,
+  "h": 720,
+  "res": 1.5
+ },
+ "es_cupula": {
+  "w": 260,
+  "h": 120,
+  "res": 2
+ },
+ "es_prato": {
+  "w": 320,
+  "h": 130,
+  "res": 2
+ },
+ "es_espelho": {
+  "w": 1100,
+  "h": 70,
+  "res": 2
+ },
+ "es_mastro": {
+  "w": 80,
+  "h": 820,
+  "res": 2
+ },
+ "es_bandeira": {
+  "w": 300,
+  "h": 210,
+  "res": 2
+ },
+ "es_candangos": {
+  "w": 240,
+  "h": 360,
+  "res": 2
+ },
+ "es_pombal": {
+  "w": 180,
+  "h": 380,
+  "res": 2
+ },
+ "es_pipoqueiro": {
+  "w": 240,
+  "h": 300,
+  "res": 2
+ },
+ "item_pipoca": {
+  "w": 54,
+  "h": 80,
+  "res": 3
+ },
+ "item_camera": {
+  "w": 70,
+  "h": 54,
+  "res": 3
+ },
+ "pombo_a": {
+  "w": 80,
+  "h": 70,
+  "res": 3
+ },
+ "pombo_b": {
+  "w": 80,
+  "h": 70,
+  "res": 3
+ },
+ "pombo_voo1": {
+  "w": 80,
+  "h": 70,
+  "res": 3
+ },
+ "pombo_voo2": {
+  "w": 80,
+  "h": 70,
+  "res": 3
+ },
+ "lg_far": {
+  "w": 3400,
+  "h": 420,
+  "res": 1.5
+ },
+ "lg_far_luz": {
+  "w": 3400,
+  "h": 420,
+  "res": 1.5
+ },
+ "lg_ground": {
+  "w": 3400,
+  "h": 330,
+  "res": 1.5
+ },
+ "lg_veleiro": {
+  "w": 120,
+  "h": 130,
+  "res": 2
+ },
+ "lg_caiaque": {
+  "w": 260,
+  "h": 70,
+  "res": 2
+ },
+ "lg_remo": {
+  "w": 200,
+  "h": 30,
+  "res": 2
+ },
+ "lg_guarda_sol": {
+  "w": 220,
+  "h": 300,
+  "res": 2
+ },
+ "lg_cadeira": {
+  "w": 150,
+  "h": 110,
+  "res": 2
+ },
+ "lg_placa": {
+  "w": 220,
+  "h": 220,
+  "res": 2
+ },
+ "lg_coqueiro": {
+  "w": 240,
+  "h": 420,
+  "res": 2
+ },
+ "pato": {
+  "w": 100,
+  "h": 70,
+  "res": 3
+ },
+ "patinho": {
+  "w": 60,
+  "h": 44,
+  "res": 3
+ },
+ "ct_far": {
+  "w": 3000,
+  "h": 420,
+  "res": 1.5
+ },
+ "ct_ground": {
+  "w": 3000,
+  "h": 330,
+  "res": 1.5
+ },
+ "ct_espelho": {
+  "w": 1300,
+  "h": 90,
+  "res": 2
+ },
+ "ct_campanario": {
+  "w": 260,
+  "h": 520,
+  "res": 2
+ },
+ "ct_sino": {
+  "w": 60,
+  "h": 74,
+  "res": 3
+ },
+ "ct_estatua": {
+  "w": 90,
+  "h": 280,
+  "res": 2
+ },
+ "item_flor": {
+  "w": 60,
+  "h": 100,
+  "res": 3
+ }
+}

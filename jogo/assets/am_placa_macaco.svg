@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="230" viewBox="0 0 170 230"><rect x="78" y="100" width="14" height="130" rx="3" fill="#7f5530" stroke="#4a2e18" stroke-width="3"/>
+  <rect x="8" y="8" width="154" height="106" rx="12" fill="#ffd23f" stroke="#6b4a10" stroke-width="4"/>
+  <circle cx="54" cy="56" r="26" fill="#8a5a36" stroke="#3e2512" stroke-width="3"/><ellipse cx="54" cy="62" rx="17" ry="14" fill="#e6c09a"/>
+  <circle cx="47" cy="56" r="3.5" fill="#222"/><circle cx="61" cy="56" r="3.5" fill="#222"/><path d="M48 68 q6 4 12 0" stroke="#3e2512" stroke-width="2.5" fill="none"/>
+  <path d="M30 32 l48 48" stroke="#e63946" stroke-width="7" stroke-linecap="round"/><circle cx="54" cy="56" r="34" fill="none" stroke="#e63946" stroke-width="7"/>
+  <text x="122" y="52" font-size="17" font-weight="900" text-anchor="middle" fill="#3e2512" font-family="Arial, sans-serif">NÃO</text>
+  <text x="122" y="72" font-size="13" font-weight="800" text-anchor="middle" fill="#3e2512" font-family="Arial, sans-serif">DÊ</text>
+  <text x="122" y="92" font-size="13" font-weight="800" text-anchor="middle" fill="#3e2512" font-family="Arial, sans-serif">COMIDA</text></svg>

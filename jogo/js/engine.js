@@ -1,0 +1,854 @@
+// Motor das cenas do Mundo Candango (PixiJS): câmera, toque, personagens, itens, bichos,
+// lugares para sentar, bicicletas, piscinas, cesta de basquete e dia/noite.
+// Cada cena (js/scenes/*.js) só descreve o cenário e chama as funções deste contexto.
+import { Application, Container, Graphics, Sprite, Texture, ColorMatrixFilter, Rectangle } from 'pixi.js';
+import { loadAll, sprite } from './assets.js';
+import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, OUTFITS, ACCESSORIES, HIP_Y } from './rig.js';
+import { Animal, loadFrames } from './animal.js';
+import { sfx } from './sound.js';
+
+export const ITEM_DEFS = {
+  basquete: { file: 'item_basquete', grip: [0.5, 0.5], icon: '🏀', ball: true },
+  bola: { file: 'item_bola', grip: [0.5, 0.5], icon: '⚽', ball: true },
+  picole: { file: 'item_picole', grip: [0.5, 0.86], icon: '🍦', food: true },
+  balao: { file: 'item_balao', grip: [0.5, 0.99], icon: '🎈' },
+  pipoca: { file: 'item_pipoca', grip: [0.5, 0.8], icon: '🍿', food: true },
+  camera: { file: 'item_camera', grip: [0.5, 0.75], icon: '📷' },
+  flor: { file: 'item_flor', grip: [0.5, 0.8], icon: '💐' },
+};
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const rand = (a, b) => a + Math.random() * (b - a);
+const GRAVITY = 2200;
+const WORLD_H = 1000;
+const SWIM_DEPTH = 98;  // quanto do corpo fica embaixo d'água
+
+export async function startScene(scene) {
+  const WORLD_W = scene.worldW;
+  const WALK = scene.walk;
+
+  // ---------------------------------------------------------- inicialização
+  const bar = document.querySelector('#loading .bar i');
+  const app = new Application();
+  await app.init({ resizeTo: window, background: '#8fd0f6', antialias: true, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, 2) });
+  document.getElementById('game').appendChild(app.canvas);
+  await loadAll('./assets/', (p) => { bar.style.width = `${Math.round(p * 90)}%`; });
+
+  // ----------------------------------------------------------------- camadas
+  const sky = new Container();
+  const skyDay = sprite('sky_day');
+  const skyNight = sprite('sky_night');
+  const stars = new Graphics();
+  for (let i = 0; i < 90; i++) stars.circle(Math.random() * 1000, Math.random() * 520, rand(0.8, 2.4)).fill({ color: 0xffffff, alpha: rand(0.5, 1) });
+  const sun = sprite('sun', 0.5, 0.5);
+  const moon = sprite('moon', 0.5, 0.5);
+  sky.addChild(skyDay, skyNight, stars, sun, moon);
+
+  const world = new Container();
+  const lit = new Container();      // tudo que escurece à noite
+  const lights = new Container();   // luzes (não escurecem)
+  world.addChild(lit, lights);
+  app.stage.addChild(sky, world);
+  // Camadas só visuais: no PixiJS 8, sprites "passivos" por cima capturam o toque.
+  sky.eventMode = lights.eventMode = 'none';
+  lights.alpha = 0;
+
+  const far = new Container();      // fundo com paralaxe
+  far.eventMode = 'none';
+  const clouds = Array.from({ length: Math.ceil(WORLD_W / 430) }, (_, i) => {
+    const c = sprite('cloud', 0.5, 0.5);
+    c.position.set(i * 480 + rand(0, 200), rand(90, 300));
+    c.scale.set(rand(0.55, 1.1));
+    c.speed = rand(8, 22);
+    return c;
+  });
+  const backdrop = new Container(); // chão e construções (sem paralaxe)
+  backdrop.eventMode = 'none';
+  const actors = new Container();
+  actors.sortableChildren = true;
+  lit.addChild(far, backdrop, actors);
+
+  // ------------------------------------------------------------ utilidades
+  function place(name, x, y, z = y, ax = 0.5, ay = 1) {
+    const s = sprite(name, ax, ay);
+    s.position.set(x, y);
+    s.zIndex = z;
+    s.eventMode = 'none'; // decoração: não pode bloquear o toque em quem está atrás
+    actors.addChild(s);
+    return s;
+  }
+  const glowTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, 'rgba(255,246,190,1)');
+    gr.addColorStop(0.3, 'rgba(255,226,120,.5)');
+    gr.addColorStop(1, 'rgba(255,226,120,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 256);
+    return Texture.from(c);
+  })();
+  function addGlow(x, y, sz, alpha = 0.7) {
+    const s = new Sprite(glowTex);
+    s.anchor.set(0.5);
+    s.position.set(x, y);
+    s.width = s.height = sz;
+    s.alpha = alpha;
+    s.blendMode = 'add';
+    lights.addChild(s);
+    return s;
+  }
+
+  // Partículas (pétalas, confete, respingos)
+  const particles = [];
+  function burst(x, y, { n = 26, colors = [0xffffff], size = [7, 4], vx = [-30, 30], vy = [40, 110], life = [2.2, 3.6], gravity = 0, spread = [170, 80], z = 2000, shape = 'ellipse' } = {}) {
+    for (let i = 0; i < n; i++) {
+      const g = new Graphics();
+      if (shape === 'rect') g.rect(-size[0], -size[1], size[0] * 2, size[1] * 2);
+      else g.ellipse(0, 0, size[0], size[1]);
+      g.fill(colors[i % colors.length]);
+      g.position.set(x + rand(-spread[0], spread[0]), y + rand(-spread[1], spread[1]));
+      g.zIndex = z;
+      g.vx = rand(vx[0], vx[1]);
+      g.vy = rand(vy[0], vy[1]);
+      g.life = rand(life[0], life[1]);
+      g.spin = rand(-6, 6);
+      g.gravity = gravity;
+      actors.addChild(g);
+      particles.push(g);
+    }
+  }
+
+  // --------------------------------------------------------------- contexto
+  const ctx = {
+    app, world, lit, lights, actors, far, backdrop, sprite, place, addGlow, burst, sfx, rand, clamp,
+    WORLD_W, WALK, seats: [], pools: [], bikes: [], chars: [], items: [], animals: [], updaters: [],
+    hoop: null,
+    onTap(target, fn) {
+      target.eventMode = 'static';
+      target.cursor = 'pointer';
+      target.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'pan', onTap: fn }, e); });
+    },
+    addChar, spawnItem, addAnimal, loadFrames, addBike, addBoat, addPool, addHoop,
+    clouds,
+    // ação ao tocar numa criança segurando o item (as cenas podem acrescentar outras)
+    itemActions: {
+      camera(c) { c.cheer(); flash(); },
+    },
+  };
+
+  // flash de foto (tela branca rápida + clique)
+  function flash() {
+    let el = document.getElementById('flash');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'flash';
+      el.style.cssText = 'position:fixed;inset:0;background:#fff;pointer-events:none;opacity:0;transition:opacity .45s ease-out;z-index:50';
+      document.body.appendChild(el);
+    }
+    el.style.transition = 'none';
+    el.style.opacity = '0.9';
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = 'opacity .45s ease-out'; el.style.opacity = '0'; }));
+    sfx.click();
+  }
+
+  // -------------------------------------------------------------- personagens
+  function addChar(name, look, x, y) {
+    const c = new Character(name, look, x, y);
+    actors.addChild(c.root);
+    c.hit.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'char', char: c }, e); });
+    ctx.chars.push(c);
+    return c;
+  }
+
+  function addAnimal(opts) {
+    const a = new Animal({ area: WALK, ...opts });
+    actors.addChild(a.root);
+    a.hit.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'animal', animal: a }, e); });
+    ctx.animals.push(a);
+    return a;
+  }
+
+  function spawnItem(type, x, y, landY = y) {
+    const def = ITEM_DEFS[type];
+    const it = { type, def, holder: null, vx: 0, vy: 0, falling: y < landY, landY, sprite: sprite(def.file, 0.5, 1) };
+    it.sprite.position.set(x, y);
+    it.sprite.zIndex = y;
+    it.sprite.eventMode = 'static';
+    it.sprite.cursor = 'grab';
+    it.sprite.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'item', item: it }, e); });
+    actors.addChild(it.sprite);
+    ctx.items.push(it);
+    return it;
+  }
+  ctx.giveItem = (holder, it) => {
+    if (it.holder && it.holder !== holder) it.holder.releaseItem?.();
+    it.flying = false;
+    it.falling = false;
+    holder.hold(it);
+  };
+
+  // ------------------------------------------------------------- bicicletas
+  // A bicicleta é um "lugar para sentar" que anda. Solte uma criança no selim e
+  // depois toque no chão: ela pedala até lá.
+  const BIKE = { saddleX: -22, saddleY: 80, wheelR: 34, wheelX: 50, wheelY: 36 };
+  function addBike(x, y, color = 0xe63946, area = WALK) {
+    const root = new Container();
+    root.position.set(x, y);
+    const wheels = [-1, 1].map((s) => {
+      const w = sprite('bike_wheel', 0.5, 0.5);
+      w.position.set(s * BIKE.wheelX, -BIKE.wheelY);
+      return w;
+    });
+    const frame = sprite('bike_frame', 0.5, 1);
+    frame.tint = color;
+    const shadow = new Graphics().ellipse(0, 0, 92, 12).fill({ color: 0x000000, alpha: 0.16 });
+    root.addChild(shadow, wheels[0], wheels[1], frame);
+    const hit = new Container();
+    hit.hitArea = new Rectangle(-95, -120, 190, 124);
+    root.addChild(hit);
+    actors.addChild(root);
+    const bike = { root, wheels, frame, area, facing: 1, target: null, speed: 330, dist: 0, wobble: 0 };
+    bike.seat = { kind: 'bike', bike, x: 0, hipY: 0, z: 0, standY: 0, who: null };
+    bike.ring = () => sfx.bell(1400);
+    bike.rideTo = (tx, ty) => { bike.target = { x: clamp(tx, area.left, area.right), y: clamp(ty, area.top, area.bottom) }; };
+    ctx.onTap(hit, () => { bike.wobble = 1; sfx.bell(1400); });
+    hit.cursor = 'pointer';
+    ctx.seats.push(bike.seat);
+    ctx.bikes.push(bike);
+    return bike;
+  }
+  function updateBike(b, dt) {
+    let moving = false;
+    if (b.target && b.seat.who) {
+      const dx = b.target.x - b.root.x;
+      const dy = b.target.y - b.root.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 4) b.target = null;
+      else {
+        const step = Math.min(d, b.speed * dt);
+        b.root.x += (dx / d) * step;
+        b.root.y += (dy / d) * step;
+        if (Math.abs(dx) > 2) b.facing = dx < 0 ? -1 : 1;
+        b.dist += step;
+        moving = true;
+      }
+    } else if (!b.seat.who) b.target = null;
+    b.wobble = Math.max(0, b.wobble - dt * 2);
+    b.root.rotation = Math.sin(b.wobble * 20) * 0.05 * b.wobble;
+    b.root.scale.x = b.facing;
+    for (const w of b.wheels) w.rotation = b.dist / BIKE.wheelR;
+    b.root.zIndex = b.root.y;
+    const s = b.seat;
+    s.x = b.root.x + b.facing * BIKE.saddleX;
+    s.hipY = b.root.y - BIKE.saddleY + (moving ? Math.abs(Math.sin(b.dist / 18)) * -2 : 0);
+    s.z = b.root.y + 1;
+    s.standY = clamp(b.root.y + 12, WALK.top, WALK.bottom);
+    s.facing = b.facing;
+    s.pedal = b.dist / 16;
+  }
+
+  // ---------------------------------------------------------------- caiaque
+  // Funciona como a bicicleta, mas só anda dentro da água (area) e balança nas ondas.
+  // Solte uma criança no caiaque, toque nela e depois toque na água: ela rema até lá.
+  function addBoat(x, y, color = 0xffd23f, area) {
+    const root = new Container();
+    root.position.set(x, y);
+    const ripple = new Graphics().ellipse(0, 0, 140, 14).stroke({ color: 0xffffff, width: 3, alpha: 0.6 });
+    const hull = sprite('lg_caiaque', 0.5, 52 / 70);
+    hull.tint = color;
+    root.addChild(ripple, hull);
+    const hit = new Container();
+    hit.hitArea = new Rectangle(-130, -60, 260, 76);
+    root.addChild(hit);
+    actors.addChild(root);
+    const paddle = sprite('lg_remo', 0.5, 0.5);
+    paddle.eventMode = 'none';
+    actors.addChild(paddle);
+    const boat = { root, hull, paddle, area, facing: 1, target: null, speed: 240, dist: 0, wobble: 0, t: Math.random() * 6 };
+    boat.seat = { kind: 'boat', bike: boat, x: 0, hipY: 0, z: 0, standY: 0, who: null };
+    boat.ring = () => { sfx.whoosh(); splashSmall(root.x, root.y); };
+    boat.rideTo = (tx, ty) => { boat.target = { x: clamp(tx, area.left, area.right), y: clamp(ty, area.top, area.bottom) }; };
+    boat.update = (b, dt) => {
+      let moving = false;
+      if (b.target && b.seat.who) {
+        const dx = b.target.x - b.root.x;
+        const dy = b.target.y - b.root.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 4) b.target = null;
+        else {
+          const step = Math.min(d, b.speed * dt);
+          b.root.x += (dx / d) * step;
+          b.root.y += (dy / d) * step;
+          if (Math.abs(dx) > 2) b.facing = dx < 0 ? -1 : 1;
+          b.dist += step;
+          moving = true;
+        }
+      } else if (!b.seat.who) b.target = null;
+      b.t += dt;
+      b.wobble = Math.max(0, b.wobble - dt * 1.5);
+      const bob = Math.sin(b.t * 2.2) * 3;
+      hull.y = bob;
+      b.root.rotation = Math.sin(b.t * 1.7) * 0.02 + Math.sin(b.wobble * 16) * 0.06 * b.wobble;
+      hull.scale.x = Math.abs(hull.scale.x) * b.facing;
+      ripple.scale.set(1 + Math.sin(b.t * 3) * 0.04, 1);
+      b.root.zIndex = b.root.y;
+      const s = b.seat;
+      s.x = b.root.x;
+      s.hipY = b.root.y - 26 + bob;
+      s.z = b.root.y - 1;               // o casco cobre as pernas
+      s.standY = b.root.y;
+      s.facing = b.facing;
+      s.pedal = b.dist / 30;            // ritmo da remada
+      // remo nas mãos: gira quando rema
+      const who = s.who;
+      paddle.visible = !!who;
+      if (who) {
+        const ph = moving ? b.dist / 30 : 0;
+        paddle.position.set(b.root.x + b.facing * 34, b.root.y - 92 + bob);
+        paddle.rotation = Math.sin(ph) * 0.55 * b.facing;
+        paddle.zIndex = b.root.y + 1;
+      }
+    };
+    ctx.onTap(hit, () => { boat.wobble = 1; boat.ring(); });
+    hit.cursor = 'pointer';
+    ctx.seats.push(boat.seat);
+    ctx.bikes.push(boat);
+    return boat;
+  }
+  function splashSmall(x, y) {
+    burst(x, y - 4, { n: 10, colors: [0xffffff, 0xbfeaff], size: [4, 4], vx: [-120, 120], vy: [-260, -120], life: [0.5, 0.8], gravity: 1400, spread: [60, 4], z: y + 2 });
+  }
+
+  // ---------------------------------------------------------------- piscinas
+  // Área retangular de água: quem entra (andando ou solto) nada; o corpo abaixo
+  // da linha d'água é recortado por uma máscara.
+  function addPool(pool) {
+    ctx.pools.push(pool);
+    return pool;
+  }
+  const inPool = (x, y) => ctx.pools.find((p) => x > p.x1 && x < p.x2 && y > p.top && y < p.bottom);
+  function startSwim(c, pool, y) {
+    c.leaveSeat();
+    c.target = null;
+    c.swim = { pool, y: clamp(y, pool.top + 10, pool.bottom - 8) };
+    c.root.x = clamp(c.root.x, pool.x1 + 30, pool.x2 - 30);
+    c.pose = 'swim';
+    if (!c.waterMask) {
+      c.waterMask = new Graphics().rect(-200, -500, 400, 500 - SWIM_DEPTH).fill(0xffffff);
+      c.ripple = new Graphics().ellipse(0, 0, 62, 9).stroke({ color: 0xffffff, width: 3, alpha: 0.7 });
+      c.ripple.y = -SWIM_DEPTH;
+    }
+    c.root.addChild(c.waterMask, c.ripple);
+    c.body.mask = c.waterMask;
+    c.ripple.visible = true;
+    splash(c.root.x, c.swim.y);
+  }
+  function stopSwim(c, exitY) {
+    if (!c.swim) return;
+    const { pool } = c.swim;
+    c.swim = null;
+    c.body.mask = null;
+    c.waterMask.removeFromParent();
+    c.ripple.removeFromParent();
+    if (c.pose === 'swim') c.pose = 'idle';
+    if (exitY !== undefined) c.root.y = exitY ?? pool.exitY;
+  }
+  function splash(x, y) {
+    sfx.whoosh();
+    burst(x, y - 10, { n: 16, colors: [0xffffff, 0xbfeaff], size: [5, 5], vx: [-160, 160], vy: [-420, -200], life: [0.6, 1], gravity: 1400, spread: [20, 4], z: y + 2 });
+  }
+
+  // -------------------------------------------------------------- basquete
+  function addHoop(x, y) {
+    ctx.place('hoop_back', x, y);
+    const front = ctx.place('hoop_front', x, y, 100002);
+    ctx.hoop = { x, y, front, wobble: 0, rim: { x, y: y - 420 + 170, r: 48 } };
+    return ctx.hoop;
+  }
+
+  // ------------------------------------------------------------------- noite
+  const DAY = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
+  const NIGHT = [0.42, 0, 0, 0, 0.02, 0, 0.48, 0, 0, 0.03, 0, 0, 0.74, 0, 0.1, 0, 0, 0, 1, 0];
+  const nightFilter = new ColorMatrixFilter();
+  let nightV = 0;
+  let nightTarget = 0;
+
+  // ---------------------------------------------------------- monta a cena
+  await scene.build(ctx);
+  document.getElementById('loading').remove();
+
+  // ------------------------------------------------------------------ câmera
+  let camX = scene.camX ?? 0;
+  let viewScale = 1;
+  function layout() {
+    const W = app.screen.width;
+    const H = app.screen.height;
+    viewScale = Math.max(H / WORLD_H, W / WORLD_W);
+    world.scale.set(viewScale);
+    camX = clamp(camX, 0, WORLD_W - W / viewScale);
+    world.x = -camX * viewScale;
+    world.y = H - WORLD_H * viewScale;
+    far.x = camX * 0.45; // paralaxe: o fundo anda mais devagar
+    skyDay.width = skyNight.width = W;
+    skyDay.height = skyNight.height = H;
+    stars.scale.set(W / 1000, H / 1000);
+    sun.position.set(W * 0.84, H * 0.16);
+    moon.position.copyFrom(sun.position);
+    sun.width = sun.height = H * 0.3;
+    moon.width = moon.height = H * 0.26;
+  }
+
+  // ------------------------------------------------------------------- toque
+  app.stage.eventMode = 'static';
+  app.stage.hitArea = app.screen;
+  let drag = null;
+  let selected = null;
+  const toWorld = (g) => world.toLocal(g);
+  const { chars, items, animals, seats } = ctx;
+
+  function begin(info, e) {
+    const wp = toWorld(e.global);
+    drag = { ...info, sx: e.global.x, sy: e.global.y, cam0: camX, moved: false, lastX: wp.x, trail: [{ x: wp.x, y: wp.y, t: performance.now() }] };
+    if (info.type === 'char') drag.off = { x: info.char.root.x - wp.x, y: info.char.root.y - wp.y };
+    if (info.type === 'animal') drag.off = { x: info.animal.root.x - wp.x, y: info.animal.root.y - wp.y };
+  }
+  app.stage.on('pointerdown', (e) => begin({ type: 'pan' }, e));
+
+  app.stage.on('globalpointermove', (e) => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.global.x - drag.sx, e.global.y - drag.sy) < 8) return;
+    const wp = toWorld(e.global);
+    if (!drag.moved) {
+      drag.moved = true;
+      if (drag.type === 'char') { stopSwim(drag.char); drag.char.pickUp(); sfx.pick(); }
+      if (drag.type === 'animal') { drag.animal.pickUp(); sfx.pick(); }
+      if (drag.type === 'item') {
+        const it = drag.item;
+        it.ground = it.holder ? (it.holder.seat ? it.holder.seat.standY : it.holder.root.y) : it.landY;
+        if (it.holder) it.holder.releaseItem();
+        it.vx = 0; it.vy = 0; it.flying = false; it.floating = null;
+        actors.addChild(it.sprite);
+        it.sprite.anchor.set(0.5, 0.6);
+        it.sprite.rotation = 0;
+        it.falling = false;
+        sfx.pick();
+      }
+    }
+    if (drag.type === 'pan') {
+      camX = drag.cam0 - (e.global.x - drag.sx) / viewScale;
+    } else if (drag.type === 'char') {
+      const c = drag.char;
+      c.root.x = clamp(wp.x + drag.off.x, 40, WORLD_W - 40);
+      c.root.y = clamp(wp.y + drag.off.y, 260, WORLD_H);
+      if (Math.abs(wp.x - drag.lastX) > 3) c.facing = wp.x < drag.lastX ? -1 : 1;
+    } else if (drag.type === 'animal') {
+      const an = drag.animal;
+      an.root.x = clamp(wp.x + drag.off.x, 80, WORLD_W - 80);
+      an.root.y = clamp(wp.y + drag.off.y, 300, WORLD_H);
+      if (Math.abs(wp.x - drag.lastX) > 3) an.facing = wp.x < drag.lastX ? -1 : 1;
+    } else if (drag.type === 'item') {
+      drag.item.sprite.position.set(wp.x, wp.y);
+      drag.item.sprite.zIndex = 100001;
+    }
+    drag.lastX = wp.x;
+    drag.trail.push({ x: wp.x, y: wp.y, t: performance.now() });
+    if (drag.trail.length > 8) drag.trail.shift();
+  });
+
+  // Velocidade do dedo nos últimos ~100 ms (unidades do mundo por segundo).
+  function flickVelocity(trail) {
+    const now = performance.now();
+    const last = trail[trail.length - 1];
+    const first = trail.find((p) => now - p.t < 110) || last;
+    const dt = (last.t - first.t) / 1000;
+    if (dt < 0.012 || now - last.t > 90) return { vx: 0, vy: 0 };
+    return { vx: (last.x - first.x) / dt, vy: (last.y - first.y) / dt };
+  }
+
+  // Arremesso: a bola sai de (x, y) e cai de volta no chão `ground`.
+  function launch(it, x, y, vx, vy, ground) {
+    actors.addChild(it.sprite);
+    it.sprite.anchor.set(0.5, 0.5);
+    it.sprite.position.set(x, y);
+    it.vx = clamp(vx, -1900, 1900);
+    it.vy = clamp(vy, -2300, 1500);
+    it.landY = clamp(ground, WALK.top + 20, WALK.bottom);
+    it.falling = true;
+    it.flying = true;
+    it.floating = null;
+  }
+
+  // Ajudinha para criança pequena: se a bola vai descer perto do aro, corrige a mira.
+  function aimAssist(it) {
+    const RIM = ctx.hoop?.rim;
+    if (!RIM) return;
+    const { x, y } = it.sprite;
+    const disc = it.vy * it.vy + 2 * GRAVITY * (RIM.y - y);
+    if (disc < 0 || (it.vy > 0 && y > RIM.y)) return;
+    const t = (-it.vy + Math.sqrt(disc)) / GRAVITY;
+    if (t < 0.15) return;
+    const miss = x + it.vx * t - RIM.x;
+    const towardHoop = it.vx * (RIM.x - x) >= 0 || Math.abs(it.vx) < 150;
+    if (towardHoop && Math.abs(miss) < 420) it.vx -= miss / t;
+  }
+
+  // Criança segurando a bola: toque nela e ela arremessa na cesta (acerta ~3 em 4).
+  function shootAtHoop(c) {
+    const RIM = ctx.hoop.rim;
+    const it = c.item;
+    const p = world.toLocal(it.sprite.getGlobalPosition());
+    c.releaseItem();
+    c.facing = RIM.x < c.root.x ? -1 : 1;
+    const miss = Math.random() < 0.25 ? (Math.random() < 0.5 ? -1 : 1) * rand(44, 70) : rand(-10, 10);
+    const tx = RIM.x + miss;
+    const ty = RIM.y - 6;
+    const T = clamp(Math.hypot(tx - p.x, ty - p.y) / 760, 0.75, 1.35);
+    launch(it, p.x, p.y, (tx - p.x) / T, (ty - p.y - 0.5 * GRAVITY * T * T) / T, c.seat ? c.seat.standY : c.root.y);
+    sfx.whoosh();
+  }
+
+  function end(e) {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    const wp = toWorld(e.global);
+
+    if (!d.moved) {
+      if (d.type === 'char') {
+        const c = d.char;
+        select(c);
+        if (c.item && c.item.def.ball && ctx.hoop && Math.abs(c.root.x - ctx.hoop.x) < 1100) { c.cheer(); shootAtHoop(c); return; }
+        if (c.seat?.bike) { c.seat.bike.wobble = 1; c.seat.bike.ring(); return; }
+        const act = c.item && ctx.itemActions[c.item.type];
+        if (act) { act(c, c.item); return; }
+        if (!c.swim) c.cheer();
+        sfx.hop();
+        return;
+      }
+      if (d.type === 'animal') { d.animal.poke(); sfx.pop(); return; }
+      if (d.type === 'item') {
+        const it = d.item;
+        if (it.holder) {
+          const c = it.holder;
+          c.releaseItem();
+          if (c.root) dropItemAt(it, c.root.x + (c.facing || 1) * 60, c.root.y - 120, c.seat ? c.seat.standY : clamp(c.root.y, WALK.top, WALK.bottom));
+          sfx.drop();
+        } else if (!it.falling && !it.floating) {
+          it.vy = -650;
+          it.falling = true;
+          sfx.pop();
+        }
+        return;
+      }
+      if (d.onTap) { d.onTap(wp); return; }
+      if (selected) {
+        const tx = clamp(wp.x, WALK.left, WALK.right);
+        const ty = clamp(wp.y, WALK.top, WALK.bottom);
+        if (selected.seat?.bike) selected.seat.bike.rideTo(wp.x, wp.y);
+        else {
+          if (selected.swim) stopSwim(selected, selected.swim.pool.exitY);
+          selected.walkTo(tx, ty);
+        }
+        sfx.click();
+      }
+      return;
+    }
+
+    if (d.type === 'animal') {
+      d.animal.dropAt(clamp(d.animal.root.y, WALK.top + 40, WALK.bottom));
+      sfx.drop();
+      return;
+    }
+
+    if (d.type === 'char') {
+      const c = d.char;
+      const hip = c.hipPoint();
+      const seat = seats.find((s) => !s.who && Math.hypot(s.x - hip.x, s.hipY - hip.y) < (s.bike ? 80 : 90));
+      const ground = clamp(c.root.y, WALK.top, WALK.bottom);
+      const pool = !seat && inPool(c.root.x, ground);
+      if (seat) {
+        c.sitOn(seat);
+        sfx.grab();
+        seat.bike?.ring();
+        seat.onSit?.(c);
+      } else if (pool) {
+        startSwim(c, pool, ground);
+      } else {
+        c.dropAt(ground);
+        sfx.drop();
+      }
+      return;
+    }
+
+    if (d.type === 'item') {
+      const it = d.item;
+      const v = flickVelocity(d.trail);
+      if (Math.hypot(v.vx, v.vy) > 650) {          // jogou: vira arremesso
+        launch(it, wp.x, wp.y, v.vx * 0.8, v.vy * 0.9, it.ground ?? wp.y);
+        aimAssist(it);
+        sfx.whoosh();
+        return;
+      }
+      const target = chars.find((c) => {
+        const p = c.hit.toLocal(e.global);
+        return c.hit.hitArea.contains(p.x, p.y);
+      });
+      if (target) {
+        if (target.item) {
+          const old = target.releaseItem();
+          dropItemAt(old, target.root.x - target.facing * 60, target.root.y - 120, target.seat ? target.seat.standY : clamp(target.root.y, WALK.top, WALK.bottom));
+        }
+        target.hold(it);
+        sfx.grab();
+      } else if (it.def.ball) {
+        launch(it, wp.x, wp.y, 0, 0, it.ground ?? wp.y); // bola solta quica (e vale enterrada!)
+        sfx.drop();
+      } else {
+        dropItemAt(it, wp.x, wp.y, clamp(wp.y, WALK.top, WALK.bottom));
+        sfx.drop();
+      }
+    }
+  }
+  app.stage.on('pointerup', end);
+  app.stage.on('pointerupoutside', end);
+
+  function dropItemAt(it, x, y, landY) {
+    it.flying = false;
+    actors.addChild(it.sprite);
+    it.sprite.anchor.set(0.5, 1);
+    it.sprite.rotation = 0;
+    it.sprite.position.set(x, Math.min(y, landY));
+    it.landY = landY;
+    it.vy = 0;
+    it.falling = it.sprite.y < landY;
+    it.sprite.zIndex = landY;
+  }
+  ctx.dropItemAt = dropItemAt;
+
+  // ------------------------------------------------- bola voando e cesta
+  function updateFlight(it, dt) {
+    const s = it.sprite;
+    const r = s.height / 2;
+    const py = s.y;
+    it.vy += GRAVITY * dt;
+    s.x += it.vx * dt;
+    s.y += it.vy * dt;
+    s.rotation += (it.vx * dt) / r;
+
+    const RIM = ctx.hoop?.rim;
+    if (RIM) {
+      if (py < RIM.y && s.y >= RIM.y && it.vy > 0) {
+        const dx = s.x - RIM.x;
+        if (Math.abs(dx) < RIM.r - r * 0.45) {
+          celebrate();
+          it.vx *= 0.15;                 // a rede segura a bola
+          it.vy = Math.min(it.vy, 500);
+        } else if (Math.abs(dx) < RIM.r + r * 0.9) {
+          it.vy = -Math.abs(it.vy) * 0.42; // bateu no aro
+          it.vx = Math.sign(dx || 1) * Math.max(160, Math.abs(it.vx) * 0.5);
+          sfx.drop();
+        }
+      }
+      s.zIndex = Math.abs(s.x - RIM.x) < RIM.r + r && s.y > RIM.y - r && s.y < RIM.y + 90 ? 100001 : it.landY;
+    } else s.zIndex = it.landY;
+
+    if (s.x < 40 || s.x > WORLD_W - 40) { it.vx = -it.vx * 0.6; s.x = clamp(s.x, 40, WORLD_W - 40); }
+    const floor = it.landY - r;
+    if (s.y >= floor) {
+      s.y = floor;
+      const pool = inPool(s.x, it.landY);
+      if (pool) { floatItem(it, pool); return; }
+      if (it.vy > 300) { it.vy *= -0.5; it.vx *= 0.75; }
+      else {
+        it.vy = 0;
+        it.vx *= Math.exp(-dt * 2.5);  // rolando até parar
+        if (Math.abs(it.vx) < 12) {
+          it.flying = false; it.falling = false; it.vx = 0;
+          s.anchor.set(0.5, 1);
+          s.y = it.landY;
+          s.zIndex = it.landY;
+        }
+      }
+    }
+  }
+  function floatItem(it, pool) {
+    it.flying = false; it.falling = false; it.vx = 0; it.vy = 0;
+    it.floating = { pool, y: it.landY, t: Math.random() * 6 };
+    it.sprite.anchor.set(0.5, 0.7);
+    splash(it.sprite.x, it.landY);
+  }
+
+  const scoreEl = document.getElementById('score');
+  const cheerEl = document.getElementById('cheer');
+  let score = 0;
+  function celebrate() {
+    const RIM = ctx.hoop.rim;
+    score += 1;
+    scoreEl.textContent = `🏀 ${score}`;
+    scoreEl.hidden = false;
+    ctx.hoop.wobble = 1;
+    sfx.magic();
+    sfx.bell(523);
+    const g = world.toGlobal({ x: RIM.x, y: RIM.y - 120 });
+    cheerEl.style.left = `${g.x}px`;
+    cheerEl.style.top = `${g.y}px`;
+    cheerEl.classList.remove('go');
+    void cheerEl.offsetWidth;
+    cheerEl.classList.add('go');
+    for (const c of chars) if (!c.seat && !c.swim && c !== drag?.char) c.cheer();
+    for (const a of animals) a.poke();
+    burst(RIM.x, RIM.y - 30, { n: 40, colors: [0xf7c815, 0x14984a, 0x1f56c4, 0xe63946, 0xffffff, 0xe2641c], shape: 'rect', size: [5, 3], vx: [-260, 260], vy: [-620, -260], life: [1.6, 2.6], gravity: 900, spread: [40, 20], z: 100003 });
+  }
+
+  // ----------------------------------------------------------- interface HTML
+  const panel = document.getElementById('panel');
+  function select(c) {
+    selected = c;
+    for (const x of chars) x.selected = x === c;
+    renderPanel();
+  }
+  const chips = (key, entries, cur) => entries.map(([v, label]) => `<button class="chip ${cur === v ? 'on' : ''}" data-k="${key}" data-v="${v}">${label}</button>`).join('');
+  const swatches = (key, colors, cur) => colors.map((c) => `<button class="sw ${cur === c ? 'on' : ''}" style="background:${c}" data-k="${key}" data-v="${c}" aria-label="${c}"></button>`).join('');
+  function renderPanel() {
+    if (!selected) { panel.hidden = true; return; }
+    const L = selected.look;
+    const hint = selected.seat?.kind === 'boat' ? 'toque na água para remar' : selected.seat?.kind === 'bike' ? 'toque no chão para pedalar' : selected.swim ? 'toque no chão para sair da água' : 'toque no chão para andar';
+    panel.hidden = false;
+    panel.innerHTML = `<div class="ph"><strong>${selected.name}</strong><span>${hint}</span><button class="x" data-close aria-label="Fechar">✕</button></div>
+      <div class="row"><b>Pele</b>${swatches('skin', SKINS, L.skin)}</div>
+      <div class="row"><b>Cabelo</b>${swatches('hairColor', HAIR_COLORS, L.hairColor)}</div>
+      <div class="row">${chips('hairStyle', Object.entries(HAIR_STYLES).map(([k, v]) => [k, v.label]), L.hairStyle)}</div>
+      <div class="row">${chips('outfit', Object.entries(OUTFITS).map(([k, v]) => [k, v.label]), L.outfit)}${chips('accessory', Object.entries(ACCESSORIES).map(([k, v]) => [k, v.label]), L.accessory)}</div>`;
+  }
+  panel.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) { selected = null; chars.forEach((c) => { c.selected = false; }); renderPanel(); return; }
+    const b = e.target.closest('[data-k]');
+    if (!b || !selected) return;
+    selected.setLook({ [b.dataset.k]: b.dataset.v });
+    sfx.pop();
+    renderPanel();
+  });
+
+  document.getElementById('night').addEventListener('click', (e) => {
+    nightTarget = nightTarget ? 0 : 1;
+    e.currentTarget.textContent = nightTarget ? '☀️' : '🌙';
+    sfx.magic();
+  });
+  const spawnable = scene.items ?? Object.keys(ITEM_DEFS);
+  document.getElementById('spawn').innerHTML = spawnable
+    .map((k) => `<button class="btn round" data-item="${k}" aria-label="${k}">${ITEM_DEFS[k].icon}</button>`).join('');
+  document.getElementById('spawn').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-item]');
+    if (!b) return;
+    const W = app.screen.width / viewScale;
+    let x = camX + W * rand(0.35, 0.65);
+    let y = rand(WALK.top + 40, WALK.bottom);
+    if (inPool(x, y)) y = WALK.bottom - 10;
+    spawnItem(b.dataset.item, x, 300, y);
+    sfx.magic();
+  });
+
+  // Gancho de depuração (útil para testes no console do navegador).
+  window.__poc = { app, world, ctx, chars, animals, items, seats, get RIM() { return ctx.hoop?.rim; }, get score() { return score; }, get camX() { return camX; }, set camX(v) { camX = v; }, stopSwim };
+
+  // -------------------------------------------------------------------- loop
+  let time = 0;
+  app.ticker.add((tk) => {
+    const dt = Math.min(tk.deltaMS / 1000, 0.05);
+    time += dt;
+    layout();
+
+    // dia / noite
+    nightV += (nightTarget - nightV) * Math.min(1, dt * 2.5);
+    if (Math.abs(nightTarget - nightV) < 0.002) nightV = nightTarget;
+    skyNight.alpha = nightV;
+    stars.alpha = nightV;
+    sun.alpha = 1 - nightV;
+    moon.alpha = nightV;
+    lights.alpha = nightV;
+    if (nightV > 0.002) {
+      nightFilter.matrix = DAY.map((v, i) => v + (NIGHT[i] - v) * nightV);
+      if (!lit.filters || !lit.filters.length) lit.filters = [nightFilter];
+    } else if (lit.filters && lit.filters.length) {
+      lit.filters = [];
+    }
+
+    for (const c of clouds) {
+      c.x += c.speed * dt;
+      if (c.x > WORLD_W + 300) c.x = -300;
+    }
+
+    for (const u of ctx.updaters) u(dt, time);
+    for (const b of ctx.bikes) (b.update ?? updateBike)(b, dt);
+
+    // câmera acompanha quem está andando/pedalando (se ninguém estiver arrastando a tela)
+    const moving = selected && (selected.pose === 'walk' || selected.seat?.bike?.target);
+    if (moving && !drag) {
+      const viewW = app.screen.width / viewScale;
+      const off = selected.root.x - (camX + viewW / 2);
+      if (Math.abs(off) > viewW * 0.18) camX += (off - Math.sign(off) * viewW * 0.18) * Math.min(1, dt * 3);
+    }
+
+    for (const c of chars) {
+      if (c.seat) {
+        c.root.x = c.seat.x;
+        c.root.y = c.seat.hipY - HIP_Y * c.size;
+        c.root.rotation = c.seat.rot || 0;
+        if (c.seat.facing) c.facing = c.seat.facing;
+      } else if (c.swim) {
+        if (c.pose !== 'swim' && c.pose !== 'held') c.pose = 'swim';
+        c.root.y = c.swim.y + SWIM_DEPTH + Math.sin(time * 3 + c.root.x) * 4;
+      } else if (c.pose === 'walk') {
+        const pool = inPool(c.root.x, c.root.y);
+        if (pool) startSwim(c, pool, c.root.y);   // andou para dentro da piscina: tchibum!
+      }
+      c.update(dt);
+      if (c.swim) c.root.zIndex = c.swim.y;
+    }
+
+    for (const a of animals) a.update(dt, ctx);
+
+    for (const it of items) {
+      if (it.holder || (drag && drag.item === it)) continue;
+      if (it.flying) { updateFlight(it, dt); continue; }
+      if (it.floating) {
+        it.floating.t += dt;
+        it.sprite.y = it.floating.y + Math.sin(it.floating.t * 2.5) * 4;
+        it.sprite.rotation = Math.sin(it.floating.t * 1.3) * 0.2;
+        it.sprite.zIndex = it.floating.y;
+        continue;
+      }
+      if (!it.falling) continue;
+      it.vy += GRAVITY * dt;
+      it.sprite.y += it.vy * dt;
+      if (it.sprite.y >= it.landY) {
+        it.sprite.y = it.landY;
+        const pool = inPool(it.sprite.x, it.landY);
+        if (pool) { floatItem(it, pool); continue; }
+        if (it.vy > 380) it.vy *= -0.38;
+        else { it.vy = 0; it.falling = false; }
+      }
+      it.sprite.zIndex = it.landY;
+    }
+
+    if (ctx.hoop) {
+      const h = ctx.hoop;
+      h.wobble = Math.max(0, h.wobble - dt * 2.5);
+      h.front.scale.y = h.front.scale.x * (1 + Math.sin(h.wobble * 18) * 0.06 * h.wobble);
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      p.vy += p.gravity * dt;
+      p.x += (p.vx + (p.gravity ? 0 : Math.sin(time * 3 + i) * 30)) * dt;
+      p.y = Math.min(p.y + p.vy * dt, 990);
+      p.rotation += p.spin * dt;
+      p.alpha = Math.min(1, p.life);
+      if (p.life <= 0) { p.destroy(); particles.splice(i, 1); }
+    }
+  });
+
+  return ctx;
+}

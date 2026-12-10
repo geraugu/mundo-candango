@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="330" viewBox="0 0 380 330"><defs><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8794c" stop-opacity="1"/><stop offset="1" stop-color="#7f5530" stop-opacity="1"/></linearGradient></defs><g stroke="#4a2e18" stroke-width="4" stroke-linejoin="round">
+    <rect x="40" y="120" width="300" height="200" fill="#f1dcb0"/>
+    <rect x="40" y="220" width="300" height="100" fill="url(#wd)"/>
+    <path d="M10 126 L190 20 L370 126Z" fill="#c0582f"/>
+    <rect x="70" y="140" width="240" height="70" fill="#6cc3e4"/></g>
+  <path d="M14 126 L190 22 L366 126" stroke="#8e3a1c" stroke-width="6" fill="none"/>
+  <text x="190" y="104" font-size="26" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif">LANCHE</text>
+  <g><rect x="96" y="160" width="16" height="36" rx="7" fill="#f06cb4"/><rect x="122" y="156" width="16" height="40" rx="7" fill="#ffd23f"/><rect x="148" y="160" width="16" height="36" rx="7" fill="#2bb562"/>
+  <ellipse cx="236" cy="184" rx="26" ry="22" fill="#4f8d3d" stroke="#2f5a2a" stroke-width="3"/><path d="M236 162 l10 -10" stroke="#e8f5d0" stroke-width="4"/></g></svg>

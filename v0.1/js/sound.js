@@ -1,0 +1,41 @@
+// Efeitos sonoros sintetizados (sem arquivos de áudio).
+let ctx;
+function ac() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+function tone(freq, dur = 0.12, type = 'sine', vol = 0.14, slide = 0, delay = 0) {
+  const a = ac();
+  if (!a) return;
+  const t = a.currentTime + delay;
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination);
+  o.start(t);
+  o.stop(t + dur + 0.02);
+}
+
+export const sfx = {
+  click: () => tone(880, 0.05, 'triangle', 0.08),
+  pick: () => tone(520, 0.09, 'triangle', 0.12, 260),
+  drop: () => tone(340, 0.1, 'triangle', 0.12, -120),
+  grab: () => { tone(520, 0.08, 'sine', 0.12); tone(780, 0.12, 'sine', 0.12, 0, 0.07); },
+  trash: () => tone(260, 0.25, 'sawtooth', 0.05, -180),
+  hop: () => tone(380, 0.18, 'sine', 0.14, 420),
+  pop: () => tone(660, 0.07, 'square', 0.05, -200),
+  whoosh: () => tone(200, 0.5, 'sawtooth', 0.03, 300),
+  magic: () => [660, 830, 990, 1320].forEach((f, i) => tone(f, 0.16, 'sine', 0.09, 0, i * 0.06)),
+  bell: (base = 392) => [1, 2.4, 3.9].forEach((m, i) => tone(base * m, 1.6 - i * 0.4, 'sine', 0.14 / (i + 1))),
+};
