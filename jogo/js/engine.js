@@ -1,7 +1,7 @@
 // Motor das cenas do Mundo Candango (PixiJS): câmera, toque, personagens, itens, bichos,
 // lugares para sentar, bicicletas, piscinas, cesta de basquete e dia/noite.
 // Cada cena (js/scenes/*.js) só descreve o cenário e chama as funções deste contexto.
-import { Application, Container, Graphics, Sprite, Texture, ColorMatrixFilter, Rectangle } from 'pixi.js';
+import { Application, Container, Graphics, Sprite, Text, Texture, ColorMatrixFilter, Rectangle } from 'pixi.js';
 import { loadAll, sprite } from './assets.js';
 import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, OUTFITS, ACCESSORIES, HIP_Y } from './rig.js';
 import { Animal, loadFrames } from './animal.js';
@@ -409,7 +409,7 @@ export async function startScene(scene) {
 
   function begin(info, e) {
     const wp = toWorld(e.global);
-    drag = { ...info, sx: e.global.x, sy: e.global.y, cam0: camX, moved: false, lastX: wp.x, trail: [{ x: wp.x, y: wp.y, t: performance.now() }] };
+    drag = { ...info, sx: e.global.x, sy: e.global.y, cam0: camX, moved: false, slop: e.pointerType === 'mouse' ? 8 : 22, lastX: wp.x, trail: [{ x: wp.x, y: wp.y, t: performance.now() }] };
     if (info.type === 'char') drag.off = { x: info.char.root.x - wp.x, y: info.char.root.y - wp.y };
     if (info.type === 'animal') drag.off = { x: info.animal.root.x - wp.x, y: info.animal.root.y - wp.y };
   }
@@ -417,7 +417,7 @@ export async function startScene(scene) {
 
   app.stage.on('globalpointermove', (e) => {
     if (!drag) return;
-    if (!drag.moved && Math.hypot(e.global.x - drag.sx, e.global.y - drag.sy) < 8) return;
+    if (!drag.moved && Math.hypot(e.global.x - drag.sx, e.global.y - drag.sy) < drag.slop) return;
     const wp = toWorld(e.global);
     if (!drag.moved) {
       drag.moved = true;
@@ -578,6 +578,7 @@ export async function startScene(scene) {
         c.dropAt(ground);
         sfx.drop();
       }
+      select(c);
       return;
     }
 
@@ -701,9 +702,36 @@ export async function startScene(scene) {
     burst(RIM.x, RIM.y - 30, { n: 40, colors: [0xf7c815, 0x14984a, 0x1f56c4, 0xe63946, 0xffffff, 0xe2641c], shape: 'rect', size: [5, 3], vx: [-260, 260], vy: [-620, -260], life: [1.6, 2.6], gravity: 900, spread: [40, 20], z: 100003 });
   }
 
+  // Dedinho piscando na trilha/água quando a criança escolhida está num veículo parado.
+  const rideHint = new Container();
+  const ring = new Graphics().ellipse(0, 0, 46, 14).stroke({ color: 0xffffff, width: 5 });
+  const finger = new Text({ text: '👇', style: { fontSize: 64 } });
+  finger.anchor.set(0.5, 1);
+  rideHint.addChild(ring, finger);
+  rideHint.zIndex = 99999;
+  rideHint.visible = false;
+  rideHint.eventMode = 'none';
+  actors.addChild(rideHint);
+  const hintGone = new WeakSet();        // some depois da primeira volta de cada veículo
+  function updateRideHint(time) {
+    const v = selected?.seat?.bike;
+    const show = v && !v.target && !hintGone.has(v) && !drag;
+    rideHint.visible = !!show;
+    if (!show) { if (v?.target) hintGone.add(v); return; }
+    const a = v.area;
+    const dir = v.root.x + 380 < a.right ? 1 : -1;
+    rideHint.position.set(v.root.x + dir * 380, a.top + (a.bottom - a.top) * 0.35);
+    const k = (Math.sin(time * 6) + 1) / 2;
+    ring.scale.set(0.8 + k * 0.5);
+    ring.alpha = 1 - k * 0.6;
+    finger.y = -8 - k * 16;
+  }
+
   // ----------------------------------------------------------- interface HTML
   const panel = document.getElementById('panel');
+  let editing = false;                 // painel de mudar o visual aberto?
   function select(c) {
+    if (selected !== c) editing = false;
     selected = c;
     for (const x of chars) x.selected = x === c;
     renderPanel();
@@ -715,13 +743,17 @@ export async function startScene(scene) {
     const L = selected.look;
     const hint = selected.seat?.kind === 'boat' ? 'toque na água para remar' : selected.seat?.kind === 'bike' ? 'toque no chão para pedalar' : selected.swim ? 'toque no chão para sair da água' : 'toque no chão para andar';
     panel.hidden = false;
-    panel.innerHTML = `<div class="ph"><strong>${selected.name}</strong><span>${hint}</span><button class="x" data-close aria-label="Fechar">✕</button></div>
+    const head = `<div class="ph"><strong>${selected.name}</strong><span>${hint}</span><button class="x edit ${editing ? 'on' : ''}" data-edit aria-label="Mudar o visual">✏️</button><button class="x" data-close aria-label="Fechar">✕</button></div>`;
+    panel.classList.toggle('small', !editing);
+    if (!editing) { panel.innerHTML = head; return; }
+    panel.innerHTML = `${head}
       <div class="row"><b>Pele</b>${swatches('skin', SKINS, L.skin)}</div>
       <div class="row"><b>Cabelo</b>${swatches('hairColor', HAIR_COLORS, L.hairColor)}</div>
       <div class="row">${chips('hairStyle', Object.entries(HAIR_STYLES).map(([k, v]) => [k, v.label]), L.hairStyle)}</div>
       <div class="row">${chips('outfit', Object.entries(OUTFITS).map(([k, v]) => [k, v.label]), L.outfit)}${chips('accessory', Object.entries(ACCESSORIES).map(([k, v]) => [k, v.label]), L.accessory)}</div>`;
   }
   panel.addEventListener('click', (e) => {
+    if (e.target.closest('[data-edit]')) { editing = !editing; sfx.pop(); renderPanel(); return; }
     if (e.target.closest('[data-close]')) { selected = null; chars.forEach((c) => { c.selected = false; }); renderPanel(); return; }
     const b = e.target.closest('[data-k]');
     if (!b || !selected) return;
@@ -780,6 +812,7 @@ export async function startScene(scene) {
     }
 
     for (const u of ctx.updaters) u(dt, time);
+    updateRideHint(time);
     for (const b of ctx.bikes) (b.update ?? updateBike)(b, dt);
 
     // câmera acompanha quem está andando/pedalando (se ninguém estiver arrastando a tela)

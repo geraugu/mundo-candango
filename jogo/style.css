@@ -94,3 +94,7 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #2b2340; color: #fff; font-weight: 800; font-size: 20px; padding: 10px 22px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); z-index: 20; }
 #toast[hidden] { display: none; }
 .map-page .hud { z-index: 10; }
+#panel.small { width: auto; max-width: calc(100vw - 24px); }
+#panel.small .ph span { font-size: 15px; opacity: .8; font-weight: 700; }
+#panel .x.edit.on { background: #ffd166; }
+#panel:not([hidden]) ~ .tip { display: none; }
