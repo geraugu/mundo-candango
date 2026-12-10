@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="360" viewBox="0 0 300 360"><rect x="6" y="4" width="22" height="352" rx="6" fill="#b07a4a" stroke="#4a3a30" stroke-width="3" stroke-linejoin="round"/><rect x="272" y="4" width="22" height="352" rx="6" fill="#b07a4a" stroke="#4a3a30" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="22" y="110" width="256" height="36" rx="8" fill="#ff8fb1" stroke="#4a3a30" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="94" width="70" height="26" rx="12" fill="#fff" stroke="#4a3a30" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="18" y="146" width="264" height="16" fill="#8a5a32" stroke="#4a3a30" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="22" y="282" width="256" height="36" rx="8" fill="#8fd3ff" stroke="#4a3a30" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="266" width="70" height="26" rx="12" fill="#fff" stroke="#4a3a30" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="18" y="318" width="264" height="16" fill="#8a5a32" stroke="#4a3a30" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M230 150 V280 M262 150 V280 M230 180 H262 M230 215 H262 M230 250 H262" stroke="#8a5a32" stroke-width="6"/></svg>

@@ -139,6 +139,12 @@ export async function startScene(scene) {
       target.cursor = 'pointer';
       target.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'pan', onTap: fn }, e); });
     },
+    // arrastar algo da cena (ex.: móveis): h = { start?(wp), move(wp), end(wp), tap?(wp) }
+    onDrag(target, h) {
+      target.eventMode = 'static';
+      target.cursor = 'grab';
+      target.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'custom', h }, e); });
+    },
     addChar, spawnItem, addAnimal, loadFrames, addBike, addBoat, addPool, addHoop, addDoor, goTo,
     clouds,
     // ação ao tocar numa criança segurando o item (as cenas podem acrescentar outras)
@@ -481,6 +487,7 @@ export async function startScene(scene) {
       drag.moved = true;
       if (drag.type === 'char') { stopSwim(drag.char); drag.char.pickUp(); sfx.pick(); }
       if (drag.type === 'animal') { drag.animal.pickUp(); sfx.pick(); }
+      if (drag.type === 'custom') drag.h.start?.(wp);
       if (drag.type === 'item') {
         const it = drag.item;
         it.ground = it.holder ? (it.holder.seat ? it.holder.seat.standY : it.holder.root.y) : it.landY;
@@ -509,6 +516,8 @@ export async function startScene(scene) {
       an.root.x = clamp(wp.x + drag.off.x, 80, WORLD_W - 80);
       an.root.y = clamp(wp.y + drag.off.y, 300, WORLD_H);
       if (Math.abs(wp.x - drag.lastX) > 3) an.facing = wp.x < drag.lastX ? -1 : 1;
+    } else if (drag.type === 'custom') {
+      drag.h.move(wp, e);
     } else if (drag.type === 'item') {
       drag.item.sprite.position.set(wp.x, wp.y);
       drag.item.sprite.zIndex = 100001;
@@ -576,6 +585,7 @@ export async function startScene(scene) {
     const d = drag;
     drag = null;
     const wp = toWorld(e.global);
+    if (d.type === 'custom') { if (d.moved) d.h.end(wp, e); else d.h.tap?.(wp); return; }
 
     if (!d.moved) {
       if (d.type === 'char') {

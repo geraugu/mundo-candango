@@ -328,8 +328,9 @@ out('swing_frame', 300, 330, `
   <path d="M20 330 L70 22 L120 330 M180 330 L230 22 L280 330" stroke="url(#m)" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="50" y="12" width="200" height="18" rx="9" fill="#14984a" stroke="#0b6a32" stroke-width="2"/>`,
   lin('m', [[0, '#2bb562'], [1, '#14984a']], 1, 0), 2);
-out('swing_seat', 80, 180, `<path d="M14 0 V160 M66 0 V160" stroke="#6b4a2e" stroke-width="4"/>
-  <rect x="2" y="156" width="76" height="14" rx="5" fill="#e63946" stroke="#a3202c" stroke-width="2.5"/>`, '', 3);
+// Cordas mais compridas: o assento fica baixinho (≈236 abaixo da barra)
+out('swing_seat', 80, 256, `<path d="M14 0 V236 M66 0 V236" stroke="#6b4a2e" stroke-width="4"/>
+  <rect x="2" y="232" width="76" height="14" rx="5" fill="#e63946" stroke="#a3202c" stroke-width="2.5"/>`, '', 3);
 
 out('lamp', 80, 330, `<rect x="36" y="40" width="9" height="290" rx="4" fill="url(#p)"/>
   <path d="M40 44 Q40 14 66 18" stroke="#3f4552" stroke-width="7" fill="none"/>
@@ -1484,6 +1485,126 @@ out('bag_bolsa', 90, 84, `<path d="M14 6 L76 62" stroke="#a3214f" stroke-width="
   <path d="M62 56 L88 56 L88 80 Q75 84 62 80Z" fill="#ff4f8b" stroke="#a3214f" stroke-width="3" stroke-linejoin="round"/><path d="M62 62 Q75 68 88 62" stroke="#a3214f" stroke-width="2.5" fill="none"/><circle cx="75" cy="66" r="3" fill="#ffd166"/>`);
 out('bag_mochila', 110, 92, `<rect x="6" y="8" width="98" height="74" rx="22" fill="#2f8fd6" stroke="#1a5e99" stroke-width="4"/><rect x="18" y="48" width="74" height="26" rx="10" fill="#1a5e99" opacity=".5"/>`);
 out('bag_mochila_alca', 90, 84, `<path d="M22 8 L20 50 M68 8 L70 50" stroke="#1a5e99" stroke-width="7" stroke-linecap="round"/>`);
+
+// ===================================================================== APARTAMENTO
+// Parede e piso em tons de cinza (o jogo pinta com a cor escolhida); móveis com cor própria.
+{
+  const O = 'stroke="#4a3a30" stroke-width="3" stroke-linejoin="round"';
+  out('ap_parede', 2200, 790, `<rect width="2200" height="790" fill="#f4f4f4"/>
+    ${[...Array(23)].map((_, i) => `<rect x="${i * 100 + 46}" y="0" width="8" height="760" fill="#000" opacity=".025"/>`).join('')}
+    <rect x="0" y="750" width="2200" height="40" fill="#ffffff"/><rect x="0" y="748" width="2200" height="5" fill="#000" opacity=".12"/>`, '', 1);
+  out('ap_piso', 2200, 230, `<rect width="2200" height="230" fill="#e2e2e2"/>
+    ${[...Array(6)].map((_, r) => `<rect x="0" y="${r * 40}" width="2200" height="2" fill="#000" opacity=".12"/>` + [...Array(12)].map((_, i) => `<rect x="${i * 200 + (r % 2) * 100}" y="${r * 40}" width="2" height="40" fill="#000" opacity=".1"/>`).join('')).join('')}
+    <rect width="2200" height="16" fill="#000" opacity=".1"/>`, '', 1);
+  // Janela com a vista da superquadra (pilotis, ipê e céu)
+  out('ap_janela', 420, 330, `<rect x="6" y="6" width="408" height="300" rx="8" fill="url(#ceu)"/>
+    <rect x="30" y="150" width="210" height="120" fill="#f3ead6" stroke="#cfc4ad" stroke-width="3"/>
+    ${[0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((c) => `<rect x="${40 + c * 40}" y="${160 + r * 32}" width="30" height="20" fill="#8fc7e6"/>`).join('')).join('')}
+    <rect x="0" y="262" width="420" height="44" fill="#7cc36a"/>
+    <path d="M320 262 Q318 220 330 190" stroke="#6b4a2e" stroke-width="10" fill="none"/>
+    <circle cx="330" cy="170" r="48" fill="#f7c815"/><circle cx="300" cy="190" r="30" fill="#f7c815"/><circle cx="362" cy="190" r="30" fill="#f5b800"/>
+    <circle cx="360" cy="60" r="26" fill="#ffe066"/>
+    <rect x="6" y="6" width="408" height="300" rx="8" fill="none" stroke="#ffffff" stroke-width="16"/>
+    <path d="M210 6 V306 M6 150 H414" stroke="#ffffff" stroke-width="10"/>
+    <rect x="-4" y="300" width="428" height="26" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="3"/>`,
+    lin('ceu', [[0, '#8fd3ff'], [1, '#d8f1ff']]), 2);
+  out('ap_porta', 200, 330, `<rect x="4" y="4" width="192" height="326" rx="6" fill="#ffffff" stroke="#c9c9c9" stroke-width="4"/>
+    <rect x="22" y="22" width="156" height="308" rx="4" fill="#b07a4a" ${O}/>
+    <rect x="40" y="44" width="120" height="110" rx="6" fill="none" stroke="#8a5a32" stroke-width="4"/>
+    <rect x="40" y="180" width="120" height="120" rx="6" fill="none" stroke="#8a5a32" stroke-width="4"/>
+    <circle cx="150" cy="178" r="9" fill="#ffd166" stroke="#a87a14" stroke-width="3"/>
+    <text x="100" y="110" font-size="34" font-weight="900" text-anchor="middle" fill="#ffe8c2" font-family="Arial, sans-serif">302</text>`, '', 2);
+  // ---- móveis (âncora: base, no meio)
+  out('ap_sofa', 360, 180, `<rect x="20" y="20" width="320" height="100" rx="34" fill="#e8746a" ${O}/>
+    <rect x="6" y="80" width="348" height="74" rx="26" fill="#d65a50" ${O}/>
+    <rect x="34" y="70" width="140" height="44" rx="18" fill="#f08a80" ${O}/><rect x="186" y="70" width="140" height="44" rx="18" fill="#f08a80" ${O}/>
+    <rect x="0" y="60" width="44" height="96" rx="20" fill="#e8746a" ${O}/><rect x="316" y="60" width="44" height="96" rx="20" fill="#e8746a" ${O}/>
+    <rect x="30" y="154" width="14" height="24" rx="4" fill="#6b4a2e"/><rect x="316" y="154" width="14" height="24" rx="4" fill="#6b4a2e"/>
+    <rect x="60" y="34" width="56" height="44" rx="14" fill="#ffd166" ${O} transform="rotate(-10 88 56)"/>`, '', 2);
+  out('ap_poltrona', 190, 190, `<rect x="24" y="10" width="142" height="120" rx="40" fill="#3fae6a" ${O}/>
+    <rect x="16" y="96" width="158" height="62" rx="22" fill="#2f9157" ${O}/>
+    <rect x="2" y="70" width="38" height="92" rx="18" fill="#3fae6a" ${O}/><rect x="150" y="70" width="38" height="92" rx="18" fill="#3fae6a" ${O}/>
+    <rect x="30" y="160" width="12" height="28" rx="4" fill="#6b4a2e"/><rect x="148" y="160" width="12" height="28" rx="4" fill="#6b4a2e"/>`, '', 2);
+  out('ap_cama', 400, 220, `<rect x="4" y="10" width="60" height="200" rx="14" fill="#b07a4a" ${O}/>
+    <rect x="336" y="80" width="54" height="130" rx="12" fill="#b07a4a" ${O}/>
+    <rect x="40" y="96" width="320" height="70" rx="14" fill="#ffffff" ${O}/>
+    <rect x="56" y="70" width="96" height="40" rx="18" fill="#fff6d8" ${O}/>
+    <path d="M140 92 Q250 80 362 96 L362 160 Q250 172 140 160Z" fill="#8888c2" ${O}/>
+    ${[170, 220, 270, 320].map((x) => `<circle cx="${x}" cy="125" r="7" fill="#fcbd1e"/>`).join('')}
+    <rect x="40" y="166" width="320" height="22" fill="#8a5a32" ${O}/>
+    <rect x="52" y="188" width="14" height="26" fill="#6b4a2e"/><rect x="340" y="188" width="14" height="26" fill="#6b4a2e"/>`, '', 2);
+  out('ap_mesa', 280, 160, `<rect x="4" y="20" width="272" height="22" rx="8" fill="#c98a52" ${O}/>
+    <rect x="24" y="42" width="16" height="116" fill="#a36a3d" ${O}/><rect x="240" y="42" width="16" height="116" fill="#a36a3d" ${O}/>
+    <ellipse cx="140" cy="16" rx="36" ry="8" fill="#fff" stroke="#bbb" stroke-width="2"/><circle cx="130" cy="10" r="9" fill="#e63946"/><circle cx="148" cy="10" r="9" fill="#ffd166"/>`, '', 2);
+  out('ap_cadeira', 120, 200, `<rect x="16" y="4" width="18" height="190" rx="5" fill="#a36a3d" ${O}/>
+    <rect x="16" y="10" width="70" height="60" rx="12" fill="#c98a52" ${O}/>
+    <rect x="10" y="104" width="100" height="18" rx="6" fill="#c98a52" ${O}/>
+    <rect x="92" y="120" width="14" height="74" rx="4" fill="#a36a3d" ${O}/>`, '', 2);
+  out('ap_estante', 220, 340, `<rect x="6" y="6" width="208" height="330" rx="8" fill="#c98a52" ${O}/>
+    ${[90, 170, 250].map((y) => `<rect x="18" y="${y}" width="184" height="10" fill="#8a5a32"/>`).join('')}
+    ${[[24, 30, '#e63946'], [44, 40, '#2f8fd6'], [64, 24, '#3fae6a'], [84, 34, '#ffd166'], [104, 40, '#8888c2']].map(([x, h, c]) => `<rect x="${x}" y="${90 - h - 30}" width="18" height="${h + 30}" fill="${c}" stroke="#4a3a30" stroke-width="2"/>`).join('')}
+    <circle cx="170" cy="70" r="18" fill="#ff8fb1" ${O}/>
+    ${[[30, '#f28c28'], [52, '#1f3a8a'], [74, '#e63946']].map(([x, c]) => `<rect x="${x}" y="120" width="20" height="50" fill="${c}" stroke="#4a3a30" stroke-width="2"/>`).join('')}
+    <rect x="120" y="134" width="60" height="36" rx="6" fill="#fff" ${O}/><path d="M128 160 L142 144 L152 156 L162 146 L174 160" stroke="#3fae6a" stroke-width="3" fill="none"/>
+    <path d="M40 250 Q60 210 80 250Z" fill="#3fae6a" ${O}/><rect x="110" y="214" width="76" height="36" rx="10" fill="#2f8fd6" ${O}/>
+    <rect x="24" y="270" width="172" height="54" rx="6" fill="#a36a3d" ${O}/><circle cx="110" cy="297" r="6" fill="#ffd166"/>`, '', 2);
+  out('ap_tv', 280, 260, `<rect x="10" y="170" width="260" height="80" rx="10" fill="#8a5a32" ${O}/>
+    <rect x="24" y="184" width="110" height="52" rx="6" fill="#a36a3d" ${O}/><rect x="146" y="184" width="110" height="52" rx="6" fill="#a36a3d" ${O}/>
+    <rect x="130" y="150" width="20" height="22" fill="#2b2340"/><rect x="100" y="164" width="80" height="10" rx="4" fill="#2b2340"/>
+    <rect x="20" y="10" width="240" height="144" rx="12" fill="#2b2340"/><rect x="32" y="22" width="216" height="120" rx="6" fill="#3b4a66"/>
+    <path d="M40 30 L90 30" stroke="#fff" stroke-width="5" opacity=".25" stroke-linecap="round"/>`, '', 2);
+  out('ap_tv_tela', 216, 120, `<rect width="216" height="120" rx="6" fill="#8fd3ff"/>
+    <rect y="80" width="216" height="40" fill="#7cc36a"/><circle cx="170" cy="30" r="16" fill="#ffe066"/>
+    <path d="M40 80 L70 40 L100 80Z" fill="#fff" stroke="#e63946" stroke-width="4"/>
+    <circle cx="130" cy="74" r="12" fill="#ffffff" stroke="#2b2340" stroke-width="3"/><path d="M130 62 L130 86 M118 74 H142" stroke="#2b2340" stroke-width="2"/>`, '', 2);
+  out('ap_geladeira', 160, 340, `<rect x="6" y="6" width="148" height="330" rx="18" fill="#f2f6fa" ${O}/>
+    <path d="M6 120 H154" stroke="#4a3a30" stroke-width="3"/>
+    <rect x="128" y="40" width="10" height="50" rx="5" fill="#b8c4d0"/><rect x="128" y="140" width="10" height="80" rx="5" fill="#b8c4d0"/>
+    <circle cx="44" cy="170" r="12" fill="#e63946"/><rect x="66" y="196" width="30" height="22" rx="3" fill="#ffd166" transform="rotate(8 81 207)"/><circle cx="50" cy="240" r="10" fill="#3fae6a"/>`, '', 2);
+  out('ap_geladeira_aberta', 160, 340, `<rect x="6" y="6" width="148" height="330" rx="18" fill="#f2f6fa" ${O}/>
+    <rect x="16" y="130" width="128" height="196" rx="10" fill="#dff1ff" ${O}/>
+    ${[190, 250].map((y) => `<rect x="20" y="${y}" width="120" height="6" fill="#b8c4d0"/>`).join('')}
+    <rect x="30" y="150" width="26" height="40" rx="6" fill="#f28c28"/><rect x="66" y="160" width="40" height="30" rx="8" fill="#fff" stroke="#bbb" stroke-width="2"/><circle cx="122" cy="176" r="12" fill="#e63946"/>
+    <rect x="30" y="214" width="34" height="36" rx="6" fill="#3fae6a"/><circle cx="96" cy="232" r="14" fill="#ffd166"/>
+    <path d="M6 120 H154" stroke="#4a3a30" stroke-width="3"/><rect x="128" y="40" width="10" height="50" rx="5" fill="#b8c4d0"/>`, '', 2);
+  out('ap_fogao', 160, 180, `<rect x="6" y="20" width="148" height="156" rx="10" fill="#f2f6fa" ${O}/>
+    <rect x="6" y="14" width="148" height="18" rx="6" fill="#9aa6b2" ${O}/>
+    <rect x="22" y="64" width="116" height="80" rx="8" fill="#2b2340"/><rect x="34" y="74" width="92" height="40" rx="6" fill="#ff8a3d" opacity=".35"/>
+    ${[36, 66, 96, 126].map((x) => `<circle cx="${x}" cy="46" r="7" fill="#4a3a30"/>`).join('')}
+    <rect x="40" y="-2" width="80" height="22" rx="8" fill="#e63946" ${O}/>`, '', 2);
+  out('ap_planta', 130, 240, `<path d="M65 150 Q30 110 20 60 M65 150 Q60 80 70 20 M65 150 Q100 100 116 50 M65 150 Q40 120 6 110 M65 150 Q96 130 124 120" stroke="#2f9157" stroke-width="6" fill="none" stroke-linecap="round"/>
+    ${[[20, 60], [70, 20], [116, 50], [6, 110], [124, 120], [44, 96], [92, 86]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="20" ry="11" fill="#3fae6a" stroke="#1f6e3e" stroke-width="2" transform="rotate(-35 ${x} ${y})"/>`).join('')}
+    <path d="M30 150 L100 150 L90 236 L40 236Z" fill="#c9694a" ${O}/><rect x="24" y="144" width="82" height="16" rx="6" fill="#d97a5a" ${O}/>`, '', 2);
+  out('ap_abajur', 100, 250, `<path d="M20 70 L80 70 L66 6 L34 6Z" fill="#ffd166" ${O}/>
+    <rect x="46" y="70" width="8" height="150" fill="#8a5a32"/><ellipse cx="50" cy="232" rx="40" ry="14" fill="#a36a3d" ${O}/>`, '', 2);
+  out('ap_tapete', 400, 80, `<ellipse cx="200" cy="40" rx="196" ry="36" fill="#8888c2" ${O}/>
+    <ellipse cx="200" cy="40" rx="150" ry="26" fill="none" stroke="#fcbd1e" stroke-width="6"/><ellipse cx="200" cy="40" rx="90" ry="15" fill="#ff8fb1"/>`, '', 2);
+  out('ap_quadro', 170, 130, `<rect x="4" y="4" width="162" height="122" rx="6" fill="#fcbd1e" ${O}/>
+    <rect x="18" y="18" width="134" height="94" fill="#8fd3ff"/>
+    <path d="M18 112 L60 60 L90 92 L110 72 L152 112Z" fill="#3fae6a"/><circle cx="124" cy="40" r="12" fill="#fff6a0"/>
+    <path d="M50 40 Q70 20 90 40 Q110 20 130 40" stroke="#fff" stroke-width="0"/>`, '', 2);
+  out('ap_relogio', 110, 110, `<circle cx="55" cy="55" r="50" fill="#fff" stroke="#e63946" stroke-width="8"/>
+    ${[...Array(12)].map((_, i) => { const a = i * Math.PI / 6; return `<circle cx="${f(55 + Math.cos(a) * 38)}" cy="${f(55 + Math.sin(a) * 38)}" r="3" fill="#4a3a30"/>`; }).join('')}
+    <circle cx="55" cy="55" r="5" fill="#4a3a30"/>`, '', 2);
+  out('ap_ponteiro', 10, 40, `<rect x="2" y="0" width="6" height="40" rx="3" fill="#4a3a30"/>`, '', 2);
+  out('ap_aquario', 220, 250, `<rect x="20" y="150" width="180" height="96" rx="6" fill="#8a5a32" ${O}/>
+    <rect x="6" y="10" width="208" height="140" rx="12" fill="#8fd3ff" fill-opacity=".7" ${O}/>
+    <rect x="10" y="118" width="200" height="28" fill="#f2d38a"/>
+    <path d="M40 118 Q34 80 46 50 M56 118 Q64 90 54 64" stroke="#2f9157" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M170 118 Q176 90 166 70" stroke="#2f9157" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <rect x="2" y="4" width="216" height="14" rx="6" fill="#2b2340"/>`, '', 2);
+  out('ap_peixe', 50, 30, `<path d="M8 15 Q20 0 34 15 Q20 30 8 15Z" fill="#f28c28" stroke="#a8531a" stroke-width="2"/><path d="M34 15 L48 5 L46 25Z" fill="#f28c28" stroke="#a8531a" stroke-width="2"/><circle cx="16" cy="13" r="2.5" fill="#2b2340"/>`, '', 3);
+  out('ap_bau', 190, 140, `<rect x="6" y="40" width="178" height="96" rx="12" fill="#2f8fd6" ${O}/>
+    <path d="M6 54 Q95 0 184 54 L184 60 L6 60Z" fill="#4fa6e6" ${O}/>
+    ${[['#ffd166', 46], ['#e63946', 95], ['#3fae6a', 144]].map(([c, x]) => `<circle cx="${x}" cy="94" r="16" fill="${c}" stroke="#4a3a30" stroke-width="2.5"/>`).join('')}
+    <text x="95" y="128" font-size="18" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif">BRINQUEDOS</text>`, '', 2);
+  out('ap_beliche', 300, 360, `<rect x="6" y="4" width="22" height="352" rx="6" fill="#b07a4a" ${O}/><rect x="272" y="4" width="22" height="352" rx="6" fill="#b07a4a" ${O}/>
+    <rect x="22" y="110" width="256" height="36" rx="8" fill="#ff8fb1" ${O}/><rect x="30" y="94" width="70" height="26" rx="12" fill="#fff" ${O}/>
+    <rect x="18" y="146" width="264" height="16" fill="#8a5a32" ${O}/>
+    <rect x="22" y="282" width="256" height="36" rx="8" fill="#8fd3ff" ${O}/><rect x="30" y="266" width="70" height="26" rx="12" fill="#fff" ${O}/>
+    <rect x="18" y="318" width="264" height="16" fill="#8a5a32" ${O}/>
+    <path d="M230 150 V280 M262 150 V280 M230 180 H262 M230 215 H262 M230 250 H262" stroke="#8a5a32" stroke-width="6"/>`, '', 2);
+}
 
 writeFileSync(new URL('manifest.json', OUT), `${JSON.stringify(manifest, null, 1)}\n`);
 console.log(`${Object.keys(manifest).length} arquivos gerados em jogo/assets/`);

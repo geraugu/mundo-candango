@@ -12,8 +12,9 @@ import arvense from './scenes/arvense.js';
 import arvenseSala from './scenes/arvense-sala.js';
 import planetario from './scenes/planetario.js';
 import planetarioCupula from './scenes/planetario-cupula.js';
+import apartamento from './scenes/apartamento.js';
 
-const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, planetario, planetarioCupula];
+const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, planetario, planetarioCupula, apartamento];
 const id = new URLSearchParams(location.search).get('cena') || SCENES[0].id;
 const scene = SCENES.find((s) => s.id === id) || SCENES[0];
 

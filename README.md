@@ -268,3 +268,14 @@ O caiaque é criado com `ctx.addBoat(x, y, cor, área)` e funciona como a bicicl
 - **Acessórios:** na cabeça (laço, boné, tiara, chapéu, coroa), óculos (redondo, de sol, coração) e bolsa (pochete, bolsa, mochila).
 
 O botão 🎲 Sortear monta um visual surpresa. As peças tingíveis são desenhadas em cinza no `tools/gen-poc-assets.mjs` (seção GUARDA-ROUPA) e o jogo pinta com a cor escolhida.
+
+**Superquadra:** toque no escorregador (ou solte uma criança lá em cima) e ela escorrega. O balanço agora fica mais baixo. A porta da portaria do bloco leva ao **apartamento 302**.
+
+**Apartamento** (`?cena=apartamento`): use o botão 🛋️ **Móveis** para pôr sofá, poltrona, cama, beliche, mesa, cadeira, TV, estante, geladeira, fogão, aquário, baú de brinquedos, planta, abajur, tapete, quadro e relógio. Para decorar:
+
+- arraste os móveis para mudar de lugar;
+- solte um móvel na 🗑️ para tirar;
+- o botão 🎨 **Cores** troca a cor da parede e do piso;
+- as crianças sentam no sofá, na poltrona, na cama, na beliche e na cadeira.
+
+Alguns móveis fazem coisas quando tocados: a TV liga, a geladeira abre e dá um lanche, o fogão faz pastel, o baú solta brinquedos, o abajur acende e os peixes do aquário nadam rápido. A decoração fica salva no aparelho.
