@@ -73,7 +73,7 @@ export default {
     addGlow(POOL.x, 840, 700, 0.18); // reflexo na água
 
     // Crianças
-    const lia = ctx.addChar('Lia', { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' }, 640, 930);
+    const lia = ctx.addChar('Isabela', { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' }, 640, 930);
     const theo = ctx.addChar('Theo', { skin: SKINS[4], hairStyle: 'cachos', hairColor: HAIR_COLORS[0], outfit: 'candango', accessory: 'bone' }, 960, 945);
     theo.sitOn(bikes[1].seat);
     lia.hold(ctx.spawnItem('picole', 0, 0));

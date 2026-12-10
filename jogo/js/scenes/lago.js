@@ -74,7 +74,7 @@ export default {
     addGlow(2700 + 25, 915 - 330 + 31, 320);
 
     // Crianças
-    const lia = ctx.addChar('Lia', { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' }, 560, 950);
+    const lia = ctx.addChar('Isabela', { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' }, 560, 950);
     const theo = ctx.addChar('Theo', { skin: SKINS[4], hairStyle: 'cachos', hairColor: HAIR_COLORS[0], outfit: 'candango', accessory: 'bone' }, 900, 800);
     theo.sitOn(boats[0].seat);
     lia.hold(ctx.spawnItem('pipoca', 0, 0));

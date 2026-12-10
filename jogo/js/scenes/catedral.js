@@ -121,7 +121,7 @@ export default {
     for (const x of [150, 2850]) addGlow(x + 25, 845 - 330 + 31, 320);
 
     // Crianças
-    const lia = ctx.addChar('Lia', { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' }, 820, 940);
+    const lia = ctx.addChar('Isabela', { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' }, 820, 940);
     const theo = ctx.addChar('Theo', { skin: SKINS[4], hairStyle: 'cachos', hairColor: HAIR_COLORS[0], outfit: 'candango', accessory: 'bone' }, 1300, 955);
     theo.hold(ctx.spawnItem('camera', 0, 0));
     ctx.spawnItem('flor', 560, 960);

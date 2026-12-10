@@ -86,7 +86,7 @@ export default {
     addGlow(905, 520, 420, 0.35); // portaria iluminada
 
     // Atores
-    const lia = ctx.addChar('Lia', { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' }, 880, 905);
+    const lia = ctx.addChar('Isabela', { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' }, 880, 905);
     ctx.addChar('Theo', { skin: SKINS[4], hairStyle: 'cachos', hairColor: HAIR_COLORS[0], outfit: 'candango', accessory: 'bone' }, 1380, 950);
 
     // Tamanduá-bandeira desenhado no Figma (6 quadros de caminhada)
