@@ -1234,5 +1234,157 @@ out('item_caldo', 56, 100, `<path d="M6 20 L50 20 L44 96 L12 96Z" fill="#d7e87a"
   <path d="M8 34 L48 34" stroke="#fff" stroke-width="4" opacity=".7"/><path d="M34 20 L44 0" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
   <ellipse cx="28" cy="22" rx="20" ry="5" fill="#f4ffc0"/>`, '', 3);
 
+// ================================================================ ESCOLA ARVENSE
+// Colégio Arvense (SGAN 914, Asa Norte): prédio de tijolinho terracota com o letreiro
+// "arvense" no alto (o "a" é um círculo lilás). Cores da marca: lilás e amarelo, com
+// "risquinhos" coloridos. Dentro: estruturas de madeira (Pikler), balanço ninho, mesa
+// amarela, biblioteca e teatrinho. Lá fora: as lixeiras do projeto Lixo Zero.
+const ARV = { lilas: '#8888c2', lilasEsc: '#5e5a9e', amarelo: '#fcbd1e', terracota: '#c9694a', terracotaEsc: '#9a4a32' };
+const risquinhos = (list) => list.map(([x, y, c, a]) => `<rect x="${x}" y="${y}" width="16" height="54" rx="8" fill="${c}" transform="rotate(${a} ${x + 8} ${y + 27})"/>`).join('');
+const logoA = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${ARV.lilas}" stroke-width="${r * 0.42}"/><circle cx="${cx + r * 0.35}" cy="${cy + r * 0.05}" r="${r * 0.32}" fill="${ARV.lilasEsc}"/>`;
+{
+  // Fachada: 1300x600, chão em y=600. Porta (entrada) centrada em x=650.
+  let bricks = '';
+  for (let y = 150; y < 600; y += 22) for (let x = (y / 22) % 2 ? 0 : 24; x < 1300; x += 48) bricks += `<rect x="${x}" y="${y}" width="44" height="18" rx="2" fill="#000" opacity=".05"/>`;
+  const win = (x) => `<rect x="${x}" y="250" width="200" height="170" rx="8" fill="#a9dcf5" stroke="#f1ead6" stroke-width="10"/>
+    <path d="M${x + 100} 250 V420 M${x} 335 H${x + 200}" stroke="#f1ead6" stroke-width="6"/>
+    <rect x="${x - 10}" y="420" width="220" height="40" rx="8" fill="#7a5a3a"/>
+    ${[0, 1, 2, 3, 4].map((i) => `<circle cx="${x + 10 + i * 45}" cy="418" r="${18 + (i % 2) * 6}" fill="${i % 2 ? '#5f9a45' : '#78b85a'}"/>`).join('')}
+    ${[0, 1, 2].map((i) => `<circle cx="${x + 30 + i * 70}" cy="404" r="6" fill="${[ARV.amarelo, '#ff8fb1', '#fff'][i]}"/>`).join('')}`;
+  out('ar_escola', 1300, 600, `
+    <rect x="0" y="140" width="1300" height="460" fill="${ARV.terracota}"/>${bricks}
+    <rect x="0" y="140" width="1300" height="22" fill="${ARV.terracotaEsc}"/>
+    ${win(70)}${win(330)}${win(770)}${win(1030)}
+    <rect x="560" y="300" width="180" height="300" rx="10" fill="${ARV.amarelo}" stroke="#c48a14" stroke-width="6"/>
+    <rect x="580" y="320" width="140" height="280" rx="6" fill="#a9dcf5" stroke="#c48a14" stroke-width="5"/>
+    <path d="M650 320 V600" stroke="#c48a14" stroke-width="5"/>
+    <rect x="530" y="250" width="240" height="44" rx="10" fill="#fff"/>
+    <text x="650" y="282" font-size="26" text-anchor="middle" fill="${ARV.lilasEsc}" font-family="sans-serif" font-weight="bold">COLÉGIO ARVENSE</text>
+    ${risquinhos([[470, 300, '#f2603b', -20], [500, 380, '#3fae6a', 15], [790, 300, '#2f8fd6', 20], [820, 390, ARV.lilas, -15]])}
+    <path d="M300 130 V40 M1000 130 V40" stroke="#5b6b7a" stroke-width="8"/>
+    ${logoA(330, 66, 54)}
+    <text x="400" y="110" font-size="120" fill="#4a4a5a" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="bold" letter-spacing="2">rvense</text>`, '', 1.5);
+  // Lixeiras do Lixo Zero (130x190, chão em y=190)
+  const bin = (c, d, label) => `<rect x="14" y="40" width="102" height="146" rx="10" fill="${c}" stroke="${d}" stroke-width="5"/>
+    <rect x="6" y="22" width="118" height="26" rx="8" fill="${d}"/><rect x="45" y="10" width="40" height="16" rx="6" fill="${d}"/>
+    <rect x="24" y="74" width="82" height="34" rx="6" fill="#fff" opacity=".9"/>
+    <text x="65" y="97" font-size="12.5" text-anchor="middle" fill="${d}" font-family="sans-serif" font-weight="bold">${label}</text>
+    <path d="M48 140 l10 -16 l10 16 Z M72 140 l10 -16" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/>`;
+  out('ar_lixeira_recicla', 130, 190, bin('#2f8fd6', '#1a5e99', 'RECICLÁVEL'), '', 2);
+  out('ar_lixeira_organico', 130, 190, bin('#8a5a3a', '#5e3a22', 'ORGÂNICO'), '', 2);
+  out('ar_lixeira_rejeito', 130, 190, bin('#9aa3ad', '#5b6b7a', 'REJEITO'), '', 2);
+  out('ar_placa_lixo', 300, 120, `<rect x="6" y="6" width="288" height="80" rx="14" fill="#3fae6a" stroke="#257a45" stroke-width="5"/>
+    <text x="150" y="58" font-size="34" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">LIXO ZERO ♻</text>
+    <rect x="140" y="86" width="20" height="34" fill="#5b6b7a"/>`, '', 2);
+  // Árvore grande de sombra (360x460, tronco em x=180)
+  out('ar_arvore', 360, 460, `<path d="M166 460 L172 260 Q150 220 120 200 M172 300 Q200 250 240 230 M188 460 L182 250" stroke="#7a5a3a" stroke-width="26" fill="none" stroke-linecap="round"/>
+    ${[[180, 150, 120], [90, 200, 80], [270, 200, 85], [130, 100, 80], [240, 100, 78], [180, 60, 70]].map(([x, y, rr], i) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="${['#5f9a45', '#6aa84f', '#78b85a'][i % 3]}"/>`).join('')}`, '', 1.5);
+}
+{
+  // Sala (dentro): parede creme, janelões com árvores, piso de madeira clara. 2200x1000; chão de y=780.
+  let floor = '';
+  for (let y = 780; y < 1000; y += 30) floor += `<path d="M0 ${y} H2200" stroke="#c9a46a" stroke-width="3"/>`;
+  for (let i = 0; i < 40; i++) floor += `<path d="M${i * 60 + ((i * 37) % 50)} ${780 + (i % 7) * 30} v30" stroke="#c9a46a" stroke-width="3"/>`;
+  const janela = (x) => `<rect x="${x}" y="120" width="300" height="360" rx="14" fill="url(#c)" stroke="#fff" stroke-width="14"/>
+    <circle cx="${x + 80}" cy="420" r="90" fill="#6aa84f"/><circle cx="${x + 230}" cy="400" r="110" fill="#78b85a"/>
+    <path d="M${x + 150} 120 V480" stroke="#fff" stroke-width="8"/>`;
+  out('as_fundo', 2200, 1000, `<rect width="2200" height="780" fill="#fbf4e6"/>
+    <rect y="640" width="2200" height="140" fill="${ARV.lilas}" opacity=".25"/>
+    ${janela(300)}${janela(1500)}
+    <rect y="760" width="2200" height="20" fill="#e0c79a"/>
+    <rect y="780" width="2200" height="220" fill="#ecd5a8"/>${floor}
+    ${risquinhos([[80, 90, '#f2603b', -20], [130, 60, ARV.amarelo, 25], [2050, 90, '#3fae6a', 15], [2110, 70, '#2f8fd6', -25], [1100, 40, ARV.lilas, 20]])}`,
+    lin('c', [[0, '#8fd0f6'], [1, '#d6f0ff']]), 1);
+  // Mural de desenhos das crianças (640x260)
+  const desenho = (x, y, c, k) => `<rect x="${x}" y="${y}" width="140" height="110" rx="6" fill="#fff" stroke="#ddd" stroke-width="3" transform="rotate(${(k % 3) - 1} ${x + 70} ${y + 55})"/>
+    ${k % 2 ? `<circle cx="${x + 40}" cy="${y + 36}" r="18" fill="${ARV.amarelo}"/><path d="M${x + 20} ${y + 96} L${x + 70} ${y + 50} L${x + 120} ${y + 96}Z" fill="${c}"/>` : `<path d="M${x + 20} ${y + 80} Q${x + 70} ${y + 10} ${x + 120} ${y + 80}" stroke="${c}" stroke-width="8" fill="none"/><circle cx="${x + 70}" cy="${y + 70}" r="16" fill="#ff8fb1"/>`}
+    <rect x="${x + 60}" y="${y - 8}" width="20" height="14" fill="${ARV.amarelo}" opacity=".8"/>`;
+  out('as_mural', 640, 260, [0, 1, 2, 3, 4, 5, 6, 7].map((k) => desenho(10 + (k % 4) * 158, 14 + Math.floor(k / 4) * 124, ['#f2603b', '#3fae6a', '#2f8fd6', ARV.lilas][k % 4], k)).join(''), '', 1.5);
+  // Estrutura Pikler: rampa + plataforma + escadinha. 560x300, chão em y=300; topo da plataforma em y=120.
+  out('as_pikler', 560, 300, `
+    <path d="M20 300 L240 120 L268 120 L48 300Z" fill="#e8c88e" stroke="#b08a4a" stroke-width="5"/>
+    ${[...Array(7)].map((_, i) => `<path d="M${50 + i * 28} ${276 - i * 23} l22 0" stroke="#b08a4a" stroke-width="5"/>`).join('')}
+    <rect x="240" y="110" width="300" height="24" rx="6" fill="#e8c88e" stroke="#b08a4a" stroke-width="5"/>
+    <rect x="250" y="134" width="16" height="166" fill="#d9b67a" stroke="#b08a4a" stroke-width="4"/><rect x="514" y="134" width="16" height="166" fill="#d9b67a" stroke="#b08a4a" stroke-width="4"/>
+    ${[...Array(6)].map((_, i) => `<rect x="${284 + i * 38}" y="140" width="12" height="160" rx="4" fill="#f1dcae" stroke="#b08a4a" stroke-width="3"/>`).join('')}
+    <circle cx="390" cy="220" r="46" fill="#fbf4e6" stroke="#b08a4a" stroke-width="6"/>`, '', 2);
+  // Arco de Pikler (balança quando toca): 280x150, base em y=150
+  out('as_arco', 280, 150, `<path d="M10 140 A130 130 0 0 1 270 140" fill="none" stroke="#e8c88e" stroke-width="26"/>
+    <path d="M10 140 A130 130 0 0 1 270 140" fill="none" stroke="#b08a4a" stroke-width="4"/>
+    ${[...Array(7)].map((_, i) => { const a = Math.PI + (i + 0.5) / 7 * Math.PI; return `<line x1="${f(140 + Math.cos(a) * 118)}" y1="${f(140 + Math.sin(a) * 118)}" x2="${f(140 + Math.cos(a) * 142)}" y2="${f(140 + Math.sin(a) * 142)}" stroke="#b08a4a" stroke-width="4"/>`; }).join('')}`, '', 2);
+  // Balanço ninho (assento redondo de rede): 180x60
+  out('as_ninho', 180, 60, `<ellipse cx="90" cy="30" rx="86" ry="24" fill="#e63946" stroke="#7a1a22" stroke-width="5"/>
+    <ellipse cx="90" cy="26" rx="64" ry="14" fill="#2b2340" opacity=".7"/>
+    ${[...Array(9)].map((_, i) => `<path d="M${22 + i * 17} 14 l8 30" stroke="${[ARV.amarelo, '#3fae6a', '#2f8fd6'][i % 3]}" stroke-width="4"/>`).join('')}`, '', 2);
+  // Mesa amarela baixinha (360x150) e cadeirinha (90x140; quadril em y≈70)
+  out('as_mesa', 360, 150, `<rect x="6" y="10" width="348" height="26" rx="10" fill="${ARV.amarelo}" stroke="#c48a14" stroke-width="5"/>
+    <rect x="30" y="36" width="16" height="114" fill="#f1dcae" stroke="#b08a4a" stroke-width="3"/><rect x="314" y="36" width="16" height="114" fill="#f1dcae" stroke="#b08a4a" stroke-width="3"/>
+    <rect x="60" y="-2" width="110" height="14" rx="2" fill="#fff" stroke="#ddd" stroke-width="2"/>
+    <rect x="200" y="0" width="70" height="12" rx="3" fill="#2f8fd6"/>
+    ${[0, 1, 2, 3, 4].map((i) => `<rect x="${282 + i * 12}" y="-6" width="8" height="18" rx="3" fill="${['#e63946', '#3fae6a', '#2f8fd6', ARV.lilas, '#f28c28'][i]}"/>`).join('')}`, '', 2);
+  out('as_cadeirinha', 90, 140, `<rect x="8" y="0" width="14" height="80" rx="5" fill="${ARV.lilas}" stroke="${ARV.lilasEsc}" stroke-width="3"/>
+    <rect x="4" y="66" width="80" height="16" rx="6" fill="${ARV.lilas}" stroke="${ARV.lilasEsc}" stroke-width="4"/>
+    <path d="M14 82 L10 138 M76 82 L80 138" stroke="${ARV.lilasEsc}" stroke-width="7" stroke-linecap="round"/>`, '', 2);
+  // Biblioteca: estante 440x440 cheia de livros
+  let books = '';
+  const rb = rng(5);
+  for (let s = 0; s < 4; s++) { let x = 24; while (x < 400) { const w = f(16 + rb() * 18), h = f(60 + rb() * 26); books += `<rect x="${x}" y="${f(30 + s * 100 + 86 - h)}" width="${w}" height="${h}" rx="3" fill="${['#e63946', ARV.amarelo, '#3fae6a', '#2f8fd6', ARV.lilas, '#f28c28', '#ff8fb1'][Math.floor(rb() * 7)]}" stroke="#2b2340" stroke-opacity=".3" stroke-width="2"/>`; x += w + 3; } }
+  out('as_estante', 440, 440, `<rect x="6" y="6" width="428" height="434" rx="10" fill="#d9b67a" stroke="#b08a4a" stroke-width="6"/>
+    ${[0, 1, 2, 3].map((s) => `<rect x="18" y="${20 + s * 100}" width="404" height="92" fill="#f1dcae"/><rect x="14" y="${112 + s * 100}" width="412" height="10" fill="#b08a4a"/>`).join('')}${books}
+    <rect x="130" y="-2" width="180" height="0" />`, '', 2);
+  // Teatrinho de fantoches: moldura 320x400 (chão y=400), cortinas e o fantoche
+  out('as_teatro', 320, 400, `<rect x="10" y="20" width="300" height="380" rx="12" fill="${ARV.lilas}" stroke="${ARV.lilasEsc}" stroke-width="6"/>
+    <rect x="40" y="70" width="240" height="160" rx="8" fill="#2b2340"/>
+    <rect x="20" y="230" width="280" height="170" fill="${ARV.lilasEsc}"/>
+    <text x="160" y="320" font-size="30" text-anchor="middle" fill="${ARV.amarelo}" font-family="sans-serif" font-weight="bold">TEATRO</text>
+    <path d="M10 20 Q160 -10 310 20 L310 60 L10 60Z" fill="${ARV.amarelo}" stroke="#c48a14" stroke-width="5"/>`, '', 2);
+  out('as_cortina', 130, 170, `<path d="M0 0 H130 V170 Q100 150 80 170 Q50 150 30 170 Q10 150 0 170Z" fill="#e63946" stroke="#9e1f2a" stroke-width="4"/>
+    ${[26, 56, 86, 112].map((x) => `<path d="M${x} 6 V160" stroke="#9e1f2a" stroke-width="3" opacity=".5"/>`).join('')}`, '', 2);
+  out('as_fantoche', 110, 150, `<path d="M20 150 Q20 80 55 80 Q90 80 90 150Z" fill="#3fae6a" stroke="#257a45" stroke-width="4"/>
+    <circle cx="55" cy="56" r="40" fill="${ARV.amarelo}" stroke="#c48a14" stroke-width="4"/>
+    <circle cx="40" cy="50" r="7" fill="#2b2340"/><circle cx="70" cy="50" r="7" fill="#2b2340"/><path d="M38 70 Q55 84 72 70" stroke="#2b2340" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M20 28 Q30 0 45 22 Q55 -4 66 22 Q80 0 90 28" fill="#e63946" stroke="#9e1f2a" stroke-width="3"/>`, '', 2);
+  out('item_livro', 80, 66, `<path d="M6 10 Q40 0 40 14 Q40 0 74 10 L74 60 Q40 50 40 62 Q40 50 6 60Z" fill="#fff" stroke="#2b2340" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M40 14 V62" stroke="#2b2340" stroke-width="3"/><path d="M4 12 L4 64 Q40 54 40 66 Q40 54 76 64 L76 12" fill="none" stroke="${ARV.lilas}" stroke-width="6"/>
+    <path d="M14 24 H32 M14 34 H32 M48 24 H66 M48 34 H62" stroke="#9aa3ad" stroke-width="3"/>`, '', 3);
+}
+
+// ====================================================================== PLANETÁRIO
+// Planetário de Brasília (Eixo Monumental, perto da Torre de TV): cúpula branca sobre
+// base redonda. Dentro: céu estrelado, Cruzeiro do Sul, planetas e o projetor de estrelas.
+out('pl_predio', 1000, 560, `
+  <path d="M120 300 A380 300 0 0 1 880 300Z" fill="url(#d)" stroke="#c9ced6" stroke-width="6"/>
+  <path d="M200 240 Q500 150 800 240" stroke="#e6e9ee" stroke-width="6" fill="none"/>
+  <rect x="80" y="296" width="840" height="34" rx="10" fill="#e6e9ee" stroke="#a8afb8" stroke-width="5"/>
+  <rect x="110" y="330" width="780" height="230" fill="#f7f7f5" stroke="#c9ced6" stroke-width="5"/>
+  ${[...Array(12)].map((_, i) => `<rect x="${130 + i * 64}" y="350" width="44" height="190" rx="6" fill="#3b5a7a" opacity=".85"/>`).join('')}
+  <rect x="420" y="360" width="160" height="200" rx="8" fill="#1f56c4" stroke="#123a85" stroke-width="6"/>
+  <rect x="436" y="376" width="128" height="184" rx="6" fill="#8fd3ff"/><path d="M500 376 V560" stroke="#123a85" stroke-width="5"/>
+  <rect x="330" y="262" width="340" height="56" rx="12" fill="#1f2a4a"/>
+  <text x="500" y="302" font-size="36" text-anchor="middle" fill="#ffd166" font-family="sans-serif" font-weight="bold">PLANETÁRIO ✦</text>`,
+  lin('d', [[0, '#ffffff'], [1, '#d8dde4']], 1, 1), 1.5);
+out('pl_telescopio', 180, 280, `<path d="M90 160 L40 280 M90 160 L140 280 M90 160 L90 280" stroke="#5b6b7a" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="90" cy="160" r="12" fill="#2b2340"/>`, '', 2);
+out('pl_tubo', 200, 60, `<rect x="10" y="14" width="160" height="34" rx="10" fill="#1f56c4" stroke="#123a85" stroke-width="5"/>
+  <rect x="160" y="6" width="34" height="50" rx="8" fill="#ffd166" stroke="#c48a14" stroke-width="4"/><rect x="0" y="22" width="16" height="18" rx="4" fill="#2b2340"/>`, '', 2);
+out('pl_placa', 320, 230, `<rect x="40" y="120" width="12" height="110" fill="#5b6b7a"/><rect x="268" y="120" width="12" height="110" fill="#5b6b7a"/>
+  <rect x="10" y="20" width="300" height="110" rx="14" fill="#1f2a4a" stroke="#0e1530" stroke-width="6"/>
+  <text x="160" y="66" font-size="28" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">PLANETÁRIO DE</text>
+  <text x="160" y="108" font-size="32" text-anchor="middle" fill="#ffd166" font-family="sans-serif" font-weight="bold">BRASÍLIA ★</text>`, '', 2);
+// Dentro da cúpula: 2000x1000. A cúpula escura é desenhada; o chão (carpete) de y=790.
+out('pc_fundo', 2000, 1000, `<rect width="2000" height="1000" fill="#0b1026"/>
+  <ellipse cx="1000" cy="800" rx="1150" ry="780" fill="url(#ce)"/>
+  <rect y="760" width="2000" height="40" fill="#1a2040"/>
+  <rect y="790" width="2000" height="210" fill="#3a2a5a"/>
+  ${[...Array(20)].map((_, i) => `<circle cx="${i * 110 + 40}" cy="${840 + (i % 3) * 50}" r="4" fill="#8888c2" opacity=".5"/>`).join('')}`,
+  rad('ce', [[0, '#1e2b5e'], [0.7, '#121a40'], [1, '#0b1026']], 0.5, 0.75, 0.6), 1);
+out('pc_projetor', 300, 320, `<rect x="130" y="150" width="40" height="170" fill="#5b6b7a" stroke="#2b3340" stroke-width="4"/>
+  <ellipse cx="150" cy="310" rx="90" ry="14" fill="#2b3340"/>
+  <rect x="60" y="130" width="180" height="40" rx="12" fill="#7d879c" stroke="#2b3340" stroke-width="4"/>
+  <circle cx="60" cy="110" r="54" fill="#3b4560" stroke="#9aa3ad" stroke-width="5"/><circle cx="240" cy="110" r="54" fill="#3b4560" stroke="#9aa3ad" stroke-width="5"/>
+  ${[...Array(10)].map((_, i) => { const a = (i / 10) * Math.PI * 2; return `<circle cx="${f(60 + Math.cos(a) * 34)}" cy="${f(110 + Math.sin(a) * 34)}" r="6" fill="#ffd166"/><circle cx="${f(240 + Math.cos(a) * 34)}" cy="${f(110 + Math.sin(a) * 34)}" r="6" fill="#ffd166"/>`; }).join('')}`, '', 2);
+out('pc_poltrona', 150, 170, `<path d="M20 20 Q10 10 24 6 L70 0 Q84 0 84 14 L90 100 L140 104 Q150 106 148 120 L146 140 L20 140Z" fill="#3a5ab0" stroke="#1f2a5a" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="60" y="140" width="20" height="30" fill="#2b2b3a"/>`, '', 2);
+
 writeFileSync(new URL('manifest.json', OUT), `${JSON.stringify(manifest, null, 1)}\n`);
 console.log(`${Object.keys(manifest).length} arquivos gerados em jogo/assets/`);

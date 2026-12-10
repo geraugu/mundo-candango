@@ -277,6 +277,12 @@ export class Character {
     } else if (this.item && this.pose !== 'held' && this.pose !== 'fall') {
       armR = -0.55 + Math.sin(t * 2) * 0.05;
     }
+    // comendo/bebendo: leva a mão à boca e mastiga
+    if (this.bite > 0 && this.pose !== 'held' && this.pose !== 'fall') {
+      this.bite = Math.max(0, this.bite - dt);
+      armR = -2.2 + Math.sin(this.bite * 9) * 0.08;
+      open = Math.sin(this.bite * 28) > 0;
+    }
 
     const sitting = this.pose === 'sit';
     const biking = sitting && this.seat?.kind === 'bike';

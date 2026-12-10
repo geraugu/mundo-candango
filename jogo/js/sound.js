@@ -42,5 +42,7 @@ export const sfx = {
   siren: () => [0, 0.5, 1].forEach((d) => { tone(500, 0.45, 'sawtooth', 0.035, 500, d); }),
   caixa: () => { tone(1318, 0.12, 'triangle', 0.12); tone(1760, 0.5, 'sine', 0.12, 0, 0.1); },
   frita: () => { for (let i = 0; i < 14; i++) tone(2600 + Math.random() * 2400, 0.05, 'square', 0.02, -800, i * 0.08); },
+  nham: () => { tone(220, 0.08, 'square', 0.05, -60); tone(180, 0.09, 'square', 0.05, -50, 0.12); },
+  gole: () => [0, 0.14, 0.28].forEach((d) => tone(300, 0.1, 'sine', 0.12, 400, d)),
   bell: (base = 392) => [1, 2.4, 3.9].forEach((m, i) => tone(base * m, 1.6 - i * 0.4, 'sine', 0.14 / (i + 1))),
 };

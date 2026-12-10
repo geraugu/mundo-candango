@@ -161,6 +161,8 @@ O motor fica em `jogo/js/engine.js` e cada cena é um módulo em `jogo/js/scenes
 - `jogo/?cena=catedral`: Catedral de Brasília, com campanário musical, Evangelistas, ipê e arara-canindé.
 - `jogo/?cena=lago`: Lago Paranoá, com prainha, Ponte JK ao fundo, caiaques, lago para nadar, pata com patinhos e capivara.
 - `jogo/?cena=agua-mineral`: Parque Nacional (Água Mineral), com trilha de bicicleta, piscina, macaco-prego e capivara.
+- `jogo/?cena=arvense`: Colégio Arvense (Asa Norte). A porta leva para `jogo/?cena=arvense-sala`.
+- `jogo/?cena=planetario`: Planetário de Brasília. A porta leva para `jogo/?cena=planetario-cupula`.
 - `jogo/?cena=torre`: Torre de TV e a Feira da Torre. A pastelaria tem porta e leva para `jogo/?cena=pastelaria` (por dentro).
 
 **Para criar uma cena nova:**
@@ -242,3 +244,16 @@ O caiaque é criado com `ctx.addBoat(x, y, cor, área)` e funciona como a bicicl
 **Portas (para fazer outras lojas):** use `ctx.addDoor({ x, y, w, h, to, arriveX, label })`. `to` é a cena de destino e `arriveX` é onde as crianças aparecem lá. Cenas de "dentro" levam `hidden: true` para não aparecer nos botões do topo. O visual de cada criança fica salvo no navegador e vale em todas as cenas.
 
 **Basquete:** quando a bola entra na cesta, ela volta sozinha para a mão de quem jogou.
+
+**Na Escola Arvense:**
+
+- **Fachada:** prédio de tijolinho com o letreiro "arvense" (o "a" lilás), como na foto do site da escola.
+- **Lixo Zero:** três lixeiras (reciclável, orgânico e rejeito). Arraste um item para dentro: comida vai no orgânico e o balão no rejeito. Acertando, todo mundo comemora.
+- **Na sala (porta "Entrar"):** rampa e plataforma de madeira (Pikler) para sentar, arco que balança, balanço ninho, biblioteca (toque e cai um livro 📖), teatrinho de fantoches com musiquinha, mesa amarela de desenho e mural.
+
+**No Planetário:**
+
+- **Lá fora:** a cúpula branca, a Torre de TV ao fundo e um telescópio que muda de direção.
+- **Na cúpula (porta "Entrar"):** céu estrelado com o Cruzeiro do Sul. O projetor faz o céu girar e liga as linhas da constelação. Os 8 planetas giram em volta do Sol; tocar num planeta mostra o nome dele. Há poltronas para sentar.
+
+**Comer e beber:** quem segura comida leva à boca e come em 3 mordidas (pipoca, picolé, pastel). Bebida (caldo de cana) é em 3 goles. Tocar na criança dá uma mordida na hora.

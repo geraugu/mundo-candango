@@ -9,6 +9,8 @@ export const PLACES = [
   { id: 'lago', name: 'Lago Paranoá', icon: '⛵', color: '#0e8fc9', at: [1410, 770] },
   { id: 'agua-mineral', name: 'Água Mineral', icon: '🚲', color: '#c0582f', at: [300, 190] },
   { id: 'torre', name: 'Torre de TV', icon: '🗼', color: '#e63946', at: [560, 340] },
+  { id: 'arvense', name: 'Escola Arvense', icon: '🏫', color: '#8888c2', at: [790, 250] },
+  { id: 'planetario', name: 'Planetário', icon: '🔭', color: '#1f2a4a', at: [400, 370] },
   { id: 'parque', name: 'Parque da Cidade', icon: '🎡', color: '#ff7a59', at: [520, 640] },
 ];
 

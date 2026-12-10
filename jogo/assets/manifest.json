@@ -763,5 +763,130 @@
   "w": 56,
   "h": 100,
   "res": 3
+ },
+ "ar_escola": {
+  "w": 1300,
+  "h": 600,
+  "res": 1.5
+ },
+ "ar_lixeira_recicla": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ar_lixeira_organico": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ar_lixeira_rejeito": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ar_placa_lixo": {
+  "w": 300,
+  "h": 120,
+  "res": 2
+ },
+ "ar_arvore": {
+  "w": 360,
+  "h": 460,
+  "res": 1.5
+ },
+ "as_fundo": {
+  "w": 2200,
+  "h": 1000,
+  "res": 1
+ },
+ "as_mural": {
+  "w": 640,
+  "h": 260,
+  "res": 1.5
+ },
+ "as_pikler": {
+  "w": 560,
+  "h": 300,
+  "res": 2
+ },
+ "as_arco": {
+  "w": 280,
+  "h": 150,
+  "res": 2
+ },
+ "as_ninho": {
+  "w": 180,
+  "h": 60,
+  "res": 2
+ },
+ "as_mesa": {
+  "w": 360,
+  "h": 150,
+  "res": 2
+ },
+ "as_cadeirinha": {
+  "w": 90,
+  "h": 140,
+  "res": 2
+ },
+ "as_estante": {
+  "w": 440,
+  "h": 440,
+  "res": 2
+ },
+ "as_teatro": {
+  "w": 320,
+  "h": 400,
+  "res": 2
+ },
+ "as_cortina": {
+  "w": 130,
+  "h": 170,
+  "res": 2
+ },
+ "as_fantoche": {
+  "w": 110,
+  "h": 150,
+  "res": 2
+ },
+ "item_livro": {
+  "w": 80,
+  "h": 66,
+  "res": 3
+ },
+ "pl_predio": {
+  "w": 1000,
+  "h": 560,
+  "res": 1.5
+ },
+ "pl_telescopio": {
+  "w": 180,
+  "h": 280,
+  "res": 2
+ },
+ "pl_tubo": {
+  "w": 200,
+  "h": 60,
+  "res": 2
+ },
+ "pl_placa": {
+  "w": 320,
+  "h": 230,
+  "res": 2
+ },
+ "pc_fundo": {
+  "w": 2000,
+  "h": 1000,
+  "res": 1
+ },
+ "pc_projetor": {
+  "w": 300,
+  "h": 320,
+  "res": 2
+ },
+ "pc_poltrona": {
+  "w": 150,
+  "h": 170,
+  "res": 2
  }
 }

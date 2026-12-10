@@ -16,7 +16,8 @@ export const ITEM_DEFS = {
   camera: { file: 'item_camera', grip: [0.5, 0.75], icon: '📷' },
   flor: { file: 'item_flor', grip: [0.5, 0.8], icon: '💐' },
   pastel: { file: 'item_pastel', grip: [0.5, 0.6], icon: '🥟', food: true },
-  caldo: { file: 'item_caldo', grip: [0.5, 0.7], icon: '🥤', food: true },
+  livro: { file: 'item_livro', grip: [0.5, 0.7], icon: '📖' },
+  caldo: { file: 'item_caldo', grip: [0.5, 0.7], icon: '🥤', food: true, drink: true },
 };
 // O visual de cada criança fica guardado e vale em todas as cenas.
 const LOOKS_KEY = 'mundo-candango-looks';
@@ -132,6 +133,7 @@ export async function startScene(scene) {
     app, world, lit, lights, actors, far, backdrop, sprite, place, addGlow, burst, sfx, rand, clamp,
     WORLD_W, WALK, seats: [], pools: [], bikes: [], chars: [], items: [], animals: [], updaters: [],
     hoop: null,
+    dropZones: [],
     onTap(target, fn) {
       target.eventMode = 'static';
       target.cursor = 'pointer';
@@ -581,6 +583,7 @@ export async function startScene(scene) {
         select(c);
         if (c.item && c.item.def.ball && ctx.hoop && Math.abs(c.root.x - ctx.hoop.x) < 1100) { c.cheer(); shootAtHoop(c); return; }
         if (c.seat?.bike) { c.seat.bike.wobble = 1; c.seat.bike.ring(); return; }
+        if (c.item?.def.food) { c.eatT = 0; return; }   // toque: dá uma mordida já
         const act = c.item && ctx.itemActions[c.item.type];
         if (act) { act(c, c.item); return; }
         if (!c.swim) c.cheer();
@@ -652,6 +655,9 @@ export async function startScene(scene) {
         sfx.whoosh();
         return;
       }
+      // soltou dentro de uma "zona" (lixeira etc.)
+      const zone = ctx.dropZones.find((z) => wp.x > z.x1 && wp.x < z.x2 && wp.y > z.y1 && wp.y < z.y2);
+      if (zone) { zone.onDrop(it); return; }
       const target = chars.find((c) => {
         const p = c.hit.toLocal(e.global);
         return c.hit.hitArea.contains(p.x, p.y);
@@ -745,6 +751,45 @@ export async function startScene(scene) {
   const scoreEl = document.getElementById('score');
   const cheerEl = document.getElementById('cheer');
   let score = 0;
+  function removeItem(it) {
+    if (it.holder) it.holder.releaseItem();
+    const i = items.indexOf(it);
+    if (i >= 0) items.splice(i, 1);
+    it.sprite.destroy();
+  }
+  ctx.removeItem = removeItem;
+
+  // Quem segura comida ou bebida come/bebe de verdade: 3 mordidas (ou goles) e acabou.
+  function updateEating(dt) {
+    for (const c of chars) {
+      const it = c.item;
+      if (!it?.def.food || c.pose === 'held' || c.pose === 'fall' || c.pose === 'swim' || drag?.char === c) { c.eatT = undefined; continue; }
+      if (c.eatT === undefined) c.eatT = 1.2;
+      c.eatT -= dt;
+      if (c.eatT > 0) continue;
+      c.eatT = 1.4;
+      c.bite = 0.6;
+      it.bites = (it.bites || 0) + 1;
+      const mouth = world.toLocal(c.head.toGlobal({ x: 0, y: -24 }));
+      if (it.def.drink) {
+        sfx.gole();
+        burst(mouth.x, mouth.y, { n: 5, colors: [0xbfeaff, 0xffffff], size: [5, 5], vy: [-160, -60], gravity: 600, life: [0.4, 0.6], spread: [10, 6] });
+      } else {
+        sfx.nham();
+        burst(mouth.x, mouth.y + 10, { n: 8, colors: [0xf4c46a, 0xfff3c4, 0xffffff], size: [5, 4], vx: [-90, 90], vy: [-120, 0], gravity: 900, life: [0.4, 0.7], spread: [16, 6] });
+      }
+      if (it.bites < 3) {
+        it.sprite.scale.set(it.sprite.scale.x * 0.78, it.sprite.scale.y * 0.78);
+      } else {
+        c.releaseItem();
+        removeItem(it);
+        c.eatT = undefined;
+        setTimeout(() => { if (!c.item) c.cheer(); }, 500);
+        burst(mouth.x, mouth.y - 60, { n: 6, colors: [0xff6b8a, 0xff8fb1], size: [9, 9], vy: [-220, -120], gravity: 120, life: [0.8, 1.2], spread: [30, 10] });
+      }
+    }
+  }
+
   // depois da cesta, a bola volta sozinha para a mão de quem jogou
   const ballReturns = [];
   function updateBallReturns(dt) {
@@ -904,6 +949,7 @@ export async function startScene(scene) {
 
     for (const u of ctx.updaters) u(dt, time);
     updateBallReturns(dt);
+    updateEating(dt);
     updateRideHint(time);
     for (const b of ctx.bikes) (b.update ?? updateBike)(b, dt);
 
