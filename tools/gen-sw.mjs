@@ -1,0 +1,50 @@
+// Gera o sw.js (service worker) com a lista de arquivos do jogo, para ele
+// funcionar sem internet depois de instalado na tela de início.
+// Rode de novo sempre que acrescentar arquivos: node tools/gen-sw.mjs
+import { readdirSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const walk = (d) => readdirSync(d).flatMap((f) => {
+  const p = join(d, f);
+  return statSync(p).isDirectory() ? walk(p) : [p];
+});
+const files = ['index.html', 'manifest.webmanifest', ...walk(join(ROOT, 'icons')), ...walk(join(ROOT, 'jogo'))]
+  .map((p) => (p.startsWith('/') ? relative(ROOT, p) : p))
+  .filter((p) => !/\.DS_Store$/.test(p))
+  .map((p) => (p.endsWith('/index.html') ? p.replace(/index\.html$/, '') : p));
+files.push('./');
+const version = new Date().toISOString().replace(/\D/g, '').slice(0, 12);
+
+writeFileSync(join(ROOT, 'sw.js'), `// Gerado por tools/gen-sw.mjs — não edite à mão.
+// Estratégia: rede primeiro (pega sempre a versão nova quando tem internet);
+// sem internet, usa a cópia guardada.
+const CACHE = 'mundo-candango-${version}';
+const FILES = ${JSON.stringify([...new Set(files)], null, 0)};
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(FILES.map((f) => c.add(f).catch(() => {})))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const cached = () => cache.match(e.request, { ignoreSearch: e.request.mode === 'navigate' });
+    const net = fetch(e.request).then((r) => {
+      if (r && (r.ok || r.type === 'opaque')) cache.put(e.request, r.clone());
+      return r;
+    });
+    try {
+      // internet lenta: depois de 4 s usa a cópia guardada (se tiver)
+      const slow = new Promise((res) => setTimeout(() => cached().then((c) => c && res(c)), 4000));
+      return await Promise.race([net, slow]);
+    } catch {
+      return (await cached()) || Response.error();
+    }
+  })());
+});
+`);
+console.log(`sw.js: ${files.length} arquivos, versão ${version}`);

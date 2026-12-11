@@ -279,3 +279,12 @@ O botão 🎲 Sortear monta um visual surpresa. As peças tingíveis são desenh
 - as crianças sentam no sofá, na poltrona, na cama, na beliche e na cadeira.
 
 Alguns móveis fazem coisas quando tocados: a TV liga, a geladeira abre e dá um lanche, o fogão faz pastel, o baú solta brinquedos, o abajur acende e os peixes do aquário nadam rápido. A decoração fica salva no aparelho.
+
+## Instalar como app (tela cheia)
+
+O jogo é um PWA: dá para instalar na tela de início, e aí ele abre em tela cheia, sem a barra do navegador, e funciona sem internet.
+
+- **iPad e iPhone:** abra o site no **Safari**, toque em **Compartilhar** (⬆️) e depois em **Adicionar à Tela de Início**. A partir daí, abra pelo ícone 🧒 "Candango".
+- **Android:** abra no Chrome e toque em **Instalar** (aparece no mapa ou no menu ⋮ → Instalar app).
+
+O `sw.js` (service worker) guarda todos os arquivos no aparelho. Com internet, ele sempre busca a versão nova; sem internet, usa a cópia guardada. Depois de acrescentar arquivos ao jogo, rode `node tools/gen-sw.mjs` para atualizar a lista.
