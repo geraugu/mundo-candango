@@ -1558,6 +1558,68 @@ out('item_mala', 90, 120, `<path d="M30 30 V8 H60 V30" stroke="#3a3350" stroke-w
   <rect x="34" y="58" width="22" height="16" rx="3" fill="#ffd23f" stroke="#3a3350" stroke-width="2"/>
   <circle cx="22" cy="112" r="6" fill="#2b2b33"/><circle cx="68" cy="112" r="6" fill="#2b2b33"/>`, '', 3);
 
+// ============================================================ AEROPORTO (saguão)
+// Por dentro do terminal: janelão para a pista, painel de voos, balcão de check-in com
+// balança e esteira, esteira de malas (restituição) e fileiras de cadeiras.
+// Mundo de 2800; chão de y=780 a 1000.
+{
+  const O = 'stroke="#3a3350" stroke-width="5" stroke-linejoin="round"';
+  let floor = '';
+  for (let x = 0; x < 2800; x += 140) floor += `<path d="M${x} 784 L${x - 60} 1000" stroke="#c9ced6" stroke-width="3"/>`;
+  for (const y of [830, 900]) floor += `<rect y="${y}" width="2800" height="3" fill="#c9ced6"/>`;
+  let mull = '';
+  for (let x = 100; x < 2800; x += 220) mull += `<rect x="${x}" y="150" width="14" height="440" fill="#e9eef3"/>`;
+  out('ai_fundo', 2800, 1000, `<rect width="2800" height="780" fill="#eef2f6"/>
+    <rect y="150" width="2800" height="440" fill="url(#c)"/>
+    <path d="M0 470 Q700 440 1400 460 T2800 455 L2800 590 L0 590Z" fill="#8cc865"/>
+    <rect y="520" width="2800" height="40" fill="#8d939b"/>${[...Array(28)].map((_, i) => `<rect x="${i * 100 + 20}" y="538" width="50" height="5" fill="#fff"/>`).join('')}
+    <g transform="translate(1900 430) scale(.35)" opacity=".9"><path d="M60 180 H1340 Q1500 180 1560 300 Q1590 360 1540 410 Q1500 440 1420 440 H420 Q200 440 60 250Z" fill="#fff" stroke="#9aa6b2" stroke-width="10"/><path d="M70 180 L120 10 H210 L340 182Z" fill="#14984a"/></g>
+    ${mull}<rect y="140" width="2800" height="16" fill="#fbf8ef"/><rect y="586" width="2800" height="20" fill="#fbf8ef"/>
+    <rect y="0" width="2800" height="60" fill="#fbf8ef"/>${[...Array(14)].map((_, i) => `<rect x="${i * 200 + 60}" y="54" width="80" height="10" rx="5" fill="#fff6c8"/>`).join('')}
+    <rect y="760" width="2800" height="24" fill="#a8afb8"/>
+    <rect y="784" width="2800" height="216" fill="url(#p)"/>${floor}`,
+    lin('c', [[0, '#7cc7f0'], [1, '#cdeeff']]) + lin('p', [[0, '#e6e9ee'], [1, '#cfd5dc']]), 1);
+  // Painel de voos: 700x300, pendurado (pivô no alto, 350,0). As linhas são escritas no jogo.
+  out('ai_painel', 700, 300, `<path d="M200 0 V30 M500 0 V30" stroke="#5b6b7a" stroke-width="6"/>
+    <rect x="6" y="30" width="688" height="264" rx="14" fill="#1b2236" ${O}/>
+    <rect x="20" y="44" width="660" height="40" rx="6" fill="#2f56c4"/>
+    ${[0, 1, 2, 3].map((i) => `<rect x="20" y="${96 + i * 48}" width="660" height="40" rx="4" fill="#232c45"/>`).join('')}`, '', 2);
+  // Balcão de check-in: 760x300, chão em y=300. Tampo em y≈96; computador em cima à direita.
+  out('ai_balcao', 760, 300, `
+    <rect x="10" y="96" width="740" height="204" rx="8" fill="#2f56c4" ${O}/>
+    <rect x="0" y="80" width="760" height="26" rx="8" fill="#fbf8ef" ${O}/>
+    <rect x="40" y="140" width="680" height="34" rx="6" fill="#ffd23f"/>
+    <text x="380" y="166" font-size="28" text-anchor="middle" fill="#2b2340" font-family="sans-serif" font-weight="bold">CHECK-IN ✈ VOA CANDANGO</text>
+    <rect x="560" y="10" width="130" height="80" rx="8" fill="#3a3f47" stroke="#1d2026" stroke-width="4"/><rect x="570" y="20" width="110" height="56" rx="4" fill="#8fd3ff"/>
+    <rect x="610" y="86" width="30" height="10" fill="#3a3f47"/>
+    <rect x="420" y="40" width="110" height="46" rx="8" fill="#e6ebf0" stroke="#5b6b7a" stroke-width="4"/><rect x="440" y="36" width="70" height="8" fill="#3a3f47"/>`, '', 2);
+  // Balança das malas (na frente do balcão, à esquerda): 220x110, chão em y=110.
+  out('ai_balanca', 220, 110, `<rect x="10" y="40" width="200" height="60" rx="8" fill="#9aa6b2" ${O}/>
+    <rect x="4" y="30" width="212" height="18" rx="6" fill="#cfd8e2" ${O}/>
+    <rect x="70" y="58" width="80" height="30" rx="4" fill="#1b2236"/><text x="110" y="80" font-size="20" text-anchor="middle" fill="#7dff9a" font-family="monospace">23kg</text>`, '', 2);
+  // Esteira de malas (restituição): 700x200, chão em y=200; superfície da esteira em y≈80.
+  let slats = '';
+  for (let x = 30; x < 680; x += 40) slats += `<rect x="${x}" y="66" width="34" height="22" rx="4" fill="#4a5060"/>`;
+  out('ai_esteira', 700, 200, `<rect x="10" y="84" width="680" height="116" rx="10" fill="#9aa6b2" ${O}/>
+    <rect x="0" y="60" width="700" height="34" rx="14" fill="#2b2b33" ${O}/>${slats}
+    <rect x="30" y="120" width="640" height="14" fill="#ffd23f"/>`, '', 2);
+  // Cortina de tiras por onde as malas saem e entram: 160x260, chão em y=260.
+  out('ai_cortina', 160, 260, `<rect x="0" y="0" width="160" height="40" fill="#5b6b7a" ${O}/>
+    ${[...Array(7)].map((_, i) => `<rect x="${8 + i * 21}" y="40" width="18" height="160" fill="#2b2b33" opacity=".85"/>`).join('')}
+    <rect x="0" y="200" width="160" height="60" fill="#9aa6b2" ${O}/>`, '', 2);
+  // Fileira de 3 cadeiras: 420x200, chão em y=200. Assentos (quadril) em x 70, 210, 350; y≈120.
+  out('ai_cadeiras', 420, 200, `${[70, 210, 350].map((x) => `<rect x="${x - 58}" y="20" width="116" height="100" rx="20" fill="#14984a" ${O}/><rect x="${x - 62}" y="112" width="124" height="34" rx="12" fill="#1fb35c" ${O}/>`).join('')}
+    <rect x="10" y="146" width="400" height="12" fill="#5b6b7a"/><path d="M60 158 V200 M360 158 V200" stroke="#5b6b7a" stroke-width="10"/>`, '', 2);
+  // Placas penduradas
+  out('ai_placa', 360, 120, `<path d="M100 0 V24 M260 0 V24" stroke="#5b6b7a" stroke-width="5"/><rect x="6" y="24" width="348" height="90" rx="12" fill="#ffd23f" ${O}/>`, '', 2);
+  out('ai_planta', 140, 260, `<path d="M70 170 Q30 90 20 40 M70 170 Q70 80 72 10 M70 170 Q110 90 124 44" stroke="#2f9157" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M30 170 H110 L100 256 H40Z" fill="#c9694a" ${O}/>`, '', 2);
+}
+// Item: cartão de embarque
+out('item_passagem', 90, 60, `<rect x="4" y="6" width="82" height="48" rx="6" fill="#fff" stroke="#2f56c4" stroke-width="3"/>
+  <rect x="4" y="6" width="82" height="14" rx="4" fill="#2f56c4"/><path d="M62 20 V54" stroke="#2f56c4" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M14 32 H50 M14 42 H40" stroke="#9aa6b2" stroke-width="4"/><text x="74" y="42" font-size="16" text-anchor="middle">✈</text>`, '', 3);
+
 // ===================================================================== GUARDA-ROUPA
 // Peças "tingíveis" (cinza-claro + contorno cinza): o jogo pinta com a cor escolhida.
 // Os detalhes (_det) têm cor própria e ficam por cima, sem tingir.

@@ -989,6 +989,56 @@
   "h": 120,
   "res": 3
  },
+ "ai_fundo": {
+  "w": 2800,
+  "h": 1000,
+  "res": 1
+ },
+ "ai_painel": {
+  "w": 700,
+  "h": 300,
+  "res": 2
+ },
+ "ai_balcao": {
+  "w": 760,
+  "h": 300,
+  "res": 2
+ },
+ "ai_balanca": {
+  "w": 220,
+  "h": 110,
+  "res": 2
+ },
+ "ai_esteira": {
+  "w": 700,
+  "h": 200,
+  "res": 2
+ },
+ "ai_cortina": {
+  "w": 160,
+  "h": 260,
+  "res": 2
+ },
+ "ai_cadeiras": {
+  "w": 420,
+  "h": 200,
+  "res": 2
+ },
+ "ai_placa": {
+  "w": 360,
+  "h": 120,
+  "res": 2
+ },
+ "ai_planta": {
+  "w": 140,
+  "h": 260,
+  "res": 2
+ },
+ "item_passagem": {
+  "w": 90,
+  "h": 60,
+  "res": 3
+ },
  "top_camiseta": {
   "w": 90,
   "h": 84,
