@@ -12,9 +12,14 @@ const textures = {};
 const SCENE_ART = ['ap', 'pq', 'pa', 'es', 'tv', 'as', 'lg', 'am', 'ct', 'ar', 'pl', 'pc'];
 // `art`: prefixos que a cena atual usa; a arte das outras cenas não é carregada
 // (abre bem mais rápido em tablet antigo). `maxRes`: limite de nitidez.
-export async function loadAll(base, onProgress, maxSize = 4096, { art = [], maxRes = 3 } = {}) {
+// `only` (opcional): função que diz exatamente quais artes carregar (os minijogos
+// não precisam de tudo); também pode ser passada no lugar das opções.
+export async function loadAll(base, onProgress, maxSize = 4096, opts = {}) {
+  if (typeof opts === 'function') opts = { only: opts };
+  const { art = [], maxRes = 3, only = null } = opts;
   manifest = await (await fetch(`${base}manifest.json`)).json();
   const queue = Object.keys(manifest).filter((k) => {
+    if (only) return only(k);
     const pre = k.split('_')[0];
     return !SCENE_ART.includes(pre) || art.includes(pre);
   });

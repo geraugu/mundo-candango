@@ -181,14 +181,14 @@ export async function startScene(scene) {
     requestAnimationFrame(() => { fade.style.opacity = '1'; });
     setTimeout(() => { location.href = `?cena=${to}${arriveX != null ? `&x=${Math.round(arriveX)}` : ''}`; }, 320);
   }
-  function addDoor({ x, y, w = 160, h = 260, to, arriveX, label = 'Entrar' }) {
+  function addDoor({ x, y, w = 160, h = 260, to, arriveX, label = 'Entrar', icon = '🚪' }) {
     const hit = new Container();
     hit.position.set(x, y);
     hit.hitArea = new Rectangle(-w / 2, -h, w, h);
     hit.zIndex = y - 2;
     actors.addChild(hit);
     const badge = new Container();
-    const t = new Text({ text: `🚪 ${label}`, style: { fontFamily: 'Baloo 2, ui-rounded, system-ui, sans-serif', fontSize: 34, fontWeight: '800', fill: 0x2b2340 } });
+    const t = new Text({ text: `${icon} ${label}`, style: { fontFamily: 'Baloo 2, ui-rounded, system-ui, sans-serif', fontSize: 34, fontWeight: '800', fill: 0x2b2340 } });
     t.anchor.set(0.5);
     const bw = t.width + 44;
     badge.addChild(new Graphics().roundRect(-bw / 2, -32, bw, 64, 32).fill(0xffffff).stroke({ width: 5, color: 0x2b2340 }), t);

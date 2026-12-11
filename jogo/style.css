@@ -60,7 +60,7 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 
 @keyframes pop { from { transform: scale(.9); opacity: 0; } }
 
-#score { font-size: 22px; pointer-events: none; }
+#score { font-size: 22px; pointer-events: none; white-space: nowrap; }
 #cheer {
   position: fixed; transform: translate(-50%, -50%) scale(0); pointer-events: none; opacity: 0;
   font-size: clamp(34px, 6vw, 64px); font-weight: 800; color: #ffd23f; letter-spacing: 1px;
@@ -158,3 +158,17 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #instalar[hidden], #instalar [hidden] { display: none; }
 #instalar span { flex: 1; }
 #instalar .x { border: 0; background: #f1ece0; border-radius: 12px; width: 40px; height: 40px; font-size: 16px; cursor: pointer; }
+
+/* ------------------------------------------------- minijogo do gramado */
+#mg-menu { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(43, 35, 64, .25); padding: 16px; }
+#mg-menu[hidden] { display: none; }
+#mg-menu .card {
+  background: #fff; border-radius: 26px; box-shadow: 0 8px 0 rgba(0, 0, 0, .18); padding: 18px 24px 22px;
+  max-width: 520px; text-align: center; animation: pop .25s ease-out; display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+#mg-menu h2 { margin: 0; font-size: clamp(26px, 4vw, 36px); }
+#mg-menu p { margin: 0; font-size: 18px; line-height: 1.3; }
+#mg-menu .who { font-weight: 800; margin-top: 6px; }
+#mg-menu .who:empty { display: none; }
+#mg-menu .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 6px 0 8px; }
+#mg-menu .btn.big { font-size: 24px; min-height: 64px; padding: 6px 22px; background: var(--yellow); }

@@ -18,7 +18,7 @@ export default {
   walk: WALK,
   camX: 1150,
   items: ['pipoca', 'camera', 'balao', 'bola'],
-  tip: 'Toque na cúpula e no prato do Congresso · balance a bandeira · compre pipoca no carrinho e dê para os pombos · com a câmera, toque na criança para tirar foto!',
+  tip: 'Toque na cúpula e no prato do Congresso · balance a bandeira · compre pipoca no carrinho e dê para os pombos · com a câmera, toque na criança para tirar foto! · toque no papelão para descer o gramado',
 
   async build(ctx) {
     const { sprite, place, far, backdrop, lights, addGlow, actors, sfx, rand, burst } = ctx;
@@ -34,6 +34,17 @@ export default {
     for (const x of [260, 1000, 2420]) place('lamp', x, 830, 820);
     place('bush', 120, 1000);
     place('bush', 1250, 1000);
+
+    // Papelão no gramado: abre o minijogo de descer o gramado do Congresso
+    const pap = new Graphics()
+      .roundRect(-80, -18, 160, 28, 6).fill(0xc8955a).stroke({ width: 4, color: 0x8a5a2b })
+      .roundRect(-80, -18, 160, 8, 4).fill(0xdcae74);
+    pap.position.set(820, 840);
+    pap.rotation = -0.06;
+    pap.zIndex = 820;
+    pap.eventMode = 'none';
+    actors.addChild(pap);
+    ctx.addDoor({ x: 820, y: 850, w: 200, h: 80, to: 'gramado', icon: '📦', label: 'Descer' });
     const cart = place('es_pipoqueiro', 620, 905);
     cart.eventMode = 'static';
     let cartWobble = 0;
