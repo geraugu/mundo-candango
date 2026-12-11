@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420"><rect x="0" y="0" width="640" height="420" rx="14" fill="#fffdf6" stroke="#5e5a9e" stroke-width="6"/>
+    <rect x="5" y="4" width="210" height="46" fill="#e63946"/>
+      <text x="60" y="39" font-size="34" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">C</text>
+      <text x="140" y="35" font-size="19" text-anchor="middle" fill="#fff" font-family="sans-serif">centena</text>
+      <rect x="35" y="58" width="140" height="66" rx="10" fill="#fff" stroke="#e63946" stroke-width="5"/>
+      <rect x="12" y="134" width="196" height="232" rx="6" fill="#e63946" opacity=".08"/><rect x="215" y="4" width="210" height="46" fill="#2f8fd6"/>
+      <text x="270" y="39" font-size="34" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">D</text>
+      <text x="350" y="35" font-size="19" text-anchor="middle" fill="#fff" font-family="sans-serif">dezena</text>
+      <rect x="245" y="58" width="140" height="66" rx="10" fill="#fff" stroke="#2f8fd6" stroke-width="5"/>
+      <rect x="222" y="134" width="196" height="232" rx="6" fill="#2f8fd6" opacity=".08"/><rect x="425" y="4" width="210" height="46" fill="#3fae6a"/>
+      <text x="480" y="39" font-size="34" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">U</text>
+      <text x="560" y="35" font-size="19" text-anchor="middle" fill="#fff" font-family="sans-serif">unidade</text>
+      <rect x="455" y="58" width="140" height="66" rx="10" fill="#fff" stroke="#3fae6a" stroke-width="5"/>
+      <rect x="432" y="134" width="196" height="232" rx="6" fill="#3fae6a" opacity=".08"/>
+    <path d="M215 4 V370 M425 4 V370" stroke="#5e5a9e" stroke-width="4"/>
+    <path d="M3 130 H637" stroke="#5e5a9e" stroke-width="3"/>
+    <rect x="3" y="370" width="634" height="47" rx="12" fill="#8888c2"/></svg>
