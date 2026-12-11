@@ -1273,7 +1273,12 @@ const logoA = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
   out('ar_escola', 1300, 600, `
     <rect x="0" y="140" width="1300" height="460" fill="${ARV.terracota}"/>${bricks}
     <rect x="0" y="140" width="1300" height="22" fill="${ARV.terracotaEsc}"/>
-    ${win(70)}${win(330)}${win(770)}${win(1030)}
+    ${win(70)}${win(330)}${win(770)}
+    <rect x="1060" y="330" width="150" height="270" rx="10" fill="${ARV.lilas}" stroke="${ARV.lilasEsc}" stroke-width="6"/>
+    <rect x="1080" y="350" width="110" height="110" rx="6" fill="#a9dcf5" stroke="${ARV.lilasEsc}" stroke-width="5"/>
+    <circle cx="1180" cy="500" r="8" fill="${ARV.amarelo}"/>
+    <rect x="1040" y="270" width="190" height="48" rx="10" fill="#fff"/>
+    <text x="1135" y="303" font-size="22" text-anchor="middle" fill="${ARV.lilasEsc}" font-family="sans-serif" font-weight="bold">SALA DE AULA</text>
     <rect x="560" y="300" width="180" height="300" rx="10" fill="${ARV.amarelo}" stroke="#c48a14" stroke-width="6"/>
     <rect x="580" y="320" width="140" height="280" rx="6" fill="#a9dcf5" stroke="#c48a14" stroke-width="5"/>
     <path d="M650 320 V600" stroke="#c48a14" stroke-width="5"/>
@@ -1366,6 +1371,104 @@ const logoA = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
   out('item_livro', 80, 66, `<path d="M6 10 Q40 0 40 14 Q40 0 74 10 L74 60 Q40 50 40 62 Q40 50 6 60Z" fill="#fff" stroke="#2b2340" stroke-width="4" stroke-linejoin="round"/>
     <path d="M40 14 V62" stroke="#2b2340" stroke-width="3"/><path d="M4 12 L4 64 Q40 54 40 66 Q40 54 76 64 L76 12" fill="none" stroke="${ARV.lilas}" stroke-width="6"/>
     <path d="M14 24 H32 M14 34 H32 M48 24 H66 M48 34 H62" stroke="#9aa3ad" stroke-width="3"/>`, '', 3);
+}
+
+{
+  // Sala de aula (dentro): parede verde-clara, varal do alfabeto, janela, piso de granilite. 2600x1000; chão de y=780.
+  const r = rng(77);
+  let floor = '';
+  for (let x = 0; x < 2600; x += 130) floor += `<path d="M${x} 780 V1000" stroke="#c9c2b4" stroke-width="3"/>`;
+  for (let y = 780; y < 1000; y += 70) floor += `<path d="M0 ${y} H2600" stroke="#c9c2b4" stroke-width="3"/>`;
+  for (let i = 0; i < 260; i++) floor += `<circle cx="${f(r() * 2600)}" cy="${f(785 + r() * 210)}" r="${f(1.5 + r() * 2.5)}" fill="${['#b8b0a0', '#f6f1e6', '#9aa3ad'][i % 3]}"/>`;
+  const cores = ['#e63946', ARV.amarelo, '#3fae6a', '#2f8fd6', ARV.lilas, '#f28c28', '#ff8fb1'];
+  let abc = '<path d="M290 52 Q1420 82 2580 52" stroke="#7a5a3a" stroke-width="3" fill="none"/>';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((l, i) => {
+    const x = 300 + i * 87;
+    abc += `<rect x="${x}" y="58" width="70" height="66" rx="8" fill="${cores[i % 7]}" transform="rotate(${(i % 3) - 1} ${x + 35} 90)"/>
+      <rect x="${x + 6}" y="64" width="58" height="54" rx="6" fill="#fff" opacity=".92"/>
+      <text x="${x + 35}" y="105" font-size="38" text-anchor="middle" fill="${cores[i % 7]}" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="bold">${l}${l.toLowerCase()}</text>`;
+  });
+  out('au_fundo', 2600, 1000, `<rect width="2600" height="780" fill="#eef5e4"/>
+    <rect y="600" width="2600" height="160" fill="${ARV.lilas}" opacity=".22"/>
+    <rect y="596" width="2600" height="8" fill="${ARV.lilas}" opacity=".5"/>
+    <rect x="1235" y="190" width="300" height="330" rx="14" fill="url(#c)" stroke="#fff" stroke-width="14"/>
+    <circle cx="1310" cy="470" r="80" fill="#6aa84f"/><circle cx="1460" cy="450" r="100" fill="#78b85a"/>
+    <path d="M1385 190 V520 M1235 355 H1535" stroke="#fff" stroke-width="8"/>
+    <rect x="1220" y="520" width="330" height="20" rx="6" fill="#d9b67a"/>
+    ${abc}
+    <rect y="760" width="2600" height="20" fill="#cfc6b2"/>
+    <rect y="780" width="2600" height="220" fill="#e4dccb"/>${floor}`,
+    lin('c', [[0, '#8fd0f6'], [1, '#d6f0ff']]), 1);
+  // Lousa verde com moldura de madeira e canaleta do giz: 820x440 (área de escrever 24..796 x 24..396).
+  out('au_quadro', 820, 440, `<rect x="0" y="0" width="820" height="420" rx="12" fill="#b08a4a"/>
+    <rect x="20" y="20" width="780" height="380" rx="4" fill="#2f5d46"/>
+    <rect x="20" y="20" width="780" height="380" rx="4" fill="url(#lz)" opacity=".5"/>
+    <rect x="-10" y="400" width="840" height="30" rx="8" fill="#9a7440"/><rect x="-10" y="400" width="840" height="10" fill="#c9a46a"/>`,
+    rad('lz', [[0, '#4d8a6a'], [1, '#1f4433']], 0.4, 0.3, 0.9), 1.5);
+  // Material dourado: cubinho (1), barra (10), placa (100). Unidade = 18.
+  const U = 18;
+  const madeira = '#e9b860', veio = '#b07a2a';
+  out('au_cubo', U, U, `<rect x="1" y="1" width="16" height="16" rx="2" fill="${madeira}" stroke="${veio}" stroke-width="2"/>`, '', 4);
+  out('au_barra', U, U * 10, `<rect x="1" y="1" width="16" height="178" rx="2" fill="${madeira}" stroke="${veio}" stroke-width="2"/>
+    ${[...Array(9)].map((_, i) => `<path d="M2 ${(i + 1) * U} H16" stroke="${veio}" stroke-width="1.5"/>`).join('')}`, '', 3);
+  out('au_placa', U * 10, U * 10, `<rect x="1" y="1" width="178" height="178" rx="3" fill="${madeira}" stroke="${veio}" stroke-width="2.5"/>
+    ${[...Array(9)].map((_, i) => `<path d="M2 ${(i + 1) * U} H178 M${(i + 1) * U} 2 V178" stroke="${veio}" stroke-width="1.5"/>`).join('')}`, '', 2);
+  // QVL (Quadro Valor de Lugar): cartaz 640x420. Cabeçalho C D U 0..50, algarismos 50..130, bolsos 130..370, faixa do número 370..420.
+  const QC = [['#e63946', 'C', 'centena'], ['#2f8fd6', 'D', 'dezena'], ['#3fae6a', 'U', 'unidade']];
+  out('au_qvl', 640, 420, `<rect x="0" y="0" width="640" height="420" rx="14" fill="#fffdf6" stroke="${ARV.lilasEsc}" stroke-width="6"/>
+    ${QC.map(([c, l, n], i) => `<rect x="${5 + i * 210}" y="4" width="210" height="46" fill="${c}"/>
+      <text x="${60 + i * 210}" y="39" font-size="34" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">${l}</text>
+      <text x="${140 + i * 210}" y="35" font-size="19" text-anchor="middle" fill="#fff" font-family="sans-serif">${n}</text>
+      <rect x="${35 + i * 210}" y="58" width="140" height="66" rx="10" fill="#fff" stroke="${c}" stroke-width="5"/>
+      <rect x="${12 + i * 210}" y="134" width="196" height="232" rx="6" fill="${c}" opacity=".08"/>`).join('')}
+    <path d="M215 4 V370 M425 4 V370" stroke="${ARV.lilasEsc}" stroke-width="4"/>
+    <path d="M3 130 H637" stroke="${ARV.lilasEsc}" stroke-width="3"/>
+    <rect x="3" y="370" width="634" height="47" rx="12" fill="${ARV.lilas}"/>`, '', 1.5);
+  // Mesinha baixa onde fica o material dourado: 680x100 (tampo no topo, chão y=100)
+  out('au_mesinha', 680, 100, `<rect x="0" y="0" width="680" height="22" rx="8" fill="#e8c88e" stroke="#b08a4a" stroke-width="4"/>
+    <path d="M40 22 V100 M640 22 V100" stroke="${ARV.lilasEsc}" stroke-width="12" stroke-linecap="round"/>
+    ${QC.map(([c], i) => `<rect x="${20 + i * 220}" y="4" width="200" height="10" rx="5" fill="${c}" opacity=".6"/>`).join('')}`, '', 2);
+  // Carteira com cadeira: 260x210, chão y=210. Assento em y≈136 (x 14..96), tampo em y 66..80 (x 110..250).
+  out('au_carteira', 260, 210, `<rect x="14" y="40" width="14" height="100" rx="5" fill="${ARV.lilasEsc}"/>
+    <rect x="12" y="20" width="22" height="70" rx="8" fill="${ARV.amarelo}" stroke="#c48a14" stroke-width="3"/>
+    <rect x="10" y="128" width="88" height="16" rx="6" fill="${ARV.amarelo}" stroke="#c48a14" stroke-width="4"/>
+    <path d="M22 144 L18 208 M86 144 L90 208 M240 80 L240 208 M124 80 L124 208" stroke="${ARV.lilasEsc}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M124 150 H240" stroke="${ARV.lilasEsc}" stroke-width="5"/>
+    <rect x="108" y="64" width="146" height="18" rx="6" fill="#e8c88e" stroke="#b08a4a" stroke-width="4"/>
+    <rect x="132" y="56" width="70" height="9" rx="2" fill="#fff" stroke="#2f8fd6" stroke-width="2"/>
+    <rect x="210" y="58" width="34" height="6" rx="3" fill="#f28c28" transform="rotate(-8 227 61)"/>`, '', 2);
+  // Mesa da professora: 400x230, chão y=230, tampo em y 40..64
+  out('au_mesa_prof', 400, 230, `<g transform="translate(0 40)"><rect x="0" y="0" width="400" height="24" rx="8" fill="#c9965a" stroke="#8a6232" stroke-width="5"/>
+    <rect x="20" y="24" width="140" height="166" fill="#d9a86a" stroke="#8a6232" stroke-width="5"/>
+    ${[0, 1, 2].map((i) => `<rect x="32" y="${36 + i * 50}" width="116" height="40" rx="4" fill="#e8c08a" stroke="#8a6232" stroke-width="3"/><rect x="78" y="${52 + i * 50}" width="24" height="8" rx="4" fill="#8a6232"/>`).join('')}
+    <rect x="360" y="24" width="20" height="166" fill="#d9a86a" stroke="#8a6232" stroke-width="5"/>
+    <rect x="160" y="40" width="200" height="90" fill="#c9965a" opacity=".5"/>
+    <rect x="190" y="-34" width="90" height="16" rx="3" fill="#e63946"/><rect x="196" y="-18" width="84" height="18" rx="3" fill="#2f8fd6"/>
+    <circle cx="320" cy="-14" r="14" fill="#e63946"/><path d="M320 -28 q4 -8 10 -8" stroke="#3fae6a" stroke-width="4" fill="none"/></g>`, '', 2);
+  // Globo: suporte 130x170 (chão y=170); a bola (r=48, centro 65,62) é desenhada no jogo.
+  out('au_globo_pe', 130, 170, `<path d="M17 62 A48 48 0 0 1 113 62" fill="none" stroke="#c48a14" stroke-width="7"/>
+    <path d="M65 112 V150" stroke="#8a6232" stroke-width="10"/><ellipse cx="65" cy="160" rx="44" ry="10" fill="#8a6232"/>`, '', 2);
+  out('au_globo_mapa', 200, 100, `<rect width="200" height="100" fill="#3b8fd6"/>
+    <path d="M20 20 q20 -10 30 10 q-5 20 -20 25 q10 15 0 30 q-15 -10 -20 -30Z" fill="#6aa84f"/>
+    <path d="M70 15 q30 -5 50 5 q-10 15 -30 15 q5 25 -10 45 q-10 -30 -10 -65Z" fill="#78b85a"/>
+    <path d="M130 30 q40 -10 60 10 q-10 25 -40 25 q-15 -15 -20 -35Z" fill="#5f9a45"/>
+    <path d="M150 70 q20 0 25 15 q-15 10 -30 0Z" fill="#c9a46a"/>`, '', 3);
+  // Sino da professora (60x70, cabo em cima)
+  out('au_sino', 60, 70, `<rect x="24" y="0" width="12" height="22" rx="5" fill="#8a6232"/>
+    <path d="M8 62 Q8 22 30 20 Q52 22 52 62Z" fill="${ARV.amarelo}" stroke="#c48a14" stroke-width="4"/>
+    <rect x="2" y="58" width="56" height="10" rx="5" fill="#c48a14"/>`, '', 3);
+  // Armário de materiais: 300x400 (chão y=400): potes de lápis, tintas guache, massinha, rolos de papel
+  const lapis = (x, y) => [...Array(6)].map((_, i) => `<rect x="${x + 6 + i * 7}" y="${y - 30 + (i % 2) * 6}" width="6" height="34" rx="2" fill="${cores[i % 7]}"/>`).join('') + `<rect x="${x}" y="${y}" width="52" height="40" rx="6" fill="#9aa3ad"/>`;
+  const tinta = (x, y, c) => `<rect x="${x}" y="${y}" width="34" height="44" rx="6" fill="${c}" stroke="#2b2340" stroke-opacity=".3" stroke-width="2"/><rect x="${x - 2}" y="${y - 8}" width="38" height="12" rx="4" fill="#fff"/>`;
+  out('au_armario', 300, 400, `<rect x="6" y="6" width="288" height="394" rx="10" fill="#8888c2" stroke="${ARV.lilasEsc}" stroke-width="6"/>
+    ${[0, 1, 2].map((s) => `<rect x="18" y="${20 + s * 125}" width="264" height="112" fill="#f1ecf8"/><rect x="14" y="${130 + s * 125}" width="272" height="10" fill="${ARV.lilasEsc}"/>`).join('')}
+    ${lapis(30, 90)}${lapis(100, 90)}<rect x="180" y="60" width="90" height="70" rx="6" fill="#fff" stroke="#ccc" stroke-width="3"/><text x="225" y="102" font-size="18" text-anchor="middle" fill="#5e5a9e" font-family="sans-serif" font-weight="bold">PAPEL</text>
+    ${cores.slice(0, 6).map((c, i) => tinta(30 + i * 42, 207, c)).join('')}
+    ${[0, 1, 2, 3].map((i) => `<ellipse cx="${60 + i * 60}" cy="${360}" rx="24" ry="14" fill="${cores[(i + 2) % 7]}"/>`).join('')}
+    <rect x="40" y="290" width="220" height="16" rx="8" fill="#fff" opacity=".8"/>`, '', 2);
+  // Relógio de parede (140x140); os ponteiros são desenhados no jogo
+  out('au_relogio', 140, 140, `<circle cx="70" cy="70" r="64" fill="#fff" stroke="${ARV.lilasEsc}" stroke-width="10"/>
+    ${[...Array(12)].map((_, i) => { const a = (i / 12) * Math.PI * 2; return `<text x="${f(70 + Math.sin(a) * 44)}" y="${f(77 - Math.cos(a) * 44)}" font-size="17" text-anchor="middle" fill="#2b2340" font-family="sans-serif" font-weight="bold">${i || 12}</text>`; }).join('')}`, '', 2);
 }
 
 // ====================================================================== PLANETÁRIO
