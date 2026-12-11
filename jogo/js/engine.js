@@ -1171,7 +1171,7 @@ export async function startScene(scene) {
       const pick = (a) => a[Math.floor(Math.random() * a.length)];
       const keys = (o) => Object.keys(o);
       applyLook({
-        eyes: pick(keys(EYES)), mouth: pick(keys(MOUTHS)), hairStyle: pick(keys(HAIR_STYLES)), hairColor: pick(HAIR_COLORS.slice(0, 5)), // cabelo branco só nos vovôs
+        eyes: pick(keys(EYES)), mouth: pick(keys(MOUTHS)), hairStyle: pick(keys(HAIR_STYLES)), hairColor: pick(HAIR_COLORS),
         top: pick(keys(TOPS)), topColor: pick(CLOTH_COLORS), bottom: pick(keys(BOTTOMS)), bottomColor: pick(CLOTH_COLORS),
         jacket: Math.random() < 0.3 ? pick(keys(JACKETS)) : 'nenhum', jacketColor: pick(CLOTH_COLORS),
         shoes: pick(keys(SHOES)), shoeColor: pick(CLOTH_COLORS),
