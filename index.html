@@ -43,6 +43,7 @@
   </script>
   <script type="module">
     import { showMap } from './jogo/js/mapa.js';
+    import './jogo/js/music.js';
     showMap(document.getElementById('map'), (id) => `jogo/?cena=${id}`);
   </script>
   <script>if ('serviceWorker' in navigator && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});</script>
