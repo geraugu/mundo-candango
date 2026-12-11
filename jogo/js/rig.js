@@ -4,7 +4,14 @@ import { Container, Graphics, Rectangle } from 'pixi.js';
 import { spriteAt } from './assets.js';
 
 export const SKINS = ['#ffe1c8', '#f5c49c', '#e0a070', '#c07f52', '#8d5a36', '#5e3a22'];
-export const HAIR_COLORS = ['#3a2a24', '#6b3f1f', '#b06a2e', '#f2cc66', '#e0602f', '#8a96ff'];
+export const HAIR_COLORS = ['#3a2a24', '#6b3f1f', '#b06a2e', '#f2cc66', '#e0602f', '#8a96ff', '#d9d9d9', '#f4f1ea'];
+// Tipo de corpo: o adulto e o vovô têm pernas, tronco e braços mais compridos (a cabeça é a mesma).
+// PALPITE de proporções; dá para ajustar aqui.
+export const BODIES = {
+  crianca: { label: '🧒 Criança', leg: 1, torso: 1, arm: 1, size: 0.95 },
+  adulto: { label: '🧑 Adulto', leg: 1.55, torso: 1.18, arm: 1.28, size: 1 },
+  vovo: { label: '👵 Vovô ou vovó', leg: 1.4, torso: 1.14, arm: 1.22, size: 0.98 },
+};
 export const HAIR_STYLES = {
   curto: { label: 'Curto', front: 'hair_curto_front' },
   cachos: { label: 'Cachinhos', back: 'hair_cachos_back', front: 'hair_cachos_front' },
@@ -75,7 +82,7 @@ export const BAGS = {
 // compatibilidade com o visual antigo ({ outfit: 'brasil' | 'candango' })
 export const OUTFITS = { brasil: { label: 'Camisa do Brasil' }, candango: { label: 'Macacão de obra' } };
 export const DEFAULT_LOOK = {
-  hairStyle: 'curto', eyes: 'redondo', mouth: 'sorriso', top: 'camiseta', topColor: '#2f8fd6',
+  body: 'crianca', hairStyle: 'curto', eyes: 'redondo', mouth: 'sorriso', top: 'camiseta', topColor: '#2f8fd6',
   jacket: 'nenhum', jacketColor: '#e63946', bottom: 'short', bottomColor: '#2457c9', shoes: 'tenis', shoeColor: '#ffffff',
   accessory: 'nenhum', glasses: 'nenhum', bag: 'nenhum',
 };
@@ -98,6 +105,7 @@ const LEG = [20, 6];
 const NECK_Y = -110;
 const SHOULDER = [39, -110];
 const HIP = [14, -66];
+const TORSO_Y = -48;
 export const HIP_Y = HIP[1];
 
 const hex = (c) => parseInt(c.slice(1), 16);
@@ -106,7 +114,7 @@ export class Character {
   constructor(name, look, x, y) {
     this.name = name;
     this.look = normalizeLook(look);
-    this.size = 0.95;
+    this.size = (BODIES[this.look.body] || BODIES.crianca).size;
     this.facing = 1;
     this.root = new Container();
     this.root.position.set(x, y);
@@ -141,7 +149,9 @@ export class Character {
   }
 
   setLook(patch) {
+    const oldBody = this.look.body;
     this.look = normalizeLook({ ...this.look, ...patch });
+    if (this.look.body !== oldBody) this.size = (BODIES[this.look.body] || BODIES.crianca).size * (this.size / ((BODIES[oldBody] || BODIES.crianca).size));
     this.build();
   }
 
@@ -151,6 +161,14 @@ export class Character {
     for (const c of this.body.removeChildren()) c.destroy({ children: true });
 
     const L = this.look;
+    // proporções do corpo: sobe o quadril e o pescoço e estica pernas, tronco e braços
+    const B = BODIES[L.body] || BODIES.crianca;
+    this.legLen = B.leg;
+    const legLift = (B.leg - 1) * -HIP[1];
+    const up = legLift + (B.torso - 1) * (TORSO_Y - SHOULDER[1]); // quanto o pescoço sobe
+    this.hipY = HIP[1] - legLift;
+    this.tall = up;
+    this.hit.hitArea = new Rectangle(-64, -245 - up, 128, 258 + up);
     const top = TOPS[L.top] || TOPS.camiseta;
     const jacket = JACKETS[L.jacket] || JACKETS.nenhum;
     const bottom = top.skirt || top.leg || top.noBottom ? null : (BOTTOMS[L.bottom] || BOTTOMS.short);
@@ -170,15 +188,15 @@ export class Character {
     };
 
     this.headBack = new Container();
-    this.headBack.y = NECK_Y;
+    this.headBack.y = NECK_Y - up;
     if (h.back) this.headBack.addChild(part(h.back, HEAD, hair));
 
     const backpack = new Container();
-    if (bag.back) { const b = part(bag.back, [55, 80]); b.y = -48; backpack.addChild(b); }
+    if (bag.back) { const b = part(bag.back, [55, 80]); b.y = TORSO_Y - legLift; b.scale.y = B.torso; backpack.addChild(b); }
 
     this.legs = [-1, 1].map((side) => {
       const c = new Container();
-      c.position.set(side * HIP[0], HIP[1]);
+      c.position.set(side * HIP[0], this.hipY);
       c.addChild(part('leg_skin', LEG, skin));
       if (top.leg) c.addChild(part(top.leg, LEG));
       else if (bottom?.leg) c.addChild(part(bottom.leg, LEG, bottomTint));
@@ -189,12 +207,14 @@ export class Character {
 
     // cintura (short/calça/saia) atrás da camisa; saia/vestido na frente das pernas
     const lower = new Container();
+    lower.y = -legLift;
     if (bottom?.waist) { const w = part(bottom.waist, TORSO, bottomTint); w.y = -48; lower.addChild(w); }
     const skirtFile = top.skirt || bottom?.skirt;
     if (skirtFile) { const sk = part(skirtFile, [60, 4], top.skirt ? topTint : bottomTint); sk.y = -54; lower.addChild(sk); }
 
     this.torso = new Container();
-    this.torso.y = -48;
+    this.torso.y = TORSO_Y - legLift;
+    this.torso.scale.y = B.torso;
     this.torso.addChild(part(top.torso, TORSO, top.skinTorso ? skin : topTint));
     if (top.over) this.torso.addChild(part(top.over, TORSO, topTint));
     if (top.det) this.torso.addChild(part(top.det, TORSO));
@@ -204,7 +224,8 @@ export class Character {
 
     this.arms = [-1, 1].map((side) => {
       const c = new Container();
-      c.position.set(side * SHOULDER[0], SHOULDER[1]);
+      c.position.set(side * SHOULDER[0], SHOULDER[1] - up);
+      c.scale.y = B.arm;
       c.addChild(part('arm_skin', ARM, skin));
       if (top.sleeve) c.addChild(part(top.sleeve, ARM, topTint));
       if (jacket.sleeve) c.addChild(part(jacket.sleeve, ARM, jacketTint));
@@ -215,7 +236,7 @@ export class Character {
     });
 
     this.head = new Container();
-    this.head.y = NECK_Y;
+    this.head.y = NECK_Y - up;
     this.eyesOpen = part((EYES[L.eyes] || EYES.redondo).file, HEAD);
     this.eyesClosed = part('face_eyes_closed', HEAD);
     this.mouthSmile = part((MOUTHS[L.mouth] || MOUTHS.sorriso).file, HEAD);
@@ -232,7 +253,7 @@ export class Character {
 
   /** Ponto do quadril no mundo (usado para sentar). */
   hipPoint() {
-    return { x: this.root.x, y: this.root.y + HIP_Y * this.size };
+    return { x: this.root.x, y: this.root.y + this.hipY * this.size };
   }
 
   cheer() { this.jump = 0.75; }
@@ -388,12 +409,12 @@ export class Character {
       const ph = this.seat.pedal || 0;           // pedalando: pernas em oposição
       this.legs[0].rotation = -0.75 + Math.sin(ph) * 0.45;
       this.legs[1].rotation = -0.75 + Math.sin(ph + Math.PI) * 0.45;
-      this.legs[0].scale.y = 0.78 + Math.cos(ph) * 0.12;
-      this.legs[1].scale.y = 0.78 + Math.cos(ph + Math.PI) * 0.12;
+      this.legs[0].scale.y = (0.78 + Math.cos(ph) * 0.12) * this.legLen;
+      this.legs[1].scale.y = (0.78 + Math.cos(ph + Math.PI) * 0.12) * this.legLen;
     } else {
       this.legs[0].rotation = sitting ? 0.22 : legA;
       this.legs[1].rotation = sitting ? -0.22 : -legA;
-      this.legs[0].scale.y = this.legs[1].scale.y = sitting ? 0.5 : 1;
+      this.legs[0].scale.y = this.legs[1].scale.y = (sitting ? 0.5 : 1) * this.legLen;
     }
     this.arms[0].rotation = armL;
     this.arms[1].rotation = armR;

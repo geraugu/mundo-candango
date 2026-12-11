@@ -3,9 +3,10 @@
 // Cada cena (js/scenes/*.js) só descreve o cenário e chama as funções deste contexto.
 import { Application, Container, Graphics, Sprite, Text, Texture, ColorMatrixFilter, Rectangle } from 'pixi.js';
 import { loadAll, sprite } from './assets.js';
-import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, HIP_Y, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS } from './rig.js';
+import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS } from './rig.js';
 import { Animal, loadFrames } from './animal.js';
 import { sfx } from './sound.js';
+import { savedLooks, saveLook, novos, lookOf, criar, remover, MAX_NOVOS } from './turma.js';
 
 export const ITEM_DEFS = {
   basquete: { file: 'item_basquete', grip: [0.5, 0.5], icon: '🏀', ball: true },
@@ -21,10 +22,7 @@ export const ITEM_DEFS = {
   mala: { file: 'item_mala', grip: [0.5, 0.1], icon: '🧳' },
   passagem: { file: 'item_passagem', grip: [0.3, 0.6], icon: '🎫' },
 };
-// O visual de cada criança fica guardado e vale em todas as cenas.
-const LOOKS_KEY = 'mundo-candango-looks';
-const savedLooks = () => { try { return JSON.parse(localStorage.getItem(LOOKS_KEY)) || {}; } catch { return {}; } };
-const saveLook = (name, look) => { try { localStorage.setItem(LOOKS_KEY, JSON.stringify({ ...savedLooks(), [name]: look })); } catch { /* sem espaço */ } };
+// O visual de cada personagem fica guardado (turma.js) e vale em todas as cenas.
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const rand = (a, b) => a + Math.random() * (b - a);
 const GRAVITY = 2200;
@@ -429,6 +427,17 @@ export async function startScene(scene) {
 
   // ---------------------------------------------------------- monta a cena
   await scene.build(ctx);
+  // a turma criada no ➕ entra em toda cena, perto de quem já está lá
+  const freeSpot = (x0, i) => {
+    for (let k = 0; k < 12; k++) {
+      const x = clamp(x0 + (i % 2 ? 1 : -1) * (160 + Math.floor(i / 2) * 150 + k * 60), WALK.left + 40, WALK.right - 40);
+      const y = clamp(WALK.bottom - 30 - (i % 3) * 35, WALK.top, WALK.bottom);
+      if (!inPool(x, y)) return { x, y };
+    }
+    return { x: clamp(x0, WALK.left, WALK.right), y: WALK.bottom - 10 };
+  };
+  const anchorX = ctx.chars.length ? ctx.chars.reduce((a, c) => a + c.root.x, 0) / ctx.chars.length : WORLD_W / 2;
+  novos().forEach((name, i) => { const p = freeSpot(anchorX, i + 1); addChar(name, lookOf(name), p.x, p.y); });
   document.getElementById('loading').remove();
 
   // ------------------------------------------------------------------ câmera
@@ -901,6 +910,7 @@ export async function startScene(scene) {
   const noBottom = (L) => !TOPS[L.top]?.skirt && !TOPS[L.top]?.leg && !TOPS[L.top]?.noBottom;
   const EDIT_GROUPS = [
     { label: '😊 Rosto', rows: [
+      { label: 'Idade', key: 'body', options: opts(BODIES) },
       { label: 'Pele', key: 'skin', colors: SKINS },
       { label: 'Olhos', key: 'eyes', options: opts(EYES) },
       { label: 'Boca', key: 'mouth', options: opts(MOUTHS) },
@@ -933,7 +943,7 @@ export async function startScene(scene) {
   edEl.id = 'editor';
   edEl.hidden = true;
   edEl.innerHTML = `<div class="ed-left"><div class="ed-name"></div><div class="ed-prev"></div>
-      <div class="ed-actions"><button class="btn" data-rand>🎲 Sortear</button><button class="btn ok" data-done>✅ Pronto</button></div></div>
+      <div class="ed-actions"><button class="btn" data-rand>🎲 Sortear</button><button class="btn ok" data-done>✅ Pronto</button><button class="btn del" data-del hidden>🗑️</button></div></div>
     <div class="ed-right"><div class="ed-tabs"></div><div class="ed-rows"></div></div>`;
   document.body.appendChild(edEl);
   const editor = { open: false, who: null, tab: 0, prev: null, doll: null };
@@ -954,10 +964,16 @@ export async function startScene(scene) {
     editor.prev.ticker.start();
     editor.doll?.root.destroy({ children: true });
     editor.doll = new Character(c.name, { ...c.look }, 160, 385);
-    editor.doll.size = 1.45;
+    fitDoll();
     editor.prev.stage.addChild(editor.doll.root);
+    const del = edEl.querySelector('[data-del]');
+    del.hidden = !novos().includes(c.name);
+    del.textContent = '🗑️';
+    del.classList.remove('sure');
     renderEditor();
   }
+  // o boneco da prévia cabe inteiro, seja criança ou adulto
+  function fitDoll() { editor.doll.size = 1.45 * 250 / (250 + editor.doll.tall); }
   function closeEditor() {
     editor.open = false;
     edEl.hidden = true;
@@ -982,6 +998,7 @@ export async function startScene(scene) {
     c.setLook(patch);
     saveLook(c.name, c.look);
     editor.doll.setLook(patch);
+    fitDoll();
     editor.doll.cheer();
     sfx.pop();
     renderEditor();
@@ -990,6 +1007,13 @@ export async function startScene(scene) {
     const t = e.target.closest('[data-tab]');
     if (t) { editor.tab = Number(t.dataset.tab); sfx.click(); renderEditor(); return; }
     if (e.target.closest('[data-done]')) { closeEditor(); return; }
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      // primeiro toque pergunta, o segundo tira da turma
+      if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = '🗑️ Tirar da turma?'; sfx.click(); return; }
+      removeChar(editor.who);
+      return;
+    }
     if (e.target.closest('[data-rand]')) {
       const pick = (a) => a[Math.floor(Math.random() * a.length)];
       const keys = (o) => Object.keys(o);
@@ -1005,6 +1029,76 @@ export async function startScene(scene) {
     const b = e.target.closest('[data-k]');
     if (b) applyLook({ [b.dataset.k]: b.dataset.v });
   });
+
+  function removeChar(c) {
+    remover(c.name);
+    editor.open = false;
+    edEl.hidden = true;
+    editor.prev?.ticker.stop();
+    if (c.seat) c.leaveSeat();
+    if (c.item) { const it = c.releaseItem(); dropItemAt(it, c.root.x, c.root.y - 120, clamp(c.root.y, WALK.top, WALK.bottom)); }
+    burst(c.root.x, c.root.y - 120, { n: 22, colors: [0xffd23f, 0xff8fb1, 0x7bdcff], spread: [60, 80], vy: [-120, 40], z: 99999 });
+    chars.splice(chars.indexOf(c), 1);
+    c.root.destroy({ children: true });
+    if (selected === c) selected = null;
+    sfx.whoosh?.();
+    renderPanel();
+  }
+
+  // ------------------------------------------------ ➕ criar personagem novo
+  const nv = document.createElement('div');
+  nv.id = 'novo';
+  nv.hidden = true;
+  document.body.appendChild(nv);
+  const nvState = { body: 'crianca' };
+  function openNovo() {
+    if (novos().length >= MAX_NOVOS) {
+      nv.innerHTML = `<div class="card"><h2>A turma está cheia!</h2><p>Já tem ${MAX_NOVOS} amigos novos. Para criar outro, toque num deles, depois em ✏️ e em 🗑️.</p><div class="row"><button class="btn big" data-nv-close>👍 Tá bom</button></div></div>`;
+      nv.hidden = false;
+      return;
+    }
+    nv.innerHTML = `<div class="card">
+      <h2>➕ Personagem novo</h2>
+      <p class="who">Qual é o nome?</p>
+      <input type="text" maxlength="14" placeholder="Nome" autocomplete="off" enterkeyhint="done">
+      <p class="who">É…</p>
+      <div class="row">${Object.entries(BODIES).map(([k, b]) => `<button class="btn kind ${k === nvState.body ? 'on' : ''}" data-body="${k}">${b.label}</button>`).join('')}</div>
+      <div class="row"><button class="btn" data-nv-close>✕ Cancelar</button><button class="btn big ok" data-nv-ok>✨ Criar</button></div>
+    </div>`;
+    nv.hidden = false;
+    sfx.pop();
+  }
+  nv.addEventListener('click', (e) => {
+    const k = e.target.closest('[data-body]');
+    if (k) {
+      nvState.body = k.dataset.body;
+      nv.querySelectorAll('[data-body]').forEach((b) => b.classList.toggle('on', b === k));
+      sfx.click();
+      return;
+    }
+    if (e.target.closest('[data-nv-close]') || e.target === nv) { nv.hidden = true; return; }
+    if (e.target.closest('[data-nv-ok]')) {
+      const typed = nv.querySelector('input').value;
+      nv.hidden = true;
+      const { name, look } = criar(typed, nvState.body);
+      const W = app.screen.width / viewScale;
+      const x = clamp(camX + W / 2, WALK.left + 40, WALK.right - 40);
+      let y = WALK.bottom - 20;
+      if (inPool(x, y)) y = WALK.top + 10;
+      const c = addChar(name, look, x, 300);
+      c.dropAt(y);                 // cai do céu na cena
+      select(c);
+      setTimeout(() => openEditor(c), 450);
+    }
+  });
+  nv.addEventListener('keydown', (e) => { if (e.key === 'Enter') nv.querySelector('[data-nv-ok]')?.click(); });
+  const addBtn = document.createElement('button');
+  addBtn.id = 'add-char';
+  addBtn.className = 'btn round';
+  addBtn.setAttribute('aria-label', 'Criar personagem');
+  addBtn.textContent = '➕';
+  addBtn.addEventListener('click', openNovo);
+  document.getElementById('spawn').before(addBtn);
 
   document.getElementById('night').addEventListener('click', (e) => {
     nightTarget = nightTarget ? 0 : 1;
@@ -1081,7 +1175,7 @@ export async function startScene(scene) {
     for (const c of chars) {
       if (c.seat) {
         c.root.x = c.seat.x;
-        c.root.y = c.seat.hipY - HIP_Y * c.size;
+        c.root.y = c.seat.hipY - c.hipY * c.size;
         c.root.rotation = c.seat.rot || 0;
         if (c.seat.facing) c.facing = c.seat.facing;
       } else if (c.swim) {

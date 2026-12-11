@@ -158,7 +158,7 @@ function arara(ctx, tex, perches) {
   const a = { root, state: 'perch', perch: perches[2], kid: null, t: 3, flight: null, facing: 1 };
   root.position.set(a.perch.x, a.perch.y);
 
-  const kidPerch = (c) => ({ x: c.root.x - 6 * (c.facing || 1), y: c.root.y - 238 * (c.size || 0.95) - (c.seat ? 40 : 0), z: c.root.zIndex + 1 });
+  const kidPerch = (c) => ({ x: c.root.x - 6 * (c.facing || 1), y: c.root.y - (238 + (c.tall || 0)) * (c.size || 0.95) - (c.seat ? 40 : 0), z: c.root.zIndex + 1 });
   const flyTo = (perch, kid = null) => {
     const from = { x: root.x, y: root.y };
     a.state = 'fly';
