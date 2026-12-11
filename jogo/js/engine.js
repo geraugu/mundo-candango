@@ -228,7 +228,7 @@ export async function startScene(scene) {
   function goTo(to, arriveX) {
     sfx.magic();
     // quem está na cena passa pela porta junto
-    try { sessionStorage.setItem(CREW_KEY, JSON.stringify(ctx.chars.map((c) => c.name))); } catch { /* sem armazenamento */ }
+    try { sessionStorage.setItem(CREW_KEY, JSON.stringify(ctx.chars.filter((c) => !c.figurante).map((c) => c.name))); } catch { /* sem armazenamento */ }
     const fade = document.createElement('div');
     fade.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:0;transition:opacity .3s;z-index:60;pointer-events:none';
     document.body.appendChild(fade);
@@ -506,6 +506,75 @@ export async function startScene(scene) {
     c.root.removeFromParent();
     fora.push(c);
   }
+
+  // ------------------------------------------------ figurantes
+  // Pessoas aleatórias que passeiam pela cena (diferentes a cada visita). Não são
+  // da turma: não aparecem no 👫 nem no 👪, mas a criança pode tocar (elas falam),
+  // arrastar, sentar no banco, dar coisas... PALPITE: 3 por cena (2 no modo leve);
+  // a cena pode mudar com `figurantes: n` (o apartamento é a casa da família: 0).
+  const NOMES = {
+    crianca: ['Ana', 'Pedro', 'Lucas', 'Maria', 'Davi', 'Laura', 'Gabriel', 'Helena', 'Miguel', 'Sofia', 'Caio', 'Lara', 'Enzo', 'Alice'],
+    adulto: ['Rafael', 'Joana', 'Marcos', 'Carla', 'Paulo', 'Renata', 'Diego', 'Patrícia', 'Bruno', 'Fernanda', 'Tiago', 'Luana'],
+    vovo: ['Seu Zé', 'Dona Cida', 'Seu Raimundo', 'Dona Lurdes', 'Seu Antônio', 'Dona Neide'],
+  };
+  const FALAS_FIG = ['Vamos brincar?', 'Que dia bonito!', 'Eu adoro Brasília!', 'Oba, amigos novos!', 'Você viu o ipê florido?', 'Tô passeando!', 'Quer ser meu amigo?', 'Tchau, até mais!'];
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const keys = (o) => Object.keys(o);
+  function lookAleatorio(body) {
+    const look = {
+      body, skin: pick(SKINS), hairColor: body === 'vovo' ? pick(['#d9d9d9', '#bdbdbd', '#ffffff']) : pick(HAIR_COLORS.slice(0, 5)), // cabelo branco só nos vovôs
+      eyes: pick(keys(EYES)), mouth: pick(keys(MOUTHS)), hairStyle: pick(keys(HAIR_STYLES)),
+      top: pick(keys(TOPS).filter((k) => !TOPS[k].fixed)), topColor: pick(CLOTH_COLORS), bottom: pick(keys(BOTTOMS)), bottomColor: pick(CLOTH_COLORS),
+      jacket: Math.random() < 0.25 ? pick(keys(JACKETS)) : 'nenhum', jacketColor: pick(CLOTH_COLORS),
+      shoes: pick(keys(SHOES)), shoeColor: pick(CLOTH_COLORS),
+      accessory: Math.random() < 0.5 ? pick(keys(ACCESSORIES)) : 'nenhum', glasses: Math.random() < (body === 'vovo' ? 0.7 : 0.25) ? pick(keys(GLASSES)) : 'nenhum', bag: Math.random() < 0.3 ? pick(keys(BAGS)) : 'nenhum',
+    };
+    // alguns adultos estão trabalhando (com uniforme e a ação da profissão)
+    if (body === 'adulto' && Math.random() < 0.3) { const job = pick(keys(JOBS).filter((k) => JOBS[k].look)); Object.assign(look, JOBS[job].look, { job }); }
+    return look;
+  }
+  const figurantes = [];
+  const usados = new Set([...turma().map((t) => t.name), ...ctx.chars.map((c) => c.name)]);
+  const nFig = scene.figurantes ?? (LOW ? 2 : 3);
+  for (let i = 0; i < nFig; i++) {
+    const r = Math.random();
+    const body = r < 0.45 ? 'crianca' : r < 0.85 ? 'adulto' : 'vovo';
+    const nome = pick(NOMES[body].filter((n) => !usados.has(n)));
+    if (!nome) continue;
+    usados.add(nome);
+    let x = 0, y = 0;
+    for (let k = 0; k < 12; k++) {
+      x = rand(WALK.left + 120, WALK.right - 120);
+      y = rand(WALK.top + 20, WALK.bottom - 10);
+      if (!inPool(x, y)) break;
+    }
+    const c = new Character(nome, lookAleatorio(body), x, y);
+    c.figurante = true;
+    c.passeio = rand(1, 6);              // segundos até dar o próximo passeio
+    c.facing = Math.random() < 0.5 ? -1 : 1;
+    actors.addChild(c.root);
+    c.hit.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'char', char: c }, e); });
+    ctx.chars.push(c);
+    figurantes.push(c);
+  }
+  // passeiam sozinhos (menos quando a criança escolheu, sentou ou está segurando)
+  ctx.updaters.push((dt) => {
+    for (const c of figurantes) {
+      if (!ctx.chars.includes(c) || c.selected || c.seat || c.swim || c.pose !== 'idle') continue;
+      c.passeio -= dt;
+      if (c.passeio > 0) continue;
+      c.passeio = rand(3, 9);
+      for (let k = 0; k < 6; k++) {
+        const x = clamp(c.root.x + rand(-500, 500), WALK.left + 60, WALK.right - 60);
+        const y = rand(WALK.top + 10, WALK.bottom - 5);
+        if (inPool(x, y)) continue;
+        c.walkTo(x, y);
+        c.speed = c.look.body === 'vovo' ? 120 : 170;
+        c.afterWalk = null;
+        break;
+      }
+    }
+  });
   document.getElementById('loading').remove();
 
   // ------------------------------------------------------------------ câmera
@@ -679,6 +748,12 @@ export async function startScene(scene) {
         if (act) { act(c, c.item); return; }
         const job = jobOf(c);
         if (job) { (ctx.jobActions[job] || DEFAULT_JOB_ACTIONS[job])(c, ctx); return; }
+        if (c.figurante) {
+          c.target = null;
+          if (c.pose === 'walk') c.pose = 'idle';
+          ctx.say(c, c.disse ? pick(FALAS_FIG) : `Oi! Eu sou ${c.name}!`);
+          c.disse = true;
+        }
         if (!c.swim) c.cheer();
         sfx.hop();
         return;
@@ -969,7 +1044,7 @@ export async function startScene(scene) {
     panel.classList.add('small');
     const L = selected.look;
     const tags = [L.papel && L.papel !== 'nenhum' ? PAPEIS[L.papel]?.label : '', jobOf(selected) ? JOBS[L.job].label : ''].filter(Boolean).join(' · ');
-    panel.innerHTML = `<div class="ph"><strong>${selected.name}</strong>${tags ? `<em class="tags">${tags}</em>` : ''}<span>${hint}</span><button class="x edit" data-edit aria-label="Mudar o visual">✏️</button><button class="x" data-close aria-label="Fechar">✕</button></div>`;
+    panel.innerHTML = `<div class="ph"><strong>${selected.name}</strong>${tags ? `<em class="tags">${tags}</em>` : ''}<span>${hint}</span>${selected.figurante ? '' : '<button class="x edit" data-edit aria-label="Mudar o visual">✏️</button>'}<button class="x" data-close aria-label="Fechar">✕</button></div>`;
   }
   panel.addEventListener('click', (e) => {
     if (e.target.closest('[data-edit]')) { sfx.pop(); openEditor(selected); return; }
@@ -1096,7 +1171,7 @@ export async function startScene(scene) {
       const pick = (a) => a[Math.floor(Math.random() * a.length)];
       const keys = (o) => Object.keys(o);
       applyLook({
-        eyes: pick(keys(EYES)), mouth: pick(keys(MOUTHS)), hairStyle: pick(keys(HAIR_STYLES)), hairColor: pick(HAIR_COLORS),
+        eyes: pick(keys(EYES)), mouth: pick(keys(MOUTHS)), hairStyle: pick(keys(HAIR_STYLES)), hairColor: pick(HAIR_COLORS.slice(0, 5)), // cabelo branco só nos vovôs
         top: pick(keys(TOPS)), topColor: pick(CLOTH_COLORS), bottom: pick(keys(BOTTOMS)), bottomColor: pick(CLOTH_COLORS),
         jacket: Math.random() < 0.3 ? pick(keys(JACKETS)) : 'nenhum', jacketColor: pick(CLOTH_COLORS),
         shoes: pick(keys(SHOES)), shoeColor: pick(CLOTH_COLORS),
@@ -1186,6 +1261,7 @@ export async function startScene(scene) {
   fam.id = 'familia';
   fam.hidden = true;
   document.body.appendChild(fam);
+  const daFamilia = () => chars.filter((c) => !c.figurante); // figurantes não entram na foto
   const papelDe = (c) => (c.look.papel && c.look.papel !== 'nenhum' ? PAPEIS[c.look.papel]?.label : '');
   function openFamilia() {
     const nome = sobrenome();
@@ -1194,7 +1270,7 @@ export async function startScene(scene) {
       <p class="who">Qual é o nome da família?</p>
       <input type="text" maxlength="16" placeholder="Ex.: Silva" value="${nome}" autocomplete="off" enterkeyhint="done">
       <p class="who">Quem é quem? (toque para escolher)</p>
-      <div class="row membros">${chars.map((c, i) => `<button class="btn membro" data-m="${i}"><b>${c.name}</b><small>${[papelDe(c), jobOf(c) ? JOBS[c.look.job].label : ''].filter(Boolean).join(' · ') || 'escolher…'}</small></button>`).join('')}</div>
+      <div class="row membros">${daFamilia().map((c, i) => `<button class="btn membro" data-m="${i}"><b>${c.name}</b><small>${[papelDe(c), jobOf(c) ? JOBS[c.look.job].label : ''].filter(Boolean).join(' · ') || 'escolher…'}</small></button>`).join('')}</div>
       <div class="row"><button class="btn" data-f-close>✕ Fechar</button><button class="btn big ok" data-foto>📸 Foto da família</button></div>
     </div>`;
     fam.hidden = false;
@@ -1206,7 +1282,7 @@ export async function startScene(scene) {
     if (m) {
       saveNome();
       fam.hidden = true;
-      const c = chars[Number(m.dataset.m)];
+      const c = daFamilia()[Number(m.dataset.m)];
       if (!c) return;
       select(c);
       editor.tab = 0;
@@ -1235,7 +1311,7 @@ export async function startScene(scene) {
   const todos = () => {
     const o = ordem();
     const idx = (c) => { const i = o.indexOf(c.name); return i < 0 ? 99 : i; };
-    return [...chars, ...fora].sort((a, b) => idx(a) - idx(b));
+    return [...chars.filter((c) => !c.figurante), ...fora].sort((a, b) => idx(a) - idx(b));
   };
   // foto de cada um (gerada do próprio boneco; refeita quando o visual muda)
   const fotos = new Map();
@@ -1344,14 +1420,14 @@ export async function startScene(scene) {
   document.getElementById('spawn').before(quemBtn);
   quemBtn.after(famBtn);
   // cena vazia: já abre a escolha
-  if (!chars.length) setTimeout(openQuem, 350);
+  if (!chars.some((c) => !c.figurante)) setTimeout(openQuem, 350);
 
   // todo mundo anda até o meio da tela: os grandes atrás, as crianças na frente; depois, flash!
   let foto = null;
   function fotoFamilia() {
     const viewW = app.screen.width / viewScale;
     const cx = clamp(camX + viewW / 2, WALK.left + 200, WALK.right - 200);
-    const gente = chars.filter((c) => c.pose !== 'held');
+    const gente = daFamilia().filter((c) => c.pose !== 'held');
     for (const c of gente) { if (c.seat) c.leaveSeat(true); if (c.swim) stopSwim(c, c.swim.pool.exitY); }
     const big = gente.filter((c) => c.look.body !== 'crianca');
     const kids = gente.filter((c) => c.look.body === 'crianca');

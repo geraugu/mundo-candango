@@ -68,6 +68,7 @@ export default {
   title: 'Apartamento',
   emoji: '🛋️',
   hidden: true,
+  figurantes: 0, // é a casa da família: sem gente desconhecida
   art: ['ap'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: W,
   walk: WALK,
