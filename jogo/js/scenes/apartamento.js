@@ -1,10 +1,17 @@
 // Cena (por dentro): o apartamento 302 do bloco da Superquadra. Entra-se pela
 // portaria do bloco. As crianças decoram: botão 🛋️ adiciona móveis, arrastar muda
 // de lugar, jogar na lixeira tira, 🎨 troca a cor da parede e do piso. Fica salvo.
-import { Container, Rectangle, Graphics } from 'pixi.js';
+import { Container, Rectangle, Graphics, Text } from 'pixi.js';
 import { SKINS, HAIR_COLORS } from '../rig.js';
 
-const WALK = { top: 800, bottom: 985, left: 60, right: 2140 };
+const W = 5200;
+const WALK = { top: 800, bottom: 985, left: 60, right: W - 60 };
+// Cômodos, da porta de entrada para o fundo. Cada um tem sua cor de parede e piso.
+const ROOMS = [
+  { id: 'sala', label: '🛋️ Sala', x1: 0, x2: 2000, windows: [700, 1500] },
+  { id: 'cozinha', label: '🍳 Cozinha', x1: 2000, x2: 3400, windows: [2700] },
+  { id: 'quarto', label: '🛏️ Quarto', x1: 3400, x2: W, windows: [3950, 4750] },
+];
 const KEY = 'mundo-candango-apto';
 const WALLS = ['#fff1c9', '#ffd6e0', '#d6ecff', '#d9f2d0', '#e6dcff', '#ffffff', '#ffd9b3', '#bfe3e0'];
 const FLOORS = ['#d9a066', '#b07a4a', '#e8d5b0', '#9aa6b2', '#f2f2f2', '#c96f5a'];
@@ -29,15 +36,30 @@ const FURN = {
   quadro: { label: '🖼️ Quadro', file: 'ap_quadro', wall: true },
   relogio: { label: '🕰️ Relógio', file: 'ap_relogio', wall: true },
 };
+const START_COLORS = { sala: { wall: WALLS[0], floor: FLOORS[0] }, cozinha: { wall: WALLS[3], floor: FLOORS[4] }, quarto: { wall: WALLS[4], floor: FLOORS[2] } };
 const START = {
-  wall: WALLS[0], floor: FLOORS[0],
   list: [
-    { k: 'tapete', x: 1050, y: 900 }, { k: 'sofa', x: 1050, y: 860 }, { k: 'tv', x: 1500, y: 830 },
-    { k: 'planta', x: 1760, y: 820 }, { k: 'quadro', x: 1050, y: 520 }, { k: 'relogio', x: 1050, y: 330 },
-    { k: 'geladeira', x: 1960, y: 830 },
+    { k: 'tapete', x: 1100, y: 900 }, { k: 'sofa', x: 1100, y: 860 }, { k: 'tv', x: 1500, y: 830 },
+    { k: 'planta', x: 1800, y: 820 }, { k: 'quadro', x: 1100, y: 520 }, { k: 'relogio', x: 1100, y: 330 },
+    { k: 'geladeira', x: 2200, y: 830 }, { k: 'fogao', x: 2420, y: 830 }, { k: 'mesa', x: 2950, y: 880 },
+    { k: 'cadeira', x: 2800, y: 880 }, { k: 'cadeira', x: 3100, y: 880 },
+    { k: 'tapete', x: 4300, y: 910 }, { k: 'cama', x: 3800, y: 860 }, { k: 'beliche', x: 4700, y: 840 },
+    { k: 'abajur', x: 3560, y: 840 }, { k: 'bau', x: 4300, y: 900 }, { k: 'quadro', x: 3800, y: 520 },
   ],
 };
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || START; } catch { return START; } };
+// o salvo antigo (apartamento de uma sala só) vira a sala; cozinha e quarto ganham móveis
+const load = () => {
+  let st;
+  try { st = JSON.parse(localStorage.getItem(KEY)); } catch { st = null; }
+  if (!st) return { colors: structuredClone(START_COLORS), list: START.list };
+  if (!st.colors) {
+    st.colors = structuredClone(START_COLORS);
+    if (st.wall) st.colors.sala = { wall: st.wall, floor: st.floor };
+    st.list = [...st.list.filter((i) => i.x < 2000), ...START.list.filter((i) => i.x >= 2000)];
+  }
+  return st;
+};
+const roomAt = (x) => ROOMS.find((r) => x >= r.x1 && x < r.x2) || ROOMS[0];
 const hex = (c) => parseInt(c.slice(1), 16);
 
 export default {
@@ -45,24 +67,45 @@ export default {
   title: 'Apartamento',
   emoji: '🛋️',
   hidden: true,
-  worldW: 2200,
+  worldW: W,
   walk: WALK,
   camX: 300,
-  tip: 'Toque em 🛋️ para pôr móveis · arraste os móveis para mudar de lugar · jogue na 🗑️ para tirar · 🎨 muda as cores · solte as crianças no sofá e na cama · toque na TV, geladeira, baú, abajur e aquário',
+  tip: 'O apartamento tem sala, cozinha e quarto (arraste a tela ou use os botões) · toque em 🛋️ para pôr móveis · arraste os móveis para mudar de lugar · jogue na 🗑️ para tirar · 🎨 muda as cores · solte as crianças no sofá e na cama · toque na TV, geladeira, baú, abajur e aquário',
 
   async build(ctx) {
     const { sprite, place, backdrop, actors, lights, burst, sfx, rand, clamp } = ctx;
     const state = load();
-    const save = () => localStorage.setItem(KEY, JSON.stringify({ wall: state.wall, floor: state.floor, list: pieces.map((p) => ({ k: p.k, x: Math.round(p.c.x), y: Math.round(p.c.y) })) }));
+    const save = () => localStorage.setItem(KEY, JSON.stringify({ colors: state.colors, list: pieces.map((p) => ({ k: p.k, x: Math.round(p.c.x), y: Math.round(p.c.y) })) }));
 
-    const wall = sprite('ap_parede');
-    const floor = sprite('ap_piso');
-    floor.y = 770;
-    wall.tint = hex(state.wall);
-    floor.tint = hex(state.floor);
-    backdrop.addChild(wall, floor);
-    place('ap_janela', 520, 560, 40);
-    place('ap_janela', 1500, 560, 40);
+    // paredes e pisos de cada cômodo (esticados na largura dele)
+    const paint = {};
+    for (const r of ROOMS) {
+      const wall = sprite('ap_parede');
+      const floor = sprite('ap_piso');
+      wall.x = floor.x = r.x1;
+      wall.width = floor.width = r.x2 - r.x1;
+      floor.y = 770;
+      backdrop.addChild(wall, floor);
+      paint[r.id] = { wall, floor };
+      for (const x of r.windows) { place('ap_janela', x, 560, 40); ctx.addGlow(x, 400, 360, 0.3); }
+      // plaquinha com o nome do cômodo
+      const t = new Text({ text: r.label, style: { fontFamily: 'Baloo 2, ui-rounded, system-ui, sans-serif', fontSize: 40, fontWeight: '800', fill: 0x2b2340 } });
+      t.anchor.set(0.5);
+      const plate = new Container();
+      plate.addChild(new Graphics().roundRect(-t.width / 2 - 24, -34, t.width + 48, 68, 20).fill(0xffffff).stroke({ width: 4, color: 0x2b2340 }), t);
+      plate.position.set((r.x1 + r.x2) / 2, 200);
+      backdrop.addChild(plate);
+    }
+    const applyColors = () => { for (const r of ROOMS) { const c = state.colors[r.id]; paint[r.id].wall.tint = hex(c.wall); paint[r.id].floor.tint = hex(c.floor); } };
+    applyColors();
+    // paredes entre os cômodos: um batente com passagem aberta
+    for (const r of ROOMS.slice(1)) {
+      const g = new Graphics();
+      g.rect(r.x1 - 40, 0, 80, 790).fill(0xf7f3ea).stroke({ width: 4, color: 0xc9bfa8 });
+      g.rect(r.x1 - 40, 760, 80, 30).fill(0xffffff);
+      g.rect(r.x1 - 52, 140, 104, 24).fill(0xb07a4a);
+      backdrop.addChild(g);
+    }
 
     // porta: volta para a Superquadra, na portaria do bloco
     place('ap_porta', 140, 790, 600);
@@ -80,7 +123,7 @@ export default {
       const x = e.clientX ?? e.nativeEvent?.clientX, y = e.clientY ?? e.nativeEvent?.clientY;
       return x > r.left - 20 && x < r.right + 20 && y > r.top - 20 && y < r.bottom + 20;
     };
-    const clampPos = (def, x, y) => [clamp(x, 120, 2080), def.wall ? clamp(y, 200, 700) : clamp(y, WALK.top, WALK.bottom)];
+    const clampPos = (def, x, y) => [clamp(x, 120, W - 120), def.wall ? clamp(y, 200, 700) : clamp(y, WALK.top, WALK.bottom)];
 
     function addPiece(k, x, y) {
       const def = FURN[k];
@@ -193,20 +236,39 @@ export default {
     // ------------------------------------------------- botões e catálogo
     const bar = document.createElement('div');
     bar.id = 'apto-bar';
-    bar.innerHTML = '<button class="btn" data-open="moveis">🛋️ Móveis</button><button class="btn" data-open="cores">🎨 Cores</button>';
+    bar.innerHTML = '<button class="btn" data-open="moveis">🛋️ Móveis</button><button class="btn" data-open="cores">🎨 Cores</button>'
+      + ROOMS.map((r) => `<button class="btn" data-ir="${r.id}">${r.label}</button>`).join('');
     document.body.appendChild(bar);
     const sheet = document.createElement('div');
     sheet.id = 'apto-sheet';
     sheet.hidden = true;
     document.body.appendChild(sheet);
     const sw = (k, colors, cur) => colors.map((c) => `<button class="sw ${c === cur ? 'on' : ''}" style="background:${c}" data-${k}="${c}"></button>`).join('');
-    function openSheet(kind) {
+    let corRoom = 'sala';
+    const viewCenter = () => { const P = window.__poc; return P.camX + P.app.screen.width / P.world.scale.x / 2; };
+    function openSheet(kind, keepRoom) {
+      if (kind === 'cores' && !keepRoom) corRoom = roomAt(viewCenter()).id;
       sheet.hidden = false;
       sheet.innerHTML = kind === 'moveis'
         ? `<div class="ap-head"><b>Toque num móvel para colocar</b><button class="x" data-fechar>✕</button></div><div class="ap-opts">${Object.entries(FURN).map(([k, d]) => `<button class="chip" data-add="${k}">${d.label}</button>`).join('')}</div>`
-        : `<div class="ap-head"><b>Cores do apartamento</b><button class="x" data-fechar>✕</button></div><b>Parede</b><div class="ap-opts">${sw('wall', WALLS, state.wall)}</div><b>Piso</b><div class="ap-opts">${sw('floor', FLOORS, state.floor)}</div>`;
+        : `<div class="ap-head"><b>Cores de qual cômodo?</b><button class="x" data-fechar>✕</button></div>
+          <div class="ap-opts">${ROOMS.map((r) => `<button class="chip ${r.id === corRoom ? 'on' : ''}" data-room="${r.id}">${r.label}</button>`).join('')}</div>
+          <b>Parede</b><div class="ap-opts">${sw('wall', WALLS, state.colors[corRoom].wall)}</div><b>Piso</b><div class="ap-opts">${sw('floor', FLOORS, state.colors[corRoom].floor)}</div>`;
     }
-    bar.addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) { sfx.pop(); openSheet(b.dataset.open); } });
+    bar.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-open]');
+      if (b) { sfx.pop(); openSheet(b.dataset.open); return; }
+      const ir = e.target.closest('[data-ir]');
+      if (ir) {   // leva a câmera até o cômodo (e quem estiver solto vai junto)
+        const r = ROOMS.find((x) => x.id === ir.dataset.ir);
+        const P = window.__poc;
+        const viewW = P.app.screen.width / P.world.scale.x;
+        P.camX = clamp((r.x1 + r.x2) / 2 - viewW / 2, 0, W - viewW);
+        ctx.chars.filter((c) => !c.seat && !c.swim && c.pose !== 'held' && roomAt(c.root.x) !== r)
+          .forEach((c, i) => c.walkTo(clamp((r.x1 + r.x2) / 2 - 150 + i * 150, WALK.left, WALK.right), c.root.y));
+        sfx.whoosh();
+      }
+    });
     sheet.addEventListener('click', (e) => {
       const t = e.target;
       if (t.closest('[data-fechar]')) { sheet.hidden = true; return; }
@@ -223,13 +285,12 @@ export default {
         sheet.hidden = true;
         return;
       }
-      if (t.dataset.wall) { state.wall = t.dataset.wall; wall.tint = hex(state.wall); sfx.pop(); save(); openSheet('cores'); }
-      if (t.dataset.floor) { state.floor = t.dataset.floor; floor.tint = hex(state.floor); sfx.pop(); save(); openSheet('cores'); }
+      if (t.dataset.room) { corRoom = t.dataset.room; sfx.click(); openSheet('cores', true); return; }
+      if (t.dataset.wall) { state.colors[corRoom].wall = t.dataset.wall; applyColors(); sfx.pop(); save(); openSheet('cores', true); }
+      if (t.dataset.floor) { state.colors[corRoom].floor = t.dataset.floor; applyColors(); sfx.pop(); save(); openSheet('cores', true); }
     });
 
     // luzinha da janela à noite
-    ctx.addGlow(520, 400, 360, 0.3);
-    ctx.addGlow(1500, 400, 360, 0.3);
     void lights;
 
     const lia = ctx.addChar('Isabela', { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' }, 500, 920);

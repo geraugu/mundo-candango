@@ -271,7 +271,7 @@ O botão 🎲 Sortear monta um visual surpresa. As peças tingíveis são desenh
 
 **Superquadra:** toque no escorregador (ou solte uma criança lá em cima) e ela escorrega. O balanço agora fica mais baixo. A porta da portaria do bloco leva ao **apartamento 302**.
 
-**Apartamento** (`?cena=apartamento`): use o botão 🛋️ **Móveis** para pôr sofá, poltrona, cama, beliche, mesa, cadeira, TV, estante, geladeira, fogão, aquário, baú de brinquedos, planta, abajur, tapete, quadro e relógio. Para decorar:
+**Apartamento** (`?cena=apartamento`): tem **sala, cozinha e quarto**, cada um com sua cor de parede e piso. Os botões com o nome dos cômodos levam a câmera (e as crianças) até lá. Use o botão 🛋️ **Móveis** para pôr sofá, poltrona, cama, beliche, mesa, cadeira, TV, estante, geladeira, fogão, aquário, baú de brinquedos, planta, abajur, tapete, quadro e relógio. Para decorar:
 
 - arraste os móveis para mudar de lugar;
 - solte um móvel na 🗑️ para tirar;
