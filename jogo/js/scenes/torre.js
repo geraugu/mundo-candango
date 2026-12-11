@@ -14,6 +14,7 @@ export default {
   id: 'torre',
   title: 'Torre de TV',
   emoji: '🗼',
+  art: ['tv'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 3000,
   walk: WALK,
   camX: 300,

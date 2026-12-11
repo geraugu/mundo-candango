@@ -86,6 +86,24 @@ out('hair_longo_back', 160, 170, hairPath('M26 92 Q20 36 80 32 Q140 36 134 92 L1
 out('hair_longo_front', 160, 170,
   hairPath('M30 104 Q22 32 80 30 Q138 32 130 104 Q124 66 108 56 Q96 70 78 60 Q64 72 46 64 Q36 78 30 104Z') + shine('M56 42 Q76 34 98 40'), HAIR_GRAD);
 
+// Rabo de cavalo (tingível): franja puxada para trás e o rabo saindo atrás da cabeça
+out('hair_rabo_back', 160, 170, hairPath('M112 40 Q150 38 150 80 Q152 120 134 158 Q128 166 122 158 Q136 118 126 78 Q120 56 106 52Z') +
+  shine('M138 70 Q142 100 134 134') + '<rect x="108" y="38" width="20" height="16" rx="6" fill="#ff4f8b" stroke="#a3214f" stroke-width="2.5" transform="rotate(30 118 46)"/>', HAIR_GRAD);
+out('hair_rabo_front', 160, 170,
+  hairPath('M30 96 Q24 34 80 32 Q136 34 130 96 Q126 60 96 50 Q70 46 48 58 Q34 70 30 96Z') + shine('M50 46 Q70 36 96 40'), HAIR_GRAD);
+// Tronco sem camisa (tingível com a cor da pele) — para maiô e sunga
+out('torso_skin', 90, 84, `<path d="M18 8 Q45 2 72 8 Q82 12 82 28 L80 76 Q45 82 10 76 L8 28 Q8 12 18 8Z" fill="url(#s)" stroke="${SKIN_OL}" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 58 Q45 62 50 58" stroke="${SKIN_OL}" stroke-width="2" fill="none" opacity=".6"/>`, SKIN_LIN);
+{
+  const G = lin('g', [[0, '#ffffff'], [1, '#d4d4d4']]);
+  const st = 'stroke="#707070" stroke-width="3" stroke-linejoin="round"';
+  out('top_maio', 90, 84, `<path d="M22 6 L30 6 L32 22 Q45 28 58 22 L60 6 L68 6 Q80 20 80 34 L80 70 Q66 70 58 82 L32 82 Q24 70 10 70 L10 34 Q10 20 22 6Z" fill="url(#g)" ${st}/>`, G);
+  out('top_maio_det', 90, 84, `<path d="M11 46 Q28 38 45 46 Q62 54 79 46" stroke="#fff" stroke-width="6" fill="none" opacity=".9"/>
+    ${[[24, 60], [45, 66], [66, 60]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" opacity=".85"/>`).join('')}`);
+  out('top_sunga', 90, 84, `<path d="M8 64 Q45 68 82 64 L80 76 Q62 76 52 84 L38 84 Q28 76 10 76Z" fill="url(#g)" ${st}/>`, G);
+  out('top_sunga_det', 90, 84, `<path d="M9 68 Q45 72 81 68" stroke="#fff" stroke-width="3" fill="none"/><path d="M45 70 L45 76" stroke="#fff" stroke-width="2.5"/>`);
+}
+
 // Acessórios (cores próprias, sem tingimento).
 out('acc_laco', 160, 170, `<g transform="translate(122 50) rotate(18)">
   <path d="M0 0 L-20 -13 Q-26 0 -20 13Z" fill="#ff4f8b" stroke="#a3214f" stroke-width="2.5" stroke-linejoin="round"/>

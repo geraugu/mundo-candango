@@ -18,6 +18,7 @@ export default {
   id: 'parque',
   title: 'Parque da Cidade',
   emoji: '🎡',
+  art: ['es', 'pq'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 3400,
   walk: WALK,
   camX: 600,

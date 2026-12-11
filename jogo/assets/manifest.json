@@ -59,6 +59,41 @@
   "h": 170,
   "res": 3
  },
+ "hair_rabo_back": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "hair_rabo_front": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "torso_skin": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_maio": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_maio_det": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_sunga": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_sunga_det": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
  "acc_laco": {
   "w": 160,
   "h": 170,

@@ -25,6 +25,7 @@ export default {
   title: 'Cúpula do Planetário',
   emoji: '🔭',
   hidden: true,
+  art: ['pa', 'pc'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 2000,
   walk: WALK,
   camX: 0,

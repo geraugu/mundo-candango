@@ -8,6 +8,7 @@ export default {
   id: 'superquadra',
   title: 'Superquadra',
   emoji: '🏢',
+  art: [], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 2600,
   walk: { top: 800, bottom: 985, left: 60, right: 2540 },
   camX: 520,

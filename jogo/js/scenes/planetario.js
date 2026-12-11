@@ -10,6 +10,7 @@ export default {
   id: 'planetario',
   title: 'Planetário',
   emoji: '🔭',
+  art: ['ar', 'pl', 'tv'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 2600,
   walk: WALK,
   camX: 700,

@@ -17,6 +17,7 @@ export default {
   id: 'arvense',
   title: 'Escola Arvense',
   emoji: '🏫',
+  art: ['ar'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 2600,
   walk: WALK,
   camX: 600,

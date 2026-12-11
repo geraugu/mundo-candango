@@ -67,6 +67,7 @@ export default {
   title: 'Apartamento',
   emoji: '🛋️',
   hidden: true,
+  art: ['ap'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: W,
   walk: WALK,
   camX: 300,

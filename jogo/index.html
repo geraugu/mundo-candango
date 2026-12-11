@@ -38,6 +38,6 @@
   <div id="loading"><div><strong>Carregando a Superquadra…</strong><div class="bar"><i></i></div></div></div>
 
   <script type="module" src="js/main.js"></script>
-  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});</script>
+  <script>if ('serviceWorker' in navigator && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {});</script>
 </body>
 </html>

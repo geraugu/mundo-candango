@@ -13,6 +13,7 @@ export default {
   id: 'lago',
   title: 'Lago Paranoá',
   emoji: '⛵',
+  art: ['lg'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 3400,
   walk: WALK,
   camX: 400,

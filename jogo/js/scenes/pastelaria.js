@@ -14,6 +14,7 @@ export default {
   title: 'Pastelaria',
   emoji: '🥟',
   hidden: true,                // não aparece nos botões de cena: entra-se pela porta
+  art: ['pa'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 2200,
   walk: WALK,
   camX: 0,

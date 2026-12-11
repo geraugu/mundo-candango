@@ -17,8 +17,10 @@ files.push('./');
 const version = new Date().toISOString().replace(/\D/g, '').slice(0, 12);
 
 writeFileSync(join(ROOT, 'sw.js'), `// Gerado por tools/gen-sw.mjs — não edite à mão.
-// Estratégia: rede primeiro (pega sempre a versão nova quando tem internet);
-// sem internet, usa a cópia guardada.
+// Estratégia: abre sempre da cópia guardada no aparelho (rápido, mesmo em tablet
+// antigo ou internet ruim). Cada publicação gera um sw.js novo (CACHE muda); o
+// navegador percebe, baixa tudo de novo em segundo plano e a versão nova vale
+// na próxima vez que o jogo for aberto.
 const CACHE = 'mundo-candango-${version}';
 const FILES = ${JSON.stringify([...new Set(files)], null, 0)};
 
@@ -32,17 +34,14 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const cached = () => cache.match(e.request, { ignoreSearch: e.request.mode === 'navigate' });
-    const net = fetch(e.request).then((r) => {
+    const hit = await cache.match(e.request, { ignoreSearch: e.request.mode === 'navigate' || /\\.(svg|png|js|mjs|css|json)$/.test(new URL(e.request.url).pathname) });
+    if (hit) return hit;
+    try {
+      const r = await fetch(e.request);
       if (r && (r.ok || r.type === 'opaque')) cache.put(e.request, r.clone());
       return r;
-    });
-    try {
-      // internet lenta: depois de 4 s usa a cópia guardada (se tiver)
-      const slow = new Promise((res) => setTimeout(() => cached().then((c) => c && res(c)), 4000));
-      return await Promise.race([net, slow]);
     } catch {
-      return (await cached()) || Response.error();
+      return Response.error();
     }
   })());
 });

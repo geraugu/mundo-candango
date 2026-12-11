@@ -8,16 +8,23 @@ const textures = {};
 // `maxSize`: maior imagem que a placa de vídeo aceita. Tablets costumam aceitar só 4096 px;
 // acima disso a imagem fica PRETA. Os fundos largos (3400 de largura) são rasterizados
 // numa resolução menor para caber.
-export async function loadAll(base, onProgress, maxSize = 4096) {
+// Prefixos de arte que pertencem a uma cena só (tv_ = Torre, pa_ = Pastelaria...).
+const SCENE_ART = ['ap', 'pq', 'pa', 'es', 'tv', 'as', 'lg', 'am', 'ct', 'ar', 'pl', 'pc'];
+// `art`: prefixos que a cena atual usa; a arte das outras cenas não é carregada
+// (abre bem mais rápido em tablet antigo). `maxRes`: limite de nitidez.
+export async function loadAll(base, onProgress, maxSize = 4096, { art = [], maxRes = 3 } = {}) {
   manifest = await (await fetch(`${base}manifest.json`)).json();
-  const queue = Object.keys(manifest);
+  const queue = Object.keys(manifest).filter((k) => {
+    const pre = k.split('_')[0];
+    return !SCENE_ART.includes(pre) || art.includes(pre);
+  });
   const total = queue.length;
   let done = 0;
   // Poucos downloads simultâneos e novas tentativas: servidores simples (e redes ruins) agradecem.
   const loadOne = async (name) => {
     for (let attempt = 1; ; attempt++) {
       try {
-        return await Assets.load({ src: `${base}${name}.svg`, data: { resolution: Math.min(manifest[name].res || 2, (maxSize - 2) / Math.max(manifest[name].w, manifest[name].h)) } });
+        return await Assets.load({ src: `${base}${name}.svg`, data: { resolution: Math.min(manifest[name].res || 2, maxRes, (maxSize - 2) / Math.max(manifest[name].w, manifest[name].h)) } });
       } catch (err) {
         if (attempt >= 4) throw err;
         await new Promise((r) => setTimeout(r, 250 * attempt));
@@ -40,6 +47,7 @@ export const size = (name) => manifest[name];
 export function sprite(name, ax = 0, ay = 0) {
   const m = manifest[name];
   if (!m) throw new Error(`Arte não encontrada: ${name}`);
+  if (!textures[name]) throw new Error(`Arte de outra cena (falta o prefixo em "art" da cena): ${name}`);
   const s = new Sprite(textures[name]);
   s.anchor.set(ax, ay);
   s.width = m.w;

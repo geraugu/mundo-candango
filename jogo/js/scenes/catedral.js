@@ -13,6 +13,7 @@ export default {
   id: 'catedral',
   title: 'Catedral',
   emoji: '⛪',
+  art: ['ct'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 3000,
   walk: WALK,
   camX: 500,

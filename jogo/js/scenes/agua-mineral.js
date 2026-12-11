@@ -11,6 +11,7 @@ export default {
   id: 'agua-mineral',
   title: 'Água Mineral',
   emoji: '🚲',
+  art: ['am'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 3000,
   walk: WALK,
   camX: 300,

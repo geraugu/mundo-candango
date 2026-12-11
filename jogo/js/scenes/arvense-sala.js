@@ -13,6 +13,7 @@ export default {
   title: 'Sala da Arvense',
   emoji: '🏫',
   hidden: true,
+  art: ['as', 'pa'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 2600,
   walk: WALK,
   camX: 0,

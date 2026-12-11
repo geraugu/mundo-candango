@@ -287,4 +287,6 @@ O jogo é um PWA: dá para instalar na tela de início, e aí ele abre em tela c
 - **iPad e iPhone:** abra o site no **Safari**, toque em **Compartilhar** (⬆️) e depois em **Adicionar à Tela de Início**. A partir daí, abra pelo ícone 🧒 "Candango".
 - **Android:** abra no Chrome e toque em **Instalar** (aparece no mapa ou no menu ⋮ → Instalar app).
 
-O `sw.js` (service worker) guarda todos os arquivos no aparelho. Com internet, ele sempre busca a versão nova; sem internet, usa a cópia guardada. Depois de acrescentar arquivos ao jogo, rode `node tools/gen-sw.mjs` para atualizar a lista.
+O `sw.js` (service worker) guarda todos os arquivos no aparelho e o jogo abre sempre dessa cópia (rápido mesmo em tablet antigo ou com internet ruim). **A cada publicação, rode `node tools/gen-sw.mjs`**: ele gera um `sw.js` novo, o aparelho percebe, baixa a versão nova em segundo plano e ela vale na próxima vez que o jogo for aberto. (No `localhost` o service worker fica desligado, para não atrapalhar o desenvolvimento.)
+
+**Aparelho fraco:** cada cena só carrega a própria arte (campo `art` da cena, com os prefixos como `tv_`, `pa_`). Em tablet com até 4 núcleos ou pouca memória (ou com `&leve` na URL), o jogo usa menos nitidez e desliga o antialias.

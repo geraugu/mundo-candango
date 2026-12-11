@@ -13,6 +13,7 @@ export default {
   id: 'esplanada',
   title: 'Esplanada',
   emoji: '🏛️',
+  art: ['es'], // prefixos da arte própria desta cena (o resto não é carregado)
   worldW: 3400,
   walk: WALK,
   camX: 1150,

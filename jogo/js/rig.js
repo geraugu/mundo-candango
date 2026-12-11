@@ -10,6 +10,7 @@ export const HAIR_STYLES = {
   cachos: { label: 'Cachinhos', back: 'hair_cachos_back', front: 'hair_cachos_front' },
   chiquinhas: { label: 'Maria-chiquinha', back: 'hair_chiquinhas_back', front: 'hair_chiquinhas_front' },
   longo: { label: 'Longo', back: 'hair_longo_back', front: 'hair_longo_front' },
+  rabo: { label: 'Rabo de cavalo', back: 'hair_rabo_back', front: 'hair_rabo_front' },
 };
 // Guarda-roupa. Peças com `tint` levam a cor escolhida; `det` é o detalhe por cima (cor própria).
 export const CLOTH_COLORS = ['#e63946', '#f28c28', '#ffd23f', '#3fae6a', '#2f8fd6', '#1f3a8a', '#8888c2', '#ff8fb1', '#ffffff', '#3b3b4a'];
@@ -19,6 +20,8 @@ export const TOPS = {
   basquete: { label: '🏀 Basquete', torso: 'top_basquete', det: 'top_basquete_det' },
   volei: { label: '🏐 Vôlei', torso: 'top_volei', det: 'top_volei_det', sleeve: 'sleeve_curta' },
   vestido: { label: '👗 Vestido', torso: 'top_vestido', det: 'top_vestido_det', skirt: 'saia_vestido' },
+  maio: { label: '🩱 Maiô', torso: 'torso_skin', skinTorso: true, over: 'top_maio', det: 'top_maio_det', noBottom: true },
+  sunga: { label: '🩲 Sunga', torso: 'torso_skin', skinTorso: true, over: 'top_sunga', det: 'top_sunga_det', noBottom: true },
   macacao: { label: '👷 Macacão', torso: 'outfit_candango_torso', sleeve: 'outfit_candango_sleeve', leg: 'outfit_candango_leg', fixed: true },
 };
 export const JACKETS = {
@@ -150,7 +153,7 @@ export class Character {
     const L = this.look;
     const top = TOPS[L.top] || TOPS.camiseta;
     const jacket = JACKETS[L.jacket] || JACKETS.nenhum;
-    const bottom = top.skirt || top.leg ? null : (BOTTOMS[L.bottom] || BOTTOMS.short);
+    const bottom = top.skirt || top.leg || top.noBottom ? null : (BOTTOMS[L.bottom] || BOTTOMS.short);
     const shoe = SHOES[L.shoes] || SHOES.tenis;
     const bag = BAGS[L.bag] || BAGS.nenhum;
     const h = HAIR_STYLES[L.hairStyle] || HAIR_STYLES.curto;
@@ -192,7 +195,8 @@ export class Character {
 
     this.torso = new Container();
     this.torso.y = -48;
-    this.torso.addChild(part(top.torso, TORSO, topTint));
+    this.torso.addChild(part(top.torso, TORSO, top.skinTorso ? skin : topTint));
+    if (top.over) this.torso.addChild(part(top.over, TORSO, topTint));
     if (top.det) this.torso.addChild(part(top.det, TORSO));
     if (jacket.torso) this.torso.addChild(part(jacket.torso, TORSO, jacketTint));
     if (jacket.det) this.torso.addChild(part(jacket.det, TORSO));

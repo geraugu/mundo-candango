@@ -35,12 +35,14 @@ export async function startScene(scene) {
 
   // ---------------------------------------------------------- inicialização
   const bar = document.querySelector('#loading .bar i');
+  // aparelho fraco (tablet antigo): menos nitidez e sem antialias, para abrir e rodar leve
+  const LOW = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 || /[?&]leve\b/.test(location.search);
   const app = new Application();
-  await app.init({ resizeTo: window, background: '#8fd0f6', antialias: true, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, 2) });
+  await app.init({ resizeTo: window, background: '#8fd0f6', antialias: !LOW, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, LOW ? 1.25 : 2) });
   document.getElementById('game').appendChild(app.canvas);
   const gl = app.renderer.gl;
   const maxTex = Math.min(4096, gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096);
-  await loadAll('./assets/', (p) => { bar.style.width = `${Math.round(p * 90)}%`; }, maxTex);
+  await loadAll('./assets/', (p) => { bar.style.width = `${Math.round(p * 90)}%`; }, maxTex, { art: scene.art || [], maxRes: LOW ? 1.5 : 3 });
 
   // ----------------------------------------------------------------- camadas
   const sky = new Container();
@@ -894,7 +896,7 @@ export async function startScene(scene) {
   // Ocupa a tela toda: o personagem grande à esquerda (prévia ao vivo) e as
   // opções separadas em grupos à direita.
   const opts = (o) => Object.entries(o).map(([k, v]) => [k, v.label]);
-  const noBottom = (L) => !TOPS[L.top]?.skirt && !TOPS[L.top]?.leg;
+  const noBottom = (L) => !TOPS[L.top]?.skirt && !TOPS[L.top]?.leg && !TOPS[L.top]?.noBottom;
   const EDIT_GROUPS = [
     { label: '😊 Rosto', rows: [
       { label: 'Pele', key: 'skin', colors: SKINS },
@@ -906,8 +908,8 @@ export async function startScene(scene) {
       { label: 'Cor do cabelo', key: 'hairColor', colors: HAIR_COLORS },
     ] },
     { label: '👕 Roupa', rows: [
-      { label: 'Camisa ou vestido', key: 'top', options: opts(TOPS) },
-      { label: (L) => (L.top === 'vestido' ? 'Cor do vestido' : 'Cor da camisa'), key: 'topColor', colors: CLOTH_COLORS, show: (L) => !TOPS[L.top]?.fixed },
+      { label: 'Camisa, vestido ou roupa de banho', key: 'top', options: opts(TOPS) },
+      { label: (L) => ({ vestido: 'Cor do vestido', maio: 'Cor do maiô', sunga: 'Cor da sunga' }[L.top] || 'Cor da camisa'), key: 'topColor', colors: CLOTH_COLORS, show: (L) => !TOPS[L.top]?.fixed },
       { label: 'Parte de baixo', key: 'bottom', options: opts(BOTTOMS), show: noBottom },
       { label: 'Cor da parte de baixo', key: 'bottomColor', colors: CLOTH_COLORS, show: noBottom },
     ] },
