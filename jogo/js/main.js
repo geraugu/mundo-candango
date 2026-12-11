@@ -1,5 +1,6 @@
 // Escolhe a cena pelo endereço (?cena=agua-mineral) e liga o motor.
 import { startScene } from './engine.js';
+import './music.js';
 import superquadra from './scenes/superquadra.js';
 import aguaMineral from './scenes/agua-mineral.js';
 import esplanada from './scenes/esplanada.js';
