@@ -18,6 +18,7 @@ export const ITEM_DEFS = {
   pastel: { file: 'item_pastel', grip: [0.5, 0.6], icon: '🥟', food: true },
   livro: { file: 'item_livro', grip: [0.5, 0.7], icon: '📖' },
   caldo: { file: 'item_caldo', grip: [0.5, 0.7], icon: '🥤', food: true, drink: true },
+  mala: { file: 'item_mala', grip: [0.5, 0.1], icon: '🧳' },
 };
 // O visual de cada criança fica guardado e vale em todas as cenas.
 const LOOKS_KEY = 'mundo-candango-looks';

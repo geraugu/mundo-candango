@@ -14,8 +14,9 @@ import planetario from './scenes/planetario.js';
 import planetarioCupula from './scenes/planetario-cupula.js';
 import apartamento from './scenes/apartamento.js';
 import gramado from './scenes/gramado.js';
+import aeroporto from './scenes/aeroporto.js';
 
-const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, planetario, planetarioCupula, apartamento, gramado];
+const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, planetario, planetarioCupula, apartamento, gramado, aeroporto];
 const id = new URLSearchParams(location.search).get('cena') || SCENES[0].id;
 const scene = SCENES.find((s) => s.id === id) || SCENES[0];
 
