@@ -128,7 +128,7 @@ function mapSVG() {
   const boats = [0, 1, 2].map((i) => `<g><animateMotion dur="${30 + i * 8}s" begin="-${i * 9}s" repeatCount="indefinite" path="M1330 ${260 + i * 140} C1460 ${300 + i * 140} 1470 ${380 + i * 120} 1380 ${430 + i * 120} C1320 ${400 + i * 120} 1300 ${320 + i * 140} 1330 ${260 + i * 140}Z"/>
     <path d="M-9 0 H9 L6 4 H-6Z" fill="#fff" stroke="#3a3350" stroke-width="1.2"/><path d="M0 -1 V-16 L9 -2Z" fill="${['#ffd166', '#ff8fb1', '#fff'][i]}" stroke="#3a3350" stroke-width="1.2"/></g>`).join('');
   // Ponte JK: três arcos no braço sul do lago
-  const jk = `<g transform="translate(1300 692) rotate(-48) scale(.8)">
+  const jk = `<g transform="translate(1300 706) rotate(45) scale(.68)">
     <rect x="-110" y="-5" width="220" height="10" rx="4" fill="#f6f6f2" stroke="#9aa6b2" stroke-width="2"/>
     ${[-70, 0, 70].map((x) => `<path d="M${x - 40} 0 Q${x} -46 ${x + 40} 0" stroke="#fff" stroke-width="5" fill="none"/><path d="M${x - 40} 0 Q${x} -46 ${x + 40} 0" stroke="#9aa6b2" stroke-width="1.5" fill="none"/>`).join('')}
   </g>`;
@@ -178,7 +178,7 @@ function mapSVG() {
     ${jk}
     ${label(1330, 90, '🏡 Lago Norte', 22, '#4f7a34')}
     ${label(1420, 820, '🏡 Lago Sul', 22, '#4f7a34')}
-    ${label(1395, 735, 'Ponte JK', 18, '#4f7a34')}
+    ${label(1395, 790, 'Ponte JK', 18, '#4f7a34')}
     ${quadras}
     <path d="${ARC}" stroke="#e9e1c9" stroke-width="40" fill="none" stroke-linecap="round"/>
     <path d="${ARC}" stroke="#f6f0dd" stroke-width="30" fill="none" stroke-linecap="round"/>
