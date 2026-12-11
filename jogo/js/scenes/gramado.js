@@ -19,8 +19,6 @@ const KIDS = {
   Isabela: { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' },
   Theo: { skin: SKINS[4], hairStyle: 'cachos', hairColor: HAIR_COLORS[0], outfit: 'candango', accessory: 'bone' },
 };
-const RIG = /^(acc|arm|bag|bottom|casaco|face|hair|head|leg|outfit|saia|shoe|sleeve|top)_/;
-const ART = new Set(['sky_day', 'cloud', 'es_far', 'es_congresso', 'es_cupula', 'es_prato', 'bush', 'pombo_a', 'pombo_b', 'pombo_voo1', 'pombo_voo2', 'item_pipoca', 'item_picole']);
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -88,6 +86,7 @@ export default {
   title: 'Gramado do Congresso',
   emoji: '📦',
   hidden: true,
+  art: ['es'], // usa a arte da Esplanada (Congresso e prédios ao fundo)
   tip: 'Toque acima ou abaixo da criança para desviar · pegue a Constituição, a pipoca e o picolé!',
 
   async play() {
@@ -102,12 +101,14 @@ export default {
     const cheerEl = document.getElementById('cheer');
 
     const bar = document.querySelector('#loading .bar i');
+    // aparelho fraco (tablet antigo): menos nitidez e sem antialias
+    const LOW = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3 || /[?&]leve\b/.test(location.search);
     const app = new Application();
-    await app.init({ resizeTo: window, background: '#8fd0f6', antialias: true, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, 1.5) });
+    await app.init({ resizeTo: window, background: '#8fd0f6', antialias: !LOW, autoDensity: true, resolution: Math.min(window.devicePixelRatio || 1, LOW ? 1.25 : 1.5) });
     document.getElementById('game').appendChild(app.canvas);
     const gl = app.renderer.gl;
     const maxTex = Math.min(4096, gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 4096);
-    await loadAll('./assets/', (p) => { bar.style.width = `${Math.round(p * 100)}%`; }, maxTex, (n) => RIG.test(n) || ART.has(n));
+    await loadAll('./assets/', (p) => { bar.style.width = `${Math.round(p * 100)}%`; }, maxTex, { art: this.art, maxRes: LOW ? 1.5 : 3 });
 
     // --------------------------------------------------------- camadas
     const skyS = sprite('sky_day');
