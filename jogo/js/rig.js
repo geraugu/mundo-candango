@@ -403,6 +403,7 @@ export class Character {
           const ph = this.seat.pedal || 0;
           armL = -1.3 + Math.sin(ph) * 0.35; armR = -1.2 - Math.sin(ph) * 0.35;
         }
+        else if (this.seat?.lie) { armL = 0.12; armR = -0.12; }         // deitado: braços ao lado do corpo
         else { armL = -0.25; armR = 0.25; }
         break;
       case 'swim':
@@ -431,7 +432,8 @@ export class Character {
       open = Math.sin(this.bite * 28) > 0;
     }
 
-    const sitting = this.pose === 'sit';
+    const lying = this.pose === 'sit' && !!this.seat?.lie;
+    const sitting = this.pose === 'sit' && !lying;
     const biking = sitting && this.seat?.kind === 'bike';
     if (biking) {
       const ph = this.seat.pedal || 0;           // pedalando: pernas em oposição
@@ -451,7 +453,7 @@ export class Character {
     this.squash = Math.max(0, this.squash - dt * 4);
     const sq = Math.sin(this.squash * Math.PI) * 0.16;
     this.body.scale.set(1 + sq, 1 - sq + breathe);
-    this.body.y = bob;
+    this.body.y = lying ? bob * 0.2 : bob; // deitado, o pulinho de alegria fica pequeno
 
     this.blink -= dt;
     if (this.blink <= 0) {
@@ -468,8 +470,8 @@ export class Character {
 
     const airborne = this.pose === 'held' || this.pose === 'fall';
     const swimming = this.pose === 'swim';
-    this.shadow.visible = !airborne && !sitting && !swimming;
-    this.ring.visible = this.selected && !airborne && !sitting && !swimming;
+    this.shadow.visible = !airborne && !sitting && !lying && !swimming;
+    this.ring.visible = this.selected && !airborne && !sitting && !lying && !swimming;
     this.shadow.scale.set(1 + bob / 160);
     this.root.scale.set(this.facing * this.size, this.size);
     this.root.zIndex = this.pose === 'held' ? 100000 : this.seat ? this.seat.z : this.root.y;

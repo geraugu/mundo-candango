@@ -17,11 +17,12 @@ const WALLS = ['#fff1c9', '#ffd6e0', '#d6ecff', '#d9f2d0', '#e6dcff', '#ffffff',
 const FLOORS = ['#d9a066', '#b07a4a', '#e8d5b0', '#9aa6b2', '#f2f2f2', '#c96f5a'];
 
 // seats: [dx, dy] do quadril em relação à base do móvel. wall: vai na parede.
+// beds: [cabeceira dx, colchão dy] — quem é solto ali deita com a cabeça no travesseiro.
 const FURN = {
   sofa: { label: '🛋️ Sofá', file: 'ap_sofa', seats: [[-80, -110], [80, -110]] },
   poltrona: { label: '💺 Poltrona', file: 'ap_poltrona', seats: [[0, -94]] },
-  cama: { label: '🛏️ Cama', file: 'ap_cama', seats: [[-40, -124], [90, -124]] },
-  beliche: { label: '🪜 Beliche', file: 'ap_beliche', seats: [[-50, -78], [-50, -250]] },
+  cama: { label: '🛏️ Cama', file: 'ap_cama', beds: [[-162, -130], [-132, -88]] },
+  beliche: { label: '🪜 Beliche', file: 'ap_beliche', beds: [[-118, -76], [-118, -248]] },
   mesa: { label: '🍽️ Mesa', file: 'ap_mesa' },
   cadeira: { label: '🪑 Cadeira', file: 'ap_cadeira', seats: [[0, -96]] },
   tv: { label: '📺 TV', file: 'ap_tv' },
@@ -134,13 +135,17 @@ export default {
       c.addChild(spr);
       c.hitArea = new Rectangle(-spr.width / 2, -spr.height, spr.width, spr.height);
       actors.addChild(c);
-      const p = { k, def, c, spr, seats: (def.seats || []).map(([dx, dy]) => ({ kind: 'bench', dx, dy, x: 0, hipY: 0, z: 0, standY: 0, who: null })) };
+      const p = { k, def, c, spr, seats: [
+        ...(def.seats || []).map(([dx, dy]) => ({ kind: 'bench', dx, dy, x: 0, hipY: 0, z: 0, standY: 0, who: null })),
+        // deitar: o ponto de soltar fica no meio do colchão; headX é onde vai a cabeça
+        ...(def.beds || []).map(([hx, dy], i) => ({ kind: 'bed', lie: true, hx, dx: hx + 140, dy, x: 0, headX: 0, hipY: 0, z: 0, zk: i, standY: 0, who: null, facing: 1 })),
+      ] };
       ctx.seats.push(...p.seats);
       extras(p);
       const setPos = (nx, ny) => {
         [c.x, c.y] = clampPos(def, nx, ny);
         c.zIndex = def.rug ? 700 : def.wall ? 50 : c.y;
-        for (const s of p.seats) { s.x = c.x + s.dx; s.hipY = c.y + s.dy; s.z = c.zIndex + 1; s.standY = clamp(c.y + 25, WALK.top, WALK.bottom); }
+        for (const s of p.seats) { s.x = c.x + s.dx; s.hipY = c.y + s.dy; s.z = c.zIndex + 1 + (s.zk || 0); s.standY = clamp(c.y + 25, WALK.top, WALK.bottom); if (s.lie) s.headX = c.x + s.hx; }
       };
       p.setPos = setPos;
       setPos(x, y);

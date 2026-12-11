@@ -6,8 +6,10 @@ import { loadAll, sprite } from './assets.js';
 import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS, JOBS, PAPEIS } from './rig.js';
 import { Animal, loadFrames } from './animal.js';
 import { sfx } from './sound.js';
-import { savedLooks, saveLook, novos, lookOf, criar, remover, MAX_NOVOS, sobrenome, salvarSobrenome } from './turma.js';
+import { savedLooks, saveLook, novos, lookOf, criar, remover, MAX_NOVOS, sobrenome, salvarSobrenome, turma } from './turma.js';
 import { DEFAULT_JOB_ACTIONS, jobOf, speak } from './profissoes.js';
+
+const CREW_KEY = 'mundo-candango-na-cena'; // quem passa pela porta (sessionStorage)
 
 export const ITEM_DEFS = {
   basquete: { file: 'item_basquete', grip: [0.5, 0.5], icon: '🏀', ball: true },
@@ -225,6 +227,8 @@ export async function startScene(scene) {
   // arriveX: onde as crianças aparecem na cena de destino (perto da porta de lá).
   function goTo(to, arriveX) {
     sfx.magic();
+    // quem está na cena passa pela porta junto
+    try { sessionStorage.setItem(CREW_KEY, JSON.stringify(ctx.chars.map((c) => c.name))); } catch { /* sem armazenamento */ }
     const fade = document.createElement('div');
     fade.style.cssText = 'position:fixed;inset:0;background:#fff;opacity:0;transition:opacity .3s;z-index:60;pointer-events:none';
     document.body.appendChild(fade);
@@ -488,6 +492,20 @@ export async function startScene(scene) {
   };
   const anchorX = ctx.chars.length ? ctx.chars.reduce((a, c) => a + c.root.x, 0) / ctx.chars.length : WORLD_W / 2;
   novos().forEach((name, i) => { const p = freeSpot(anchorX, i + 1); addChar(name, lookOf(name), p.x, p.y); });
+  // A cena começa vazia: a criança escolhe no 👫 quem entra. Quem chega por uma
+  // porta (ou volta de um minijogo) traz junto a turma que estava na cena anterior.
+  const fora = [];                       // personagens fora da cena (prontos para entrar)
+  let vieram = [];
+  if (new URLSearchParams(location.search).get('x')) {
+    try { vieram = JSON.parse(sessionStorage.getItem(CREW_KEY)) || []; } catch { vieram = []; }
+  }
+  for (const c of [...ctx.chars]) {
+    if (vieram.includes(c.name)) continue;
+    c.leaveSeat();
+    ctx.chars.splice(ctx.chars.indexOf(c), 1);
+    c.root.removeFromParent();
+    fora.push(c);
+  }
   document.getElementById('loading').remove();
 
   // ------------------------------------------------------------------ câmera
@@ -1161,7 +1179,6 @@ export async function startScene(scene) {
   addBtn.setAttribute('aria-label', 'Criar personagem');
   addBtn.textContent = '➕';
   addBtn.addEventListener('click', openNovo);
-  document.getElementById('spawn').before(addBtn);
 
   // ------------------------------------------------------------ 👪 família
   // Cartão com o nome da família e quem é quem; "Foto da família" junta todo mundo.
@@ -1206,7 +1223,128 @@ export async function startScene(scene) {
   famBtn.setAttribute('aria-label', 'Família');
   famBtn.textContent = '👪';
   famBtn.addEventListener('click', openFamilia);
-  addBtn.after(famBtn);
+
+  // ------------------------------------------------ 👫 quem está na cena
+  // Cartão com a turma toda: tocar num personagem faz ele entrar (cai do céu)
+  // ou sair da cena. O ➕ (criar personagem novo) também fica aqui dentro.
+  const quem = document.createElement('div');
+  quem.id = 'quem';
+  quem.hidden = true;
+  document.body.appendChild(quem);
+  const ordem = () => turma().map((t) => t.name);
+  const todos = () => {
+    const o = ordem();
+    const idx = (c) => { const i = o.indexOf(c.name); return i < 0 ? 99 : i; };
+    return [...chars, ...fora].sort((a, b) => idx(a) - idx(b));
+  };
+  // foto de cada um (gerada do próprio boneco; refeita quando o visual muda)
+  const fotos = new Map();
+  function fotoDe(c) {
+    const key = JSON.stringify(c.look);
+    const f = fotos.get(c.name);
+    if (f?.key === key) return f.url;
+    try {
+      const rot = c.root.rotation;
+      c.root.rotation = 0;
+      const canvas = app.renderer.extract.canvas({ target: c.body, resolution: 0.5, antialias: true });
+      c.root.rotation = rot;
+      const url = canvas.toDataURL('image/png');
+      fotos.set(c.name, { key, url });
+      return url;
+    } catch { return ''; }
+  }
+  const emojiDe = (c) => (c.look.body === 'adulto' ? '🧑' : c.look.body === 'vovo' ? '👵' : '🧒');
+  function renderQuem() {
+    const lista = todos();
+    quem.innerHTML = `<div class="card">
+      <h2>👫 Quem vem brincar?</h2>
+      <p class="who">Toque para entrar ou sair da cena</p>
+      <div class="row gente">${lista.map((c, i) => `<button class="btn pessoa ${chars.includes(c) ? 'on' : ''}" data-p="${i}"><i class="foto" data-foto="${i}">${emojiDe(c)}</i><b>${c.name}</b></button>`).join('')}<button class="btn pessoa novo" data-novo><i class="foto">➕</i><b>Novo</b></button></div>
+      <div class="row"><button class="btn" data-todos>${lista.every((c) => chars.includes(c)) ? '🙅 Ninguém' : '🙌 Todos'}</button><button class="btn big ok" data-pronto>✅ Pronto</button></div>
+    </div>`;
+    // as fotos vêm depois, para o cartão abrir na hora
+    requestAnimationFrame(() => lista.forEach((c, i) => {
+      const url = fotoDe(c);
+      const el = quem.querySelector(`[data-foto="${i}"]`);
+      if (url && el) el.innerHTML = `<img src="${url}" alt="">`;
+    }));
+  }
+  function openQuem() {
+    renderQuem();
+    quem.hidden = false;
+    panel.hidden = true;
+    sfx.pop();
+  }
+  // um lugar livre no pedaço da cena que está na tela
+  function lugarLivre() {
+    const viewW = app.screen.width / viewScale;
+    let best = null;
+    for (let k = 0; k < 16; k++) {
+      const x = clamp(camX + viewW * (0.25 + Math.random() * 0.5), WALK.left + 40, WALK.right - 40);
+      const y = clamp(WALK.bottom - 20 - Math.random() * 90, WALK.top, WALK.bottom);
+      if (inPool(x, y)) continue;
+      const perto = Math.min(999, ...chars.map((o) => Math.abs(o.root.x - x)));
+      if (!best || perto > best.perto) best = { x, y, perto };
+      if (perto > 140) break;
+    }
+    return best || { x: clamp(camX + viewW / 2, WALK.left, WALK.right), y: WALK.bottom - 10 };
+  }
+  function entra(c) {
+    fora.splice(fora.indexOf(c), 1);
+    const p = lugarLivre();
+    c.root.rotation = 0;
+    c.root.x = p.x;
+    c.root.y = 300;
+    c.pose = 'idle';
+    c.target = null;
+    actors.addChild(c.root);
+    chars.push(c);
+    c.dropAt(p.y);               // cai do céu na cena
+    sfx.whoosh?.();
+  }
+  function sai(c) {
+    if (drag?.char === c) drag = null;
+    if (c.seat) c.leaveSeat();
+    if (c.swim) stopSwim(c);
+    c.target = null;
+    c.afterWalk = null;
+    burst(c.root.x, c.root.y - 120, { n: 14, colors: [0xffd23f, 0xff8fb1, 0x7bdcff], spread: [50, 70], vy: [-120, 40], z: 99999 });
+    chars.splice(chars.indexOf(c), 1);
+    c.root.removeFromParent();
+    c.selected = false;
+    if (selected === c) { selected = null; renderPanel(); }
+    fora.push(c);
+    sfx.click();
+  }
+  quem.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-p]');
+    if (b) {
+      const c = todos()[Number(b.dataset.p)];
+      if (!c) return;
+      if (chars.includes(c)) sai(c); else entra(c);
+      renderQuem();
+      return;
+    }
+    if (e.target.closest('[data-todos]')) {
+      const lista = todos();
+      if (lista.every((c) => chars.includes(c))) lista.forEach(sai);
+      else lista.filter((c) => !chars.includes(c)).forEach(entra);
+      renderQuem();
+      return;
+    }
+    if (e.target.closest('[data-novo]')) { quem.hidden = true; openNovo(); return; }
+    if (e.target.closest('[data-pronto]') || e.target === quem) { quem.hidden = true; sfx.magic(); }
+  });
+  const quemBtn = document.createElement('button');
+  quemBtn.id = 'quem-btn';
+  quemBtn.className = 'btn round';
+  quemBtn.setAttribute('aria-label', 'Quem está na cena');
+  quemBtn.textContent = '👫';
+  quemBtn.addEventListener('click', openQuem);
+  document.getElementById('spawn').before(quemBtn);
+  quemBtn.after(famBtn);
+  // cena vazia: já abre a escolha
+  if (!chars.length) setTimeout(openQuem, 350);
 
   // todo mundo anda até o meio da tela: os grandes atrás, as crianças na frente; depois, flash!
   let foto = null;
@@ -1330,7 +1468,13 @@ export async function startScene(scene) {
     placePanel();
 
     for (const c of chars) {
-      if (c.seat) {
+      if (c.seat?.lie) {
+        // deitado: gira o boneco e encosta a cabeça no travesseiro (os pés ficam no lado de lá)
+        c.facing = 1;
+        c.root.rotation = -Math.PI / 2;
+        c.root.x = c.seat.headX + (236 + c.tall) * c.size;
+        c.root.y = c.seat.hipY - 30 * c.size;
+      } else if (c.seat) {
         c.root.x = c.seat.x;
         c.root.y = c.seat.hipY - c.hipY * c.size;
         c.root.rotation = c.seat.rot || 0;
