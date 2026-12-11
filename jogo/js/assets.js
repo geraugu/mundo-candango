@@ -8,9 +8,10 @@ const textures = {};
 // `maxSize`: maior imagem que a placa de vídeo aceita. Tablets costumam aceitar só 4096 px;
 // acima disso a imagem fica PRETA. Os fundos largos (3400 de largura) são rasterizados
 // numa resolução menor para caber.
-export async function loadAll(base, onProgress, maxSize = 4096) {
+// `only` (opcional): função que diz quais artes carregar (os minijogos não precisam de tudo).
+export async function loadAll(base, onProgress, maxSize = 4096, only = null) {
   manifest = await (await fetch(`${base}manifest.json`)).json();
-  const queue = Object.keys(manifest);
+  const queue = Object.keys(manifest).filter((n) => !only || only(n));
   const total = queue.length;
   let done = 0;
   // Poucos downloads simultâneos e novas tentativas: servidores simples (e redes ruins) agradecem.

@@ -13,8 +13,9 @@ import arvenseSala from './scenes/arvense-sala.js';
 import planetario from './scenes/planetario.js';
 import planetarioCupula from './scenes/planetario-cupula.js';
 import apartamento from './scenes/apartamento.js';
+import gramado from './scenes/gramado.js';
 
-const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, planetario, planetarioCupula, apartamento];
+const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, planetario, planetarioCupula, apartamento, gramado];
 const id = new URLSearchParams(location.search).get('cena') || SCENES[0].id;
 const scene = SCENES.find((s) => s.id === id) || SCENES[0];
 
@@ -25,4 +26,6 @@ document.getElementById('scenes').innerHTML = SCENES.filter((s) => !s.hidden)
   .map((s) => `<a class="btn round ${s === scene ? 'on' : ''}" href="?cena=${s.id}" title="${s.title}" aria-label="${s.title}">${s.emoji}</a>`).join('');
 if (scene.tip) document.querySelector('.tip').textContent = scene.tip;
 
-startScene(scene);
+// Minijogos (ex.: descer o gramado) têm o próprio motor.
+if (scene.play) scene.play();
+else startScene(scene);
