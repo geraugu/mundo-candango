@@ -11,6 +11,7 @@ const GATE = 2050;             // centro do avião parado no portão
 const PLANE = { w: 1600, h: 560, px: 800, py: 556 }; // pivô (rodas) no arquivo
 // Assentos no avião (coordenadas do arquivo): janelões e a cabine do piloto.
 const SEATS = [430, 630, 830, 1030].map((x) => ({ x, y: 405 })).concat([{ x: 1440, y: 358, pilot: true }]);
+export const TERMINAL_DOOR = 700; // portas de vidro do terminal (levam para o saguão)
 const STAIR = { x: 2304, y: 800 }; // escada encostada na porta (porta em x≈1278 do arquivo)
 
 export default {
@@ -22,7 +23,7 @@ export default {
   walk: WALK,
   camX: 1200,
   items: ['mala', 'camera', 'picole', 'balao', 'livro'],
-  tip: 'Solte as crianças nas janelas do avião (ou na cabine do piloto!) e toque em Decolar · toque na torre e na biruta',
+  tip: 'Toque na porta do terminal para entrar no saguão · solte as crianças nas janelas do avião (ou na cabine do piloto!) e toque em Decolar · toque na torre e na biruta',
 
   async build(ctx) {
     const { sprite, place, far, backdrop, actors, lights, addGlow, burst, sfx, rand, clamp } = ctx;
@@ -36,6 +37,7 @@ export default {
 
     // Terminal e torre de controle
     place('ae_terminal', 700, 800, 600);
+    ctx.addDoor({ x: TERMINAL_DOOR, y: 800, w: 180, h: 180, to: 'aeroporto-saguao', arriveX: 260 });
     const termLight = sprite('ae_terminal_luz', 0.5, 1);
     termLight.position.set(700, 800);
     lights.addChild(termLight);
