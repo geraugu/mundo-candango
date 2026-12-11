@@ -22,6 +22,11 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 .hud h1 small { font-size: .55em; font-weight: 600; opacity: .9; display: block; line-height: 1; }
 .spacer { flex: 1; }
 .group { display: flex; gap: 8px; }
+/* muitos objetos: a fileira rola de lado, e música e dia/noite ficam sempre à vista */
+#spawn { min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin-bottom: -4px; }
+#spawn::-webkit-scrollbar { display: none; }
+#spawn .btn { flex: none; }
+#musica, #night { flex: none; }
 .btn {
   font: inherit; font-weight: 800; font-size: 17px; color: var(--ink); text-decoration: none;
   border: 0; border-radius: 18px; padding: 6px 14px; min-height: 50px; background: #fff; box-shadow: var(--shadow);
@@ -77,7 +82,6 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
   100% { opacity: 0; transform: translate(-50%, -110%) scale(.9); }
 }
 #score[hidden] { display: none; }
-#scenes .btn.on { background: var(--yellow); }
 
 /* ------------------------------------------------------------- mapa (início) */
 .map-page { background: #b8d88a; overflow: hidden; }
