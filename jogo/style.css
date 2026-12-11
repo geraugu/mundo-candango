@@ -16,11 +16,17 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
   padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
   pointer-events: none;
 }
+.hud { z-index: 5; } /* acima do menu dos minijogos, para o botão da música */
 .hud > * { pointer-events: auto; }
 .hud h1 { margin: 0; font-size: clamp(18px, 2.6vw, 26px); font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .25); white-space: nowrap; pointer-events: none; }
 .hud h1 small { font-size: .55em; font-weight: 600; opacity: .9; display: block; line-height: 1; }
 .spacer { flex: 1; }
 .group { display: flex; gap: 8px; }
+/* muitos objetos: a fileira rola de lado, e música e dia/noite ficam sempre à vista */
+#spawn { min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; margin-bottom: -4px; }
+#spawn::-webkit-scrollbar { display: none; }
+#spawn .btn { flex: none; }
+#musica, #night { flex: none; }
 .btn {
   font: inherit; font-weight: 800; font-size: 17px; color: var(--ink); text-decoration: none;
   border: 0; border-radius: 18px; padding: 6px 14px; min-height: 50px; background: #fff; box-shadow: var(--shadow);
@@ -28,6 +34,7 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(43, 35, 64, .2); }
 .btn.round { width: 50px; padding: 0; justify-content: center; font-size: 24px; }
+#musica.off { opacity: .6; }
 @media (max-width: 760px) { .hide-sm, .hud h1 small { display: none; } }
 
 #panel {
@@ -54,7 +61,7 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 }
 @media (max-width: 760px) { .tip { display: none; } }
 
-#loading { position: fixed; inset: 0; display: grid; place-items: center; background: #8fd0f6; font-size: 22px; }
+#loading { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #8fd0f6; font-size: 22px; }
 #loading .bar { margin-top: 10px; height: 14px; width: 260px; border-radius: 7px; background: rgba(255, 255, 255, .6); overflow: hidden; }
 #loading .bar i { display: block; height: 100%; width: 0; background: var(--green); transition: width .2s; }
 
@@ -75,7 +82,6 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
   100% { opacity: 0; transform: translate(-50%, -110%) scale(.9); }
 }
 #score[hidden] { display: none; }
-#scenes .btn.on { background: var(--yellow); }
 
 /* ------------------------------------------------------------- mapa (início) */
 .map-page { background: #b8d88a; overflow: hidden; }

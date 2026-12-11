@@ -111,7 +111,7 @@ export default {
   tip: 'Toque na tela para pular · quando um bicho cruzar, toque em PARAR e depois em FOTO!',
 
   async play() {
-    for (const id of ['scenes', 'spawn', 'night']) document.getElementById(id).style.display = 'none';
+    for (const id of ['spawn', 'night']) document.getElementById(id).style.display = 'none';
     const hud = document.querySelector('.hud');
     const back = document.createElement('a');
     back.className = 'btn';

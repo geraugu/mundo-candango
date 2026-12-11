@@ -90,7 +90,7 @@ export default {
   tip: 'Toque acima ou abaixo da criança para desviar · pegue a Constituição, a pipoca e o picolé!',
 
   async play() {
-    for (const id of ['scenes', 'spawn', 'night']) document.getElementById(id).style.display = 'none';
+    for (const id of ['spawn', 'night']) document.getElementById(id).style.display = 'none';
     const hud = document.querySelector('.hud');
     const back = document.createElement('a');
     back.className = 'btn';

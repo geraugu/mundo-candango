@@ -1,5 +1,6 @@
 // Escolhe a cena pelo endereço (?cena=agua-mineral) e liga o motor.
 import { startScene } from './engine.js';
+import './music.js';
 import superquadra from './scenes/superquadra.js';
 import aguaMineral from './scenes/agua-mineral.js';
 import esplanada from './scenes/esplanada.js';
@@ -26,8 +27,6 @@ const scene = SCENES.find((s) => s.id === id) || SCENES[0];
 document.title = `${scene.title} · Mundo Candango`;
 document.querySelector('.hud h1').innerHTML = `${scene.emoji} ${scene.title} <small>Mundo Candango</small>`;
 document.querySelector('#loading strong').textContent = `Indo para ${scene.title}…`;
-document.getElementById('scenes').innerHTML = SCENES.filter((s) => !s.hidden)
-  .map((s) => `<a class="btn round ${s === scene ? 'on' : ''}" href="?cena=${s.id}" title="${s.title}" aria-label="${s.title}">${s.emoji}</a>`).join('');
 if (scene.tip) document.querySelector('.tip').textContent = scene.tip;
 
 // Minijogos (ex.: descer o gramado) têm o próprio motor.

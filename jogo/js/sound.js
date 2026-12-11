@@ -1,6 +1,6 @@
 // Efeitos sonoros sintetizados (sem arquivos de áudio).
 let ctx;
-function ac() {
+export function ac() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
