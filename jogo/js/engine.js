@@ -3,10 +3,11 @@
 // Cada cena (js/scenes/*.js) só descreve o cenário e chama as funções deste contexto.
 import { Application, Container, Graphics, Sprite, Text, Texture, ColorMatrixFilter, Rectangle } from 'pixi.js';
 import { loadAll, sprite } from './assets.js';
-import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS } from './rig.js';
+import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS, JOBS, PAPEIS } from './rig.js';
 import { Animal, loadFrames } from './animal.js';
 import { sfx } from './sound.js';
-import { savedLooks, saveLook, novos, lookOf, criar, remover, MAX_NOVOS } from './turma.js';
+import { savedLooks, saveLook, novos, lookOf, criar, remover, MAX_NOVOS, sobrenome, salvarSobrenome } from './turma.js';
+import { DEFAULT_JOB_ACTIONS, jobOf, speak } from './profissoes.js';
 
 export const ITEM_DEFS = {
   basquete: { file: 'item_basquete', grip: [0.5, 0.5], icon: '🏀', ball: true },
@@ -153,6 +154,8 @@ export async function startScene(scene) {
     itemActions: {
       camera(c) { c.cheer(); flash(); },
     },
+    // ação da profissão ao tocar no personagem (as cenas do lugar certo trocam por uma especial)
+    jobActions: {},
   };
 
   // flash de foto (tela branca rápida + clique)
@@ -169,6 +172,53 @@ export async function startScene(scene) {
     requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transition = 'opacity .45s ease-out'; el.style.opacity = '0'; }));
     sfx.click();
   }
+
+  // -------------------------------------------------- balão de fala e ajudantes
+  // Balão em cima da cabeça (some sozinho) e a voz do aparelho falando junto.
+  const bubbles = [];
+  ctx.say = (c, texto, { voz = true, dur = 2.6 } = {}) => {
+    for (let i = bubbles.length - 1; i >= 0; i--) if (bubbles[i].c === c) { bubbles[i].box.destroy({ children: true }); bubbles.splice(i, 1); }
+    const box = new Container();
+    const t = new Text({ text: texto, style: { fontFamily: 'Baloo 2, ui-rounded, system-ui, sans-serif', fontSize: 34, fontWeight: '800', fill: 0x2b2340, wordWrap: true, wordWrapWidth: 420, align: 'center' } });
+    t.anchor.set(0.5);
+    const w = t.width + 40, h = t.height + 22;
+    box.addChild(new Graphics().roundRect(-w / 2, -h / 2, w, h, 26).fill(0xffffff).stroke({ width: 5, color: 0x2b2340 })
+      .poly([-14, h / 2 - 3, 14, h / 2 - 3, 0, h / 2 + 22]).fill(0xffffff), t);
+    box.eventMode = 'none';
+    box.zIndex = 99995;
+    actors.addChild(box);
+    bubbles.push({ c, box, life: dur, h });
+    if (voz) speak(texto);
+  };
+  function updateBubbles(dt) {
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+      const b = bubbles[i];
+      b.life -= dt;
+      if (b.life <= 0 || b.c.root.destroyed) { b.box.destroy({ children: true }); bubbles.splice(i, 1); continue; }
+      const top = b.c.root.y - (250 + b.c.tall) * b.c.size;
+      // não deixa o balão sair da tela (nem ficar embaixo da barra do topo)
+      const viewW = app.screen.width / viewScale;
+      const half = b.box.width / 2 + 12;
+      b.box.position.set(clamp(b.c.root.x, camX + half, camX + viewW - half), Math.max(top - b.h / 2 - 10, camY + 90 / viewScale + b.h / 2));
+      b.box.alpha = Math.min(1, b.life * 3);
+    }
+  }
+  const free = (c) => !c.seat && !c.swim && c.pose !== 'held' && c.pose !== 'fall';
+  // o guarda apita e a turma faz fila atrás dele
+  ctx.fila = (g) => {
+    const others = ctx.chars.filter((o) => o !== g && free(o)).sort((a, b) => Math.abs(a.root.x - g.root.x) - Math.abs(b.root.x - g.root.x));
+    let dir = -g.facing || -1;
+    if (g.root.x + dir * 110 * (others.length + 1) < WALK.left || g.root.x + dir * 110 * (others.length + 1) > WALK.right) dir = -dir;
+    others.forEach((o, i) => {
+      o.walkTo(clamp(g.root.x + dir * 115 * (i + 1), WALK.left, WALK.right), clamp(g.root.y, WALK.top, WALK.bottom));
+      o.afterWalk = () => { o.facing = -dir; };
+    });
+  };
+  // anda até um lugar e senta (sala de aula, foto da família…)
+  ctx.goSit = (c, seat) => {
+    c.walkTo(clamp(seat.x, WALK.left, WALK.right), clamp(seat.standY, WALK.top, WALK.bottom));
+    c.afterWalk = () => { if (!seat.who && Math.abs(c.root.x - seat.x) < 40) { c.sitOn(seat); seat.onSit?.(c); } };
+  };
 
   // ------------------------------------------------------------------ portas
   // Toque na porta (ou no balão "Entrar") e todo mundo vai para outra cena.
@@ -609,6 +659,8 @@ export async function startScene(scene) {
         if (c.item?.def.food) { c.eatT = 0; return; }   // toque: dá uma mordida já
         const act = c.item && ctx.itemActions[c.item.type];
         if (act) { act(c, c.item); return; }
+        const job = jobOf(c);
+        if (job) { (ctx.jobActions[job] || DEFAULT_JOB_ACTIONS[job])(c, ctx); return; }
         if (!c.swim) c.cheer();
         sfx.hop();
         return;
@@ -635,6 +687,7 @@ export async function startScene(scene) {
         if (selected.seat?.bike) selected.seat.bike.rideTo(wp.x, wp.y);
         else {
           if (selected.swim) stopSwim(selected, selected.swim.pool.exitY);
+          selected.afterWalk = null;
           selected.walkTo(tx, ty);
         }
         sfx.click();
@@ -896,7 +949,9 @@ export async function startScene(scene) {
     const hint = selected.seat?.kind === 'boat' ? 'toque na água para remar' : selected.seat?.kind === 'bike' ? 'toque no chão para pedalar' : selected.swim ? 'toque no chão para sair da água' : 'toque no chão para andar';
     panel.hidden = false;
     panel.classList.add('small');
-    panel.innerHTML = `<div class="ph"><strong>${selected.name}</strong><span>${hint}</span><button class="x edit" data-edit aria-label="Mudar o visual">✏️</button><button class="x" data-close aria-label="Fechar">✕</button></div>`;
+    const L = selected.look;
+    const tags = [L.papel && L.papel !== 'nenhum' ? PAPEIS[L.papel]?.label : '', jobOf(selected) ? JOBS[L.job].label : ''].filter(Boolean).join(' · ');
+    panel.innerHTML = `<div class="ph"><strong>${selected.name}</strong>${tags ? `<em class="tags">${tags}</em>` : ''}<span>${hint}</span><button class="x edit" data-edit aria-label="Mudar o visual">✏️</button><button class="x" data-close aria-label="Fechar">✕</button></div>`;
   }
   panel.addEventListener('click', (e) => {
     if (e.target.closest('[data-edit]')) { sfx.pop(); openEditor(selected); return; }
@@ -909,6 +964,10 @@ export async function startScene(scene) {
   const opts = (o) => Object.entries(o).map(([k, v]) => [k, v.label]);
   const noBottom = (L) => !TOPS[L.top]?.skirt && !TOPS[L.top]?.leg && !TOPS[L.top]?.noBottom;
   const EDIT_GROUPS = [
+    { label: '💼 Profissão e família', rows: [
+      { label: 'Profissão (escolha e ganha o uniforme)', key: 'job', options: opts(JOBS) },
+      { label: (L) => `Na família${sobrenome() ? ` ${sobrenome()}` : ''} é…`, key: 'papel', options: opts(PAPEIS) },
+    ] },
     { label: '😊 Rosto', rows: [
       { label: 'Idade', key: 'body', options: opts(BODIES) },
       { label: 'Pele', key: 'skin', colors: SKINS },
@@ -995,6 +1054,7 @@ export async function startScene(scene) {
   }
   function applyLook(patch) {
     const c = editor.who;
+    if (patch.job && JOBS[patch.job]?.look) patch = { ...JOBS[patch.job].look, ...patch };
     c.setLook(patch);
     saveLook(c.name, c.look);
     editor.doll.setLook(patch);
@@ -1027,7 +1087,10 @@ export async function startScene(scene) {
       return;
     }
     const b = e.target.closest('[data-k]');
-    if (b) applyLook({ [b.dataset.k]: b.dataset.v });
+    if (b) {
+      applyLook({ [b.dataset.k]: b.dataset.v });
+      if (b.dataset.k === 'job' && JOBS[b.dataset.v]?.place) editor.doll.cheer();
+    }
   });
 
   function removeChar(c) {
@@ -1100,6 +1163,98 @@ export async function startScene(scene) {
   addBtn.addEventListener('click', openNovo);
   document.getElementById('spawn').before(addBtn);
 
+  // ------------------------------------------------------------ 👪 família
+  // Cartão com o nome da família e quem é quem; "Foto da família" junta todo mundo.
+  const fam = document.createElement('div');
+  fam.id = 'familia';
+  fam.hidden = true;
+  document.body.appendChild(fam);
+  const papelDe = (c) => (c.look.papel && c.look.papel !== 'nenhum' ? PAPEIS[c.look.papel]?.label : '');
+  function openFamilia() {
+    const nome = sobrenome();
+    fam.innerHTML = `<div class="card">
+      <h2>👪 Família ${nome ? `<span>${nome}</span>` : ''}</h2>
+      <p class="who">Qual é o nome da família?</p>
+      <input type="text" maxlength="16" placeholder="Ex.: Silva" value="${nome}" autocomplete="off" enterkeyhint="done">
+      <p class="who">Quem é quem? (toque para escolher)</p>
+      <div class="row membros">${chars.map((c, i) => `<button class="btn membro" data-m="${i}"><b>${c.name}</b><small>${[papelDe(c), jobOf(c) ? JOBS[c.look.job].label : ''].filter(Boolean).join(' · ') || 'escolher…'}</small></button>`).join('')}</div>
+      <div class="row"><button class="btn" data-f-close>✕ Fechar</button><button class="btn big ok" data-foto>📸 Foto da família</button></div>
+    </div>`;
+    fam.hidden = false;
+    sfx.pop();
+  }
+  const saveNome = () => { const i = fam.querySelector('input'); if (i) salvarSobrenome(i.value); };
+  fam.addEventListener('click', (e) => {
+    const m = e.target.closest('[data-m]');
+    if (m) {
+      saveNome();
+      fam.hidden = true;
+      const c = chars[Number(m.dataset.m)];
+      if (!c) return;
+      select(c);
+      editor.tab = 0;
+      openEditor(c);
+      return;
+    }
+    if (e.target.closest('[data-foto]')) { saveNome(); fam.hidden = true; fotoFamilia(); return; }
+    if (e.target.closest('[data-f-close]') || e.target === fam) { saveNome(); fam.hidden = true; }
+  });
+  fam.addEventListener('keydown', (e) => { if (e.key === 'Enter') { saveNome(); openFamilia(); } });
+  const famBtn = document.createElement('button');
+  famBtn.id = 'fam-btn';
+  famBtn.className = 'btn round';
+  famBtn.setAttribute('aria-label', 'Família');
+  famBtn.textContent = '👪';
+  famBtn.addEventListener('click', openFamilia);
+  addBtn.after(famBtn);
+
+  // todo mundo anda até o meio da tela: os grandes atrás, as crianças na frente; depois, flash!
+  let foto = null;
+  function fotoFamilia() {
+    const viewW = app.screen.width / viewScale;
+    const cx = clamp(camX + viewW / 2, WALK.left + 200, WALK.right - 200);
+    const gente = chars.filter((c) => c.pose !== 'held');
+    for (const c of gente) { if (c.seat) c.leaveSeat(true); if (c.swim) stopSwim(c, c.swim.pool.exitY); }
+    const big = gente.filter((c) => c.look.body !== 'crianca');
+    const kids = gente.filter((c) => c.look.body === 'crianca');
+    const rowY = (k) => clamp(WALK.bottom - 20 - k * 70, WALK.top, WALK.bottom);
+    const row = (list, y, gap) => list.forEach((c, i) => {
+      let x = clamp(cx + (i - (list.length - 1) / 2) * gap, WALK.left, WALK.right);
+      if (inPool(x, y)) x = cx;
+      c.walkTo(x, y);
+      c.afterWalk = null;
+    });
+    row(big, rowY(1), 150);
+    row(kids, rowY(0), 130);
+    foto = { t: 0, gente };
+    sfx.magic();
+  }
+  function updateFoto(dt) {
+    if (!foto) return;
+    foto.t += dt;
+    const ready = foto.gente.every((c) => c.pose !== 'walk');
+    if (!(ready && foto.t > 0.6) && foto.t < 5) return;
+    const { gente } = foto;
+    foto = null;
+    gente.forEach((c, i) => { c.facing = i % 2 ? -1 : 1; });
+    const nome = sobrenome();
+    setTimeout(() => {
+      flash();
+      gente.forEach((c) => c.cheer());
+      const cx = gente.length ? gente.reduce((a, c) => a + c.root.x, 0) / gente.length : camX + 400;
+      const g = world.toGlobal({ x: cx, y: WALK.top - 330 });
+      cheerEl.textContent = nome ? `Família ${nome}!` : 'Xiiis!';
+      cheerEl.style.left = `${g.x}px`;
+      cheerEl.style.top = `${g.y}px`;
+      cheerEl.classList.remove('go');
+      void cheerEl.offsetWidth;
+      cheerEl.classList.add('go');
+      setTimeout(() => { cheerEl.textContent = 'CESTA!'; }, 2200);
+      burst(cx, WALK.top - 250, { n: 36, colors: [0xff8fb1, 0xffd23f, 0x7bdcff, 0x3fae6a, 0xffffff], shape: 'rect', size: [5, 3], vx: [-220, 220], vy: [-520, -220], life: [1.6, 2.4], gravity: 800, spread: [200, 20], z: 99998 });
+      speak(nome ? `Família ${nome}! Xis!` : 'Digam xis!');
+    }, 500);
+  }
+
   document.getElementById('night').addEventListener('click', (e) => {
     nightTarget = nightTarget ? 0 : 1;
     e.currentTarget.textContent = nightTarget ? '☀️' : '🌙';
@@ -1154,6 +1309,8 @@ export async function startScene(scene) {
     updateBallReturns(dt);
     updateEating(dt);
     updateRideHint(time);
+    updateBubbles(dt);
+    updateFoto(dt);
     for (const b of ctx.bikes) (b.update ?? updateBike)(b, dt);
 
     // câmera acompanha quem está andando/pedalando (se ninguém estiver arrastando a tela)
@@ -1185,7 +1342,9 @@ export async function startScene(scene) {
         const pool = inPool(c.root.x, c.root.y);
         if (pool) startSwim(c, pool, c.root.y);   // andou para dentro da piscina: tchibum!
       }
+      const wasWalking = c.pose === 'walk';
       c.update(dt);
+      if (c.afterWalk && c.pose !== 'walk') { const fn = c.afterWalk; c.afterWalk = null; if (wasWalking && c.pose === 'idle') fn(); }
       if (c.swim) c.root.zIndex = c.swim.y;
     }
 

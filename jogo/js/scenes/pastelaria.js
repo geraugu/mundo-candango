@@ -52,18 +52,37 @@ export default {
     // Fritadeira (atrás do balcão): toque, chia e sai um pastel
     const fry = place('pa_fritadeira', 760, 800, 790);
     let frying = 0;
+    let entrega = null; // pastel feito pelo pasteleiro vai direto para a mão do freguês
     tap(ctx, fry, () => {
       if (frying > 0) return;
       frying = 1.3;
       sfx.frita();
     });
+    // Profissão: tocar no pasteleiro frita um pastel e ele entrega para o freguês mais perto
+    ctx.jobActions.pasteleiro = (c) => {
+      if (frying > 0) return;
+      const fregues = ctx.chars.filter((o) => o !== c && !o.item && !o.swim && o.pose !== 'held')
+        .sort((a, b) => Math.abs(a.root.x - c.root.x) - Math.abs(b.root.x - c.root.x))[0];
+      ctx.say(c, fregues ? `Um pastel para ${fregues.name}!` : 'Pastel saindo!');
+      frying = 1.3;
+      entrega = fregues || null;
+      sfx.frita();
+    };
     ctx.updaters.push((dt) => {
       if (frying <= 0) return;
       frying -= dt;
       if (Math.random() < dt * 30) burst(760 + rand(-70, 70), 800 - 300 + 96, { n: 2, colors: [0xffd166, 0xfff6c8], size: [5, 5], vy: [-160, -60], vx: [-40, 40], gravity: 300, life: [0.3, 0.6], spread: [10, 4] });
       if (frying <= 0) {
         sfx.pop();
-        if (ctx.items.filter((i) => i.type === 'pastel' && !i.holder).length < 6) ctx.spawnItem('pastel', 760, 560, rand(900, 960));
+        const quem = entrega;
+        entrega = null;
+        if (quem && !quem.item && ctx.chars.includes(quem)) {
+          const it = ctx.spawnItem('pastel', 760, 560, rand(900, 960));
+          ctx.giveItem(quem, it);
+          sfx.grab();
+          burst(quem.root.x, quem.root.y - 160, { n: 10, colors: [0xffd166, 0xfff6c8], spread: [20, 20], vy: [-160, -60], gravity: 300, life: [0.4, 0.7] });
+          quem.cheer();
+        } else if (ctx.items.filter((i) => i.type === 'pastel' && !i.holder).length < 6) ctx.spawnItem('pastel', 760, 560, rand(900, 960));
       }
     });
 

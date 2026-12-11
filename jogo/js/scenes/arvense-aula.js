@@ -103,6 +103,28 @@ export default {
       for (const c of ctx.chars) if (!c.swim) c.cheer();
     });
     ctx.updaters.push((dt, time) => { ding *= Math.exp(-dt * 2.5); sino.rotation = Math.sin(time * 28) * 0.35 * ding; });
+    // Profissão: a professora toca o sino e chama a turma para as carteiras;
+    // com todo mundo sentado, ela faz uma pergunta de tabuada (e fala a resposta).
+    let pergunta = 0;
+    ctx.jobActions.professora = (c) => {
+      ding = 1;
+      sfx.bell(784);
+      const livres = ctx.seats.filter((st) => st.kind === 'bench' && !st.who);
+      const alunos = ctx.chars.filter((o) => o !== c && !o.seat && !o.swim && o.pose !== 'held' && o.pose !== 'fall');
+      if (alunos.length && livres.length) {
+        ctx.say(c, 'Bom dia, turma! Todo mundo sentado!');
+        alunos.slice(0, livres.length).forEach((o, i) => ctx.goSit(o, livres[i]));
+        return;
+      }
+      const a = 2 + (pergunta % 4), b = 1 + ((pergunta * 3) % 9);
+      pergunta++;
+      ctx.say(c, `Quanto é ${a} vezes ${b}?`, { dur: 3.4 });
+      setTimeout(() => {
+        ctx.say(c, `${a} × ${b} = ${a * b}!`, { voz: false, dur: 2.2 });
+        speak(`${a} vezes ${b} é ${a * b}!`);
+        for (const o of ctx.chars) if (o !== c) o.cheer();
+      }, 3600);
+    };
 
     // Carteiras: toque e a carteira "fala" a próxima letra, número ou sílaba
     const LISTAS = [
