@@ -15,7 +15,7 @@ export default {
   worldW: 3000,
   walk: WALK,
   camX: 300,
-  tip: 'Solte uma criança na bicicleta e toque na trilha para pedalar · leve até a piscina para nadar · cuidado com o macaco: ele adora picolé!',
+  tip: 'Solte uma criança na bicicleta e toque na trilha para pedalar · leve até a piscina para nadar · cuidado com o macaco: ele adora picolé! · toque na placa da Trilha para o passeio de bicicleta',
 
   async build(ctx) {
     const { sprite, place, far, backdrop, lights, addGlow, rand } = ctx;
@@ -38,6 +38,8 @@ export default {
     place('arvore_torta', 1230, 800, 780);
     place('cupinzeiro', 1380, 840);
     place('am_trilha', 1480, 828);
+    // A placa da trilha abre o minijogo de pedalar na trilha do cerrado
+    ctx.addDoor({ x: 1480, y: 860, w: 200, h: 240, to: 'trilha', icon: '🚲', label: 'Trilha' });
     place('pequizeiro', 1640, 790, 770);
     place('canela_ema', 1110, 845);
     place('canela_ema', 1560, 860);
