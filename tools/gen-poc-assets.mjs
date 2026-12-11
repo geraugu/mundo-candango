@@ -1822,6 +1822,47 @@ out('bag_bolsa', 90, 84, `<path d="M14 6 L76 62" stroke="#a3214f" stroke-width="
 out('bag_mochila', 110, 92, `<rect x="6" y="8" width="98" height="74" rx="22" fill="#2f8fd6" stroke="#1a5e99" stroke-width="4"/><rect x="18" y="48" width="74" height="26" rx="10" fill="#1a5e99" opacity=".5"/>`);
 out('bag_mochila_alca', 90, 84, `<path d="M22 8 L20 50 M68 8 L70 50" stroke="#1a5e99" stroke-width="7" stroke-linecap="round"/>`);
 
+// ===================================================================== PROFISSÕES
+// Detalhes dos uniformes (por cima da camiseta tingida, moldura 90x84, pivô 45,74)
+// e os chapéus de cada profissão (moldura da cabeça 160x170).
+{
+  // Professora: crachá da escola e caneta no bolso
+  out('top_prof_det', 90, 84, `<path d="M32 6 Q45 16 58 6" stroke="#5e5a9e" stroke-width="3" fill="none"/>
+    <path d="M36 12 L42 34 M54 12 L48 34" stroke="#fcbd1e" stroke-width="2.5"/>
+    <rect x="36" y="32" width="18" height="22" rx="3" fill="#fff" stroke="#5e5a9e" stroke-width="2"/><circle cx="45" cy="40" r="4" fill="#fcbd1e"/><path d="M40 48 H50" stroke="#5e5a9e" stroke-width="2"/>
+    <rect x="62" y="24" width="14" height="14" rx="2" fill="none" stroke="#5e5a9e" stroke-width="2"/><path d="M66 16 V30" stroke="#e63946" stroke-width="3" stroke-linecap="round"/>`);
+  // Piloto: gravata, asinhas douradas e botões
+  out('top_piloto_det', 90, 84, `<path d="M32 6 L45 14 L58 6" stroke="#9aa6b2" stroke-width="2.5" fill="none"/>
+    <path d="M41 12 L49 12 L47 18 L52 50 L45 58 L38 50 L43 18Z" fill="#1b2236" stroke="#0d1220" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M56 28 Q62 24 66 28 Q70 24 76 28 Q70 32 66 30 Q62 32 56 28Z" fill="#ffd166" stroke="#a87a14" stroke-width="1.5"/>
+    <path d="M10 14 L24 10 M66 10 L80 14" stroke="#1b2236" stroke-width="6" stroke-linecap="round"/><path d="M12 14 L22 11 M68 11 L78 14" stroke="#ffd166" stroke-width="2"/>`);
+  // Pasteleiro: dólmã com duas fileiras de botões e avental
+  out('top_dolma_det', 90, 84, `<path d="M28 6 Q45 18 62 6" stroke="#9a9a9a" stroke-width="3" fill="none"/>
+    ${[22, 36, 50].map((y) => `<circle cx="34" cy="${y}" r="3" fill="#c9694a"/><circle cx="56" cy="${y}" r="3" fill="#c9694a"/>`).join('')}
+    <path d="M14 56 Q45 62 76 56 L78 74 Q45 80 12 74Z" fill="#e63946" stroke="#9a1f2a" stroke-width="2.5"/>
+    <path d="M14 56 Q30 52 30 46 M76 56 Q60 52 60 46" stroke="#e63946" stroke-width="3" fill="none"/>
+    <path d="M16 64 Q45 70 74 64" stroke="#fff" stroke-width="2" stroke-dasharray="4 4" fill="none"/>`);
+  // Guarda: colete amarelo com faixas refletivas, distintivo e apito
+  out('top_guarda_det', 90, 84, `<path d="M14 10 L34 6 L40 40 L36 74 Q22 74 8 70 L8 30 Q8 16 14 10Z" fill="#d8f03c" stroke="#8a9a12" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M76 10 L56 6 L50 40 L54 74 Q68 74 82 70 L82 30 Q82 16 76 10Z" fill="#d8f03c" stroke="#8a9a12" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M8 48 L38 50 M52 50 L82 48 M8 60 L37 62 M53 62 L82 60" stroke="#e8e8e8" stroke-width="5"/>
+    <path d="M64 22 L70 18 L76 22 L76 30 Q70 35 64 30Z" fill="#ffd166" stroke="#a87a14" stroke-width="1.5"/>
+    <path d="M40 10 Q38 24 30 30" stroke="#e63946" stroke-width="2" fill="none"/><rect x="22" y="28" width="12" height="7" rx="3.5" fill="#c0c6cc" stroke="#5b6b7a" stroke-width="1.5"/>`);
+  // Chapéus
+  out('acc_quepe_piloto', 160, 170, `<path d="M30 62 Q30 26 80 24 Q130 26 130 62Z" fill="#1b2236" stroke="#0d1220" stroke-width="3"/>
+    <path d="M22 50 Q80 30 138 50 L134 62 Q80 48 26 62Z" fill="#26304a" stroke="#0d1220" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M28 64 Q80 56 132 64 L140 76 Q80 64 20 76Z" fill="#0d1220"/>
+    <path d="M40 60 Q80 52 120 60" stroke="#ffd166" stroke-width="3" fill="none"/>
+    <path d="M66 42 Q73 36 80 42 Q87 36 94 42 Q87 48 80 46 Q73 48 66 42Z" fill="#ffd166" stroke="#a87a14" stroke-width="1.5"/>`);
+  out('acc_touca_chef', 160, 170, `<path d="M40 64 L36 28 Q30 4 54 8 Q62 -6 80 2 Q98 -6 106 8 Q130 4 124 28 L120 64Z" fill="#ffffff" stroke="#9a9a9a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M60 12 Q62 30 58 50 M80 6 V52 M100 12 Q98 30 102 50" stroke="#d4d4d4" stroke-width="2.5" fill="none"/>
+    <rect x="36" y="52" width="88" height="20" rx="6" fill="#fff" stroke="#9a9a9a" stroke-width="3"/>`);
+  out('acc_quepe_guarda', 160, 170, `<path d="M30 62 Q30 30 80 28 Q130 30 130 62Z" fill="#ffffff" stroke="#707070" stroke-width="3"/>
+    <rect x="28" y="54" width="104" height="12" rx="4" fill="#1f3a8a"/>
+    <path d="M28 66 Q80 58 132 66 L140 78 Q80 66 20 78Z" fill="#111" stroke="#000" stroke-width="2"/>
+    <path d="M72 34 L80 30 L88 34 L88 46 Q80 52 72 46Z" fill="#ffd166" stroke="#a87a14" stroke-width="2"/>`);
+}
+
 // ===================================================================== APARTAMENTO
 // Parede e piso em tons de cinza (o jogo pinta com a cor escolhida); móveis com cor própria.
 {

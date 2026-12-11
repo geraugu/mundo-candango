@@ -97,6 +97,7 @@ export default {
     actors.addChild(back, front);
     const seats = SEATS.map((s) => ({ kind: 'plane', x: 0, hipY: 0, z: 775, standY: 0, who: null, lx: s.x - PLANE.px, ly: s.y - PLANE.py, pilot: s.pilot }));
     ctx.seats.push(...seats);
+    seats.find((s) => s.pilot).onSit = (c) => { if (c.look.job === 'piloto') setTimeout(() => comandante(c), 400); };
     // luz que pisca na cauda (à noite)
     const strobe = addGlow(0, 0, 160, 0);
     const stair = place('ae_escada', STAIR.x, STAIR.y, 785);
@@ -123,6 +124,19 @@ export default {
       badge.visible = false;
     };
     ctx.onTap(badge, takeOff);
+    // Profissão: o piloto na cabine avisa os passageiros e decola sozinho;
+    // fora da cabine, pede para ser levado até lá.
+    const cabine = () => seats.find((s) => s.pilot);
+    const comandante = (c) => {
+      if (P.state !== 'gate') { ctx.say(c, 'Estamos voando! Olhem pela janela!'); return; }
+      ctx.say(c, 'Aqui fala o comandante! Apertem os cintos!');
+      sfx.aviso();
+      setTimeout(() => { if (cabine().who === c) takeOff(); }, 2600);
+    };
+    ctx.jobActions.piloto = (c) => {
+      if (c.seat === cabine()) comandante(c);
+      else { ctx.say(c, 'Me leve para a cabine do avião!'); sfx.aviso(); }
+    };
     // tocar na cauda ou no nariz: o avião "liga" os motores
     for (const [x0, w] of [[60, 280], [1340, 240]]) {
       const hit = new Container();

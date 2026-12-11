@@ -48,5 +48,7 @@ export const sfx = {
   jet: (dur = 2) => { tone(70, dur, 'sawtooth', 0.05, 160); tone(900, dur, 'sine', 0.02, 1400); },
   // "dim-dom" do aviso do aeroporto
   aviso: () => { tone(784, 0.5, 'sine', 0.12); tone(622, 0.8, 'sine', 0.12, 0, 0.35); },
+  // apito do guarda: dois trinados
+  apito: () => [0, 0.32].forEach((d) => { for (let i = 0; i < 6; i++) tone(2900 + (i % 2) * 260, 0.045, 'square', 0.035, 0, d + i * 0.045); }),
   bell: (base = 392) => [1, 2.4, 3.9].forEach((m, i) => tone(base * m, 1.6 - i * 0.4, 'sine', 0.14 / (i + 1))),
 };

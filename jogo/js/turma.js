@@ -4,6 +4,7 @@ import { SKINS, HAIR_COLORS } from './rig.js';
 
 const LOOKS_KEY = 'mundo-candango-looks';
 const TURMA_KEY = 'mundo-candango-turma';
+const FAMILIA_KEY = 'mundo-candango-familia';
 export const MAX_NOVOS = 6; // PALPITE: limite para o tablet antigo não pesar
 
 export const BASE = {
@@ -66,4 +67,11 @@ export function remover(name) {
   const looks = savedLooks();
   delete looks[name];
   write(LOOKS_KEY, looks);
+}
+
+/** Nome da família (o sobrenome que a criança escolheu). */
+export const sobrenome = () => String(read(FAMILIA_KEY, {})?.nome || '');
+export function salvarSobrenome(raw) {
+  const nome = String(raw || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  write(FAMILIA_KEY, { nome: nome && nome[0].toUpperCase() + nome.slice(1) });
 }

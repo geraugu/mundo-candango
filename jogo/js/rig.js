@@ -30,6 +30,11 @@ export const TOPS = {
   maio: { label: '🩱 Maiô', torso: 'torso_skin', skinTorso: true, over: 'top_maio', det: 'top_maio_det', noBottom: true },
   sunga: { label: '🩲 Sunga', torso: 'torso_skin', skinTorso: true, over: 'top_sunga', det: 'top_sunga_det', noBottom: true },
   macacao: { label: '👷 Macacão', torso: 'outfit_candango_torso', sleeve: 'outfit_candango_sleeve', leg: 'outfit_candango_leg', fixed: true },
+  // uniformes das profissões (cor fixa em `tint`)
+  professora: { label: '👩‍🏫 Professora', torso: 'top_camiseta', det: 'top_prof_det', sleeve: 'sleeve_curta', fixed: true, tint: '#a9a6e0' },
+  piloto: { label: '👨‍✈️ Piloto', torso: 'top_camiseta', det: 'top_piloto_det', sleeve: 'sleeve_curta', fixed: true, tint: '#ffffff' },
+  dolma: { label: '👨‍🍳 Pasteleiro', torso: 'top_camiseta', det: 'top_dolma_det', sleeve: 'sleeve_longa', fixed: true, tint: '#ffffff' },
+  guarda: { label: '👮 Guarda', torso: 'top_camiseta', det: 'top_guarda_det', sleeve: 'sleeve_curta', fixed: true, tint: '#2f56c4' },
 };
 export const JACKETS = {
   nenhum: { label: 'Sem casaco' },
@@ -66,6 +71,9 @@ export const ACCESSORIES = {
   tiara: { label: '💐 Tiara', file: 'acc_tiara' },
   chapeu: { label: '👒 Chapéu', file: 'acc_chapeu' },
   coroa: { label: '👑 Coroa', file: 'acc_coroa' },
+  quepe_piloto: { label: '✈️ Quepe de piloto', file: 'acc_quepe_piloto' },
+  touca_chef: { label: '👨‍🍳 Touca de cozinheiro', file: 'acc_touca_chef' },
+  quepe_guarda: { label: '👮 Quepe de guarda', file: 'acc_quepe_guarda' },
 };
 export const GLASSES = {
   nenhum: { label: 'Sem óculos' },
@@ -79,12 +87,32 @@ export const BAGS = {
   bolsa: { label: '👜 Bolsa', front: 'bag_bolsa' },
   mochila: { label: '🎒 Mochila', back: 'bag_mochila', front: 'bag_mochila_alca' },
 };
+// Profissões: escolher uma veste o uniforme (dá para mudar as peças depois) e
+// o personagem ganha uma ação ao ser tocado (mais forte no lugar certo).
+// PALPITE: as quatro primeiras; dá para acrescentar outras aqui.
+export const JOBS = {
+  nenhuma: { label: 'Nenhuma' },
+  professora: { label: '👩‍🏫 Professora', place: 'Escola Arvense', look: { top: 'professora', bottom: 'saia', bottomColor: '#1f3a8a', glasses: 'redondo', accessory: 'nenhum', bag: 'bolsa', shoes: 'sandalia', shoeColor: '#7a4a26' } },
+  piloto: { label: '👨‍✈️ Piloto', place: 'Aeroporto', look: { top: 'piloto', bottom: 'calca', bottomColor: '#1b2236', accessory: 'quepe_piloto', glasses: 'sol', jacket: 'nenhum', shoes: 'bota', shoeColor: '#3b3b4a' } },
+  pasteleiro: { label: '👨‍🍳 Pasteleiro', place: 'Pastelaria', look: { top: 'dolma', bottom: 'calca', bottomColor: '#3b3b4a', accessory: 'touca_chef', jacket: 'nenhum', glasses: 'nenhum', shoes: 'galocha', shoeColor: '#ffffff' } },
+  guarda: { label: '👮 Guarda', place: 'Esplanada', look: { top: 'guarda', bottom: 'calca', bottomColor: '#1f3a8a', accessory: 'quepe_guarda', jacket: 'nenhum', glasses: 'nenhum', shoes: 'bota', shoeColor: '#3b3b4a' } },
+};
+// Papel na família (aparece junto do nome). PALPITE da lista.
+export const PAPEIS = {
+  nenhum: { label: '—' },
+  mamae: { label: '👩 Mamãe' }, papai: { label: '👨 Papai' },
+  filha: { label: '👧 Filha' }, filho: { label: '👦 Filho' },
+  vovo_f: { label: '👵 Vovó' }, vovo_m: { label: '👴 Vovô' },
+  tia: { label: '👩 Titia' }, tio: { label: '👨 Titio' },
+  prima: { label: '👧 Prima' }, primo: { label: '👦 Primo' },
+  bebe: { label: '👶 Bebê' }, amigo: { label: '🤝 Amigo' },
+};
 // compatibilidade com o visual antigo ({ outfit: 'brasil' | 'candango' })
 export const OUTFITS = { brasil: { label: 'Camisa do Brasil' }, candango: { label: 'Macacão de obra' } };
 export const DEFAULT_LOOK = {
   body: 'crianca', hairStyle: 'curto', eyes: 'redondo', mouth: 'sorriso', top: 'camiseta', topColor: '#2f8fd6',
   jacket: 'nenhum', jacketColor: '#e63946', bottom: 'short', bottomColor: '#2457c9', shoes: 'tenis', shoeColor: '#ffffff',
-  accessory: 'nenhum', glasses: 'nenhum', bag: 'nenhum',
+  accessory: 'nenhum', glasses: 'nenhum', bag: 'nenhum', job: 'nenhuma', papel: 'nenhum',
 };
 export function normalizeLook(look) {
   const L = { ...DEFAULT_LOOK, ...look };
@@ -177,7 +205,7 @@ export class Character {
     const h = HAIR_STYLES[L.hairStyle] || HAIR_STYLES.curto;
     const skin = hex(L.skin);
     const hair = hex(L.hairColor);
-    const topTint = top.fixed ? undefined : hex(L.topColor);
+    const topTint = top.fixed ? (top.tint ? hex(top.tint) : undefined) : hex(L.topColor);
     const jacketTint = hex(L.jacketColor);
     const bottomTint = hex(L.bottomColor);
     const part = (name, [px, py], tint) => {

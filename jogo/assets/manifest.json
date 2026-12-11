@@ -1319,6 +1319,41 @@
   "h": 84,
   "res": 3
  },
+ "top_prof_det": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_piloto_det": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_dolma_det": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "top_guarda_det": {
+  "w": 90,
+  "h": 84,
+  "res": 3
+ },
+ "acc_quepe_piloto": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "acc_touca_chef": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "acc_quepe_guarda": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
  "ap_parede": {
   "w": 2200,
   "h": 790,
