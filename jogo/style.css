@@ -159,7 +159,7 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #instalar span { flex: 1; }
 #instalar .x { border: 0; background: #f1ece0; border-radius: 12px; width: 40px; height: 40px; font-size: 16px; cursor: pointer; }
 
-/* ------------------------------------------------- minijogo do gramado */
+/* ------------------------------------------- minijogos (gramado, trilha) */
 #mg-menu { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(43, 35, 64, .25); padding: 16px; }
 #mg-menu[hidden] { display: none; }
 #mg-menu .card {
@@ -172,3 +172,17 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #mg-menu .who:empty { display: none; }
 #mg-menu .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 6px 0 8px; }
 #mg-menu .btn.big { font-size: 24px; min-height: 64px; padding: 6px 22px; background: var(--yellow); }
+
+/* trilha do cerrado: botões Parar / Foto e o álbum de bichos */
+#mg-acts { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 12px; z-index: 20; }
+#mg-acts[hidden], #mg-acts [hidden] { display: none; }
+#mg-acts .btn.big { font-size: 28px; min-height: 76px; padding: 6px 26px; background: var(--yellow); animation: pop .25s ease-out; }
+#mg-acts [data-a="parar"] { background: #ff6b5e; color: #fff; animation: pulse .8s ease-in-out infinite alternate; }
+#mg-acts [data-a="foto"] { background: #7bdcff; }
+@keyframes pulse { to { transform: scale(1.08); } }
+#mg-menu .album { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+#mg-menu .album span { display: flex; flex-direction: column; align-items: center; width: 78px; min-height: 74px; justify-content: center; padding: 6px 2px; border-radius: 14px; background: #f1ece0; font-size: 30px; opacity: .55; }
+#mg-menu .album span.tem { opacity: 1; background: #e5f6d0; }
+#mg-menu .album span.agora { outline: 4px solid var(--yellow); }
+#mg-menu .album img { width: 64px; height: 50px; object-fit: contain; }
+#mg-menu .album small { font-size: 12px; font-weight: 800; line-height: 1.1; }
