@@ -230,3 +230,24 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #familia .btn.big { font-size: 22px; min-height: 60px; padding: 6px 22px; }
 #familia .btn.ok { background: var(--green); color: #fff; }
 #panel .ph em.tags { font-style: normal; font-size: 14px; font-weight: 800; background: #fff3c4; border-radius: 10px; padding: 2px 8px; white-space: nowrap; }
+
+/* 👫 quem está na cena */
+#quem-btn { flex: none; background: #d6ecff; }
+#quem { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: rgba(43, 35, 64, .3); padding: 16px; }
+#quem[hidden] { display: none; }
+#quem .card { background: #fff; border-radius: 26px; box-shadow: 0 8px 0 rgba(0, 0, 0, .18); padding: 16px 22px 20px; width: min(720px, 94vw);
+  max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+#quem h2 { margin: 0; font-size: clamp(24px, 4vw, 34px); }
+#quem p { margin: 0; font-size: 18px; }
+#quem .who { font-weight: 800; }
+#quem .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 4px 0; }
+#quem .pessoa { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 104px; min-height: 132px; padding: 4px 4px 6px;
+  background: #f1ece0; border-radius: 20px; line-height: 1.1; opacity: .7; }
+#quem .pessoa.on { background: var(--yellow); outline: 4px solid var(--ink); opacity: 1; }
+#quem .pessoa.on::after { content: '✓'; position: absolute; top: 4px; right: 8px; font-size: 22px; font-weight: 800; color: var(--green); }
+#quem .pessoa.novo { opacity: 1; background: #e3f6e9; border: 3px dashed var(--green); }
+#quem .pessoa .foto { font-style: normal; flex: 1; display: grid; place-items: center; font-size: 46px; width: 100%; }
+#quem .pessoa .foto img { max-width: 92px; max-height: 92px; object-fit: contain; }
+#quem .pessoa b { font-size: 17px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#quem .btn.big { font-size: 22px; min-height: 60px; padding: 6px 22px; }
+#quem .btn.ok { background: var(--green); color: #fff; }
