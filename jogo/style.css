@@ -122,7 +122,7 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #editor .ed-prev { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center;
   background: radial-gradient(ellipse at 50% 92%, rgba(0,0,0,.12) 0 22%, transparent 23%), rgba(255,255,255,.55); border-radius: 26px; overflow: hidden; }
 #editor .ed-prev canvas { height: 100% !important; width: auto !important; max-width: 100%; object-fit: contain; }
-#editor .ed-actions { display: flex; gap: 10px; }
+#editor .ed-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 #editor .btn.ok { background: var(--green); color: #fff; }
 #editor .ed-right { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 #editor .ed-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -192,3 +192,22 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #mg-menu .album span.agora { outline: 4px solid var(--yellow); }
 #mg-menu .album img { width: 64px; height: 50px; object-fit: contain; }
 #mg-menu .album small { font-size: 12px; font-weight: 800; line-height: 1.1; }
+
+/* ---------- ➕ criar personagem novo ---------- */
+#add-char { flex: none; background: var(--yellow); }
+#novo { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: rgba(43, 35, 64, .35); padding: 16px; }
+#novo[hidden] { display: none; }
+#novo .card { background: #fff; border-radius: 26px; box-shadow: 0 8px 0 rgba(0, 0, 0, .18); padding: 18px 24px 22px; width: min(560px, 94vw);
+  text-align: center; animation: pop .25s ease-out; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+#novo h2 { margin: 0; font-size: clamp(24px, 4vw, 34px); }
+#novo p { margin: 0; font-size: 18px; }
+#novo .who { font-weight: 800; }
+#novo input { font: inherit; font-weight: 800; font-size: 26px; text-align: center; width: 100%; max-width: 360px; padding: 8px 14px; border: 4px solid var(--ink); border-radius: 18px; }
+#novo .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 4px 0; }
+#novo .btn.kind { font-size: 20px; min-height: 60px; background: #f1ece0; }
+#novo .btn.kind.on { background: var(--yellow); outline: 4px solid var(--ink); }
+#novo .btn.big { font-size: 22px; min-height: 60px; padding: 6px 22px; }
+#novo .btn.ok, #editor .btn.ok { background: var(--green); color: #fff; }
+#editor .btn.del { background: #ffd6d6; }
+#editor .btn.del[hidden] { display: none; }
+#editor .btn.del.sure { background: #ff6b5e; color: #fff; }

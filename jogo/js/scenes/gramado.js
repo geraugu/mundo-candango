@@ -4,7 +4,8 @@
 // Tem motor próprio (bem mais simples que o das cenas) para rodar leve no tablet.
 import { Application, Container, Graphics, Sprite, Text, Texture, TilingSprite } from 'pixi.js';
 import { loadAll, sprite } from '../assets.js';
-import { Character, SKINS, HAIR_COLORS, HIP_Y } from '../rig.js';
+import { Character } from '../rig.js';
+import { turma, BASE } from '../turma.js';
 import { sfx } from '../sound.js';
 
 const VIEW_H = 900;            // altura "lógica" da tela
@@ -15,14 +16,11 @@ const KID_X = 330;             // a criança fica parada; o gramado é que passa
 const LIVES = 3;
 const BEST_KEY = 'mundo-candango-gramado-recorde';
 const RETURN = '?cena=esplanada&x=1150';
-const KIDS = {
-  Isabela: { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' },
-  Theo: { skin: SKINS[4], hairStyle: 'cachos', hairColor: HAIR_COLORS[0], outfit: 'candango', accessory: 'bone' },
-};
+// a turma toda (Isabela, Theo e quem foi criado no ➕) pode descer
+const KIDS = Object.fromEntries(turma().map((t) => [t.name, t.look]));
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
-const savedLooks = () => { try { return JSON.parse(localStorage.getItem('mundo-candango-looks')) || {}; } catch { return {}; } };
 const lerp = (a, b, k) => a + (b - a) * k;
 
 // --------------------------------------------------------------- desenhos
@@ -163,8 +161,8 @@ export default {
     const sled = new Container();      // papelão + criança andam juntos
     actors.addChild(sled);
     const kidsIdle = [];
-    for (const [i, name] of Object.keys(KIDS).entries()) {
-      const c = new Character(name, { ...KIDS[name], ...savedLooks()[name] }, 0, 0);
+    for (const [i, name] of Object.keys(BASE).entries()) {
+      const c = new Character(name, { ...KIDS[name] }, 0, 0);
       c.hit.eventMode = 'none';
       c.root.rotation = -ANG;
       c.root.position.set(KID_X - 70 + i * 170, LANES[0] - 10);
@@ -226,11 +224,11 @@ export default {
       objs.length = 0;
       for (const c of kidsIdle) c.root.visible = false;
       if (kid) { kid.root.destroy({ children: true }); board.destroy(); }
-      kid = new Character(name, { ...KIDS[name], ...savedLooks()[name] }, 0, 0);
+      kid = new Character(name, { ...KIDS[name] }, 0, 0);
       kid.hit.eventMode = 'none';
       kid.pose = 'sit';
       kid.seat = { kind: 'papelao' };
-      kid.root.y = -HIP_Y * kid.size - 8;
+      kid.root.y = -kid.hipY * kid.size - 8;
       board = cardboard();
       sled.addChild(board, kid.root);
       state = 'run';
@@ -389,7 +387,7 @@ export default {
         tumble = Math.max(0, tumble - dt);
         hurt = Math.max(0, hurt - dt);
         sled.rotation = tumble > 0 ? Math.sin(tumble * 30) * 0.35 * tumble : 0;
-        kid.root.y = -HIP_Y * kid.size - 8 - bump;
+        kid.root.y = -kid.hipY * kid.size - 8 - bump;
         sled.alpha = hurt > 0 && state === 'run' ? (Math.sin(time * 30) > 0 ? 1 : 0.35) : 1;
         kid.update(dt);
         // grama voando atrás do papelão

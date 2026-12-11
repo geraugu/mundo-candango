@@ -5,7 +5,8 @@
 // Tem motor próprio (bem mais simples que o das cenas) para rodar leve no tablet.
 import { AnimatedSprite, Application, Assets, Container, Graphics, Texture, TilingSprite } from 'pixi.js';
 import { loadAll, sprite } from '../assets.js';
-import { Character, SKINS, HAIR_COLORS, HIP_Y } from '../rig.js';
+import { Character } from '../rig.js';
+import { turma, BASE } from '../turma.js';
 import { sfx } from '../sound.js';
 
 const VIEW_H = 900;           // altura "lógica" da tela
@@ -21,10 +22,9 @@ const BIKE = { saddleX: -22, saddleY: 80, wheelR: 34, wheelX: 50, wheelY: 36 };
 const BEST_KEY = 'mundo-candango-trilha-recorde';
 const ALBUM_KEY = 'mundo-candango-trilha-album';
 const RETURN = '?cena=agua-mineral&x=1480';
-const KIDS = {
-  Isabela: { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco', bike: 0xe63946 },
-  Theo: { skin: SKINS[4], hairStyle: 'cachos', hairColor: HAIR_COLORS[0], outfit: 'candango', accessory: 'bone', bike: 0x1f8fd6 },
-};
+// a turma toda (Isabela, Theo e quem foi criado no ➕) pode pedalar; cada um com uma cor de bicicleta
+const BIKE_COLORS = [0xe63946, 0x1f8fd6, 0x3fae6a, 0xf28c28, 0x8a5cd6, 0xff8fb1, 0xffd23f, 0x2b2340];
+const KIDS = Object.fromEntries(turma().map((t, i) => [t.name, { ...t.look, bike: BIKE_COLORS[i % BIKE_COLORS.length] }]));
 // Bichos que cruzam a trilha (desenhados no Figma). `pts`: quanto vale a foto.
 // PALPITE: lobo-guará, tatu e seriema ainda não têm desenho; entram aqui quando tiverem.
 const BICHOS = {
@@ -38,7 +38,6 @@ const BICHOS = {
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const savedLooks = () => { try { return JSON.parse(localStorage.getItem('mundo-candango-looks')) || {}; } catch { return {}; } };
 const loadAlbum = () => { try { return JSON.parse(localStorage.getItem(ALBUM_KEY)) || {}; } catch { return {}; } };
 const lerp = (a, b, k) => a + (b - a) * k;
 
@@ -181,8 +180,8 @@ export default {
     let kid = null;
     let bike = null;
     const kidsIdle = [];
-    for (const [i, name] of Object.keys(KIDS).entries()) {
-      const c = new Character(name, { ...KIDS[name], ...savedLooks()[name] }, BIKE_X - 60 + i * 180, TRAIL_Y - 10);
+    for (const [i, name] of Object.keys(BASE).entries()) {
+      const c = new Character(name, { ...KIDS[name] }, BIKE_X - 60 + i * 180, TRAIL_Y - 10);
       c.hit.eventMode = 'none';
       c.root.zIndex = 1;
       actors.addChild(c.root);
@@ -344,12 +343,12 @@ export default {
       if (finish) { finish.destroy({ children: true }); finish = null; }
       for (const c of kidsIdle) c.root.visible = false;
       if (kid) { bike.r.destroy({ children: true }); }
-      kid = new Character(name, { ...KIDS[name], ...savedLooks()[name] }, 0, 0);
+      kid = new Character(name, { ...KIDS[name] }, 0, 0);
       kid.hit.eventMode = 'none';
       kid.pose = 'sit';
       kid.seat = seat;
       bike = makeBike(KIDS[name].bike);
-      kid.root.position.set(BIKE.saddleX, -BIKE.saddleY - HIP_Y * kid.size);
+      kid.root.position.set(BIKE.saddleX, -BIKE.saddleY - kid.hipY * kid.size);
       bike.r.addChild(kid.root);
       bike.r.position.set(BIKE_X, TRAIL_Y);
       bike.r.zIndex = TRAIL_Y + 1;
