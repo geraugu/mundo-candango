@@ -1,6 +1,7 @@
 // Mapa do Plano Piloto (o "avião"): a tela inicial do jogo. Cada lugar tem um
 // desenhinho no chão (o prédio de verdade, em miniatura) e um balão com o nome.
-// O Lago Paranoá abraça o avião pelo leste, com a Ponte JK no braço sul.
+// O Lago Paranoá abraça o avião pelo leste, com a Ponte JK no meio do braço sul.
+// A Rodoviária fica no cruzamento do Eixo Monumental com o Eixão (t=0.5 do arco).
 import { sfx } from './sound.js';
 
 // `at`: ponto no chão onde fica o desenho do lugar
@@ -12,7 +13,7 @@ export const PLACES = [
   { id: 'agua-mineral', name: 'Água Mineral', icon: '🚲', color: '#c0582f', at: [250, 250] },
   { id: 'torre', name: 'Torre de TV', icon: '🗼', color: '#e63946', at: [640, 448] },
   { id: 'arvense', name: 'Escola Arvense', icon: '🏫', color: '#8888c2', at: [880, 250] },
-  { id: 'planetario', name: 'Planetário', icon: '🔭', color: '#1f2a4a', at: [440, 540] },
+  { id: 'planetario', name: 'Planetário', icon: '🔭', color: '#1f2a4a', at: [470, 352] },
   { id: 'parque', name: 'Parque da Cidade', icon: '🎡', color: '#ff7a59', at: [530, 775] },
 ];
 
@@ -87,7 +88,7 @@ function mapSVG() {
   let mata = '';   // Parque Nacional (mata do cerrado)
   for (let i = 0; i < 46; i++) mata += tree((60 + r() * 360) | 0, (90 + r() * 260) | 0, 0.8 + r() * 0.6, ['#4f8a3c', '#5f9a45', '#6aa84f'][i % 3]);
   let ipes = '';   // ipês amarelos e rosas pelo Plano
-  for (const [x, y, c] of [[700, 330, '#f7c815'], [760, 590, '#f06cb4'], [1120, 380, '#f7c815'], [980, 760, '#f06cb4'], [380, 420, '#f7c815'], [620, 820, '#f7c815'], [1180, 620, '#f06cb4'], [300, 620, '#f06cb4']]) ipes += tree(x, y, 1.1, c);
+  for (const [x, y, c] of [[700, 330, '#f7c815'], [760, 590, '#f06cb4'], [1120, 380, '#f7c815'], [980, 760, '#f06cb4'], [340, 560, '#f7c815'], [620, 820, '#f7c815'], [1180, 620, '#f06cb4'], [300, 620, '#f06cb4']]) ipes += tree(x, y, 1.1, c);
 
   // Eixo Rodoviário (as asas) e as superquadras ao longo dele
   const P0 = [1010, 110];
@@ -109,6 +110,7 @@ function mapSVG() {
       }
     }
   }
+  const RODO = quad(P0, P1, P2, 0.5); // cruzamento dos eixos
   const ARC = `M${P0.join(' ')} Q${P1.join(' ')} ${P2.join(' ')}`;
   // ministérios dos dois lados da Esplanada
   let ministries = '';
@@ -126,7 +128,7 @@ function mapSVG() {
   const boats = [0, 1, 2].map((i) => `<g><animateMotion dur="${30 + i * 8}s" begin="-${i * 9}s" repeatCount="indefinite" path="M1330 ${260 + i * 140} C1460 ${300 + i * 140} 1470 ${380 + i * 120} 1380 ${430 + i * 120} C1320 ${400 + i * 120} 1300 ${320 + i * 140} 1330 ${260 + i * 140}Z"/>
     <path d="M-9 0 H9 L6 4 H-6Z" fill="#fff" stroke="#3a3350" stroke-width="1.2"/><path d="M0 -1 V-16 L9 -2Z" fill="${['#ffd166', '#ff8fb1', '#fff'][i]}" stroke="#3a3350" stroke-width="1.2"/></g>`).join('');
   // Ponte JK: três arcos no braço sul do lago
-  const jk = `<g transform="translate(1080 832) rotate(-38)">
+  const jk = `<g transform="translate(1300 692) rotate(-48) scale(.8)">
     <rect x="-110" y="-5" width="220" height="10" rx="4" fill="#f6f6f2" stroke="#9aa6b2" stroke-width="2"/>
     ${[-70, 0, 70].map((x) => `<path d="M${x - 40} 0 Q${x} -46 ${x + 40} 0" stroke="#fff" stroke-width="5" fill="none"/><path d="M${x - 40} 0 Q${x} -46 ${x + 40} 0" stroke="#9aa6b2" stroke-width="1.5" fill="none"/>`).join('')}
   </g>`;
@@ -165,6 +167,9 @@ function mapSVG() {
     <!-- Parque da Cidade: gramado com caminhos -->
     <path d="M390 690 Q530 640 670 690 Q700 790 630 860 Q490 890 400 830 Q350 760 390 690Z" fill="#94cf6a" stroke="#7fb04f" stroke-width="3"/>
     <path d="M410 790 Q530 730 650 810 M470 700 Q510 790 570 860" stroke="#f1ead6" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- vias W3 e L2, paralelas ao Eixão -->
+    <path d="M${P0[0] - 130} ${P0[1] + 40} Q${P1[0] - 130} ${P1[1]} ${P2[0] - 130} ${P2[1] - 40}" stroke="#f1ead6" stroke-width="8" fill="none" opacity=".8"/>
+    <path d="M${P0[0] + 110} ${P0[1] - 20} Q${P1[0] + 120} ${P1[1]} ${P2[0] + 110} ${P2[1] + 20}" stroke="#f1ead6" stroke-width="8" fill="none" opacity=".8"/>
     <!-- lago -->
     <path d="${LAKE}" fill="url(#agua)"/>
     <path d="${LAKE}" fill="none" stroke="#f1e3b5" stroke-width="9"/>
@@ -173,10 +178,7 @@ function mapSVG() {
     ${jk}
     ${label(1330, 90, '🏡 Lago Norte', 22, '#4f7a34')}
     ${label(1420, 820, '🏡 Lago Sul', 22, '#4f7a34')}
-    ${label(1160, 880, 'Ponte JK', 18, '#4f7a34')}
-    <!-- vias W3 e L2, paralelas ao Eixão -->
-    <path d="M${P0[0] - 130} ${P0[1] + 40} Q${P1[0] - 130} ${P1[1]} ${P2[0] - 130} ${P2[1] - 40}" stroke="#f1ead6" stroke-width="8" fill="none" opacity=".8"/>
-    <path d="M${P0[0] + 110} ${P0[1] - 20} Q${P1[0] + 120} ${P1[1]} ${P2[0] + 110} ${P2[1] + 20}" stroke="#f1ead6" stroke-width="8" fill="none" opacity=".8"/>
+    ${label(1395, 735, 'Ponte JK', 18, '#4f7a34')}
     ${quadras}
     <path d="${ARC}" stroke="#e9e1c9" stroke-width="40" fill="none" stroke-linecap="round"/>
     <path d="${ARC}" stroke="#f6f0dd" stroke-width="30" fill="none" stroke-linecap="round"/>
@@ -185,13 +187,13 @@ function mapSVG() {
     <rect x="220" y="426" width="1080" height="48" rx="24" fill="#f6f0dd" stroke="#e9e1c9" stroke-width="4"/>
     <rect x="250" y="441" width="1010" height="18" rx="9" fill="#8fca5e"/>
     ${ministries}
-    <circle cx="${P1[0] + 90}" cy="450" r="26" fill="#f6f0dd" stroke="#e9e1c9" stroke-width="4"/>
+    <circle cx="${RODO[0]}" cy="${RODO[1]}" r="26" fill="#f6f0dd" stroke="#e9e1c9" stroke-width="4"/>
     ${cars}
     ${ipes}
     ${label(1060, 135, 'Asa Norte', 26)}
     ${label(1060, 790, 'Asa Sul', 26)}
-    ${label(330, 412, 'Eixo Monumental', 20)}
-    ${label(P1[0] + 92, 418, 'Rodoviária', 16, '#6b5a3a')}
+    ${label(320, 505, 'Eixo Monumental', 20)}
+    ${label(RODO[0], 418, 'Rodoviária', 16, '#6b5a3a')}
     ${markers}
     ${clouds}
     <g><animateMotion dur="24s" repeatCount="indefinite" rotate="auto" path="M-120 260 C400 80 1100 140 1760 300"/><g transform="rotate(45)"><text font-size="52" text-anchor="middle">✈️</text></g></g>
