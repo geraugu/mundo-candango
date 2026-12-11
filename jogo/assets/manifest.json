@@ -924,6 +924,71 @@
   "h": 170,
   "res": 2
  },
+ "ae_far": {
+  "w": 3400,
+  "h": 420,
+  "res": 1.5
+ },
+ "ae_ground": {
+  "w": 3400,
+  "h": 330,
+  "res": 1.5
+ },
+ "ae_terminal": {
+  "w": 1400,
+  "h": 560,
+  "res": 1.5
+ },
+ "ae_terminal_luz": {
+  "w": 1400,
+  "h": 560,
+  "res": 1
+ },
+ "ae_torre": {
+  "w": 300,
+  "h": 820,
+  "res": 1.5
+ },
+ "ae_aviao_fundo": {
+  "w": 1600,
+  "h": 560,
+  "res": 1.5
+ },
+ "ae_aviao": {
+  "w": 1600,
+  "h": 560,
+  "res": 1.5
+ },
+ "ae_escada": {
+  "w": 380,
+  "h": 300,
+  "res": 2
+ },
+ "ae_biruta_poste": {
+  "w": 120,
+  "h": 420,
+  "res": 2
+ },
+ "ae_biruta": {
+  "w": 220,
+  "h": 80,
+  "res": 2
+ },
+ "ae_carrinho": {
+  "w": 440,
+  "h": 170,
+  "res": 2
+ },
+ "ae_placa": {
+  "w": 300,
+  "h": 260,
+  "res": 2
+ },
+ "item_mala": {
+  "w": 90,
+  "h": 120,
+  "res": 3
+ },
  "top_camiseta": {
   "w": 90,
   "h": 84,

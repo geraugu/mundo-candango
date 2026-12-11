@@ -24,7 +24,7 @@ Depois, abra http://localhost:5173. No tablet ou celular da mesma rede Wi-Fi, us
 ```
 index.html          mapa do Plano Piloto (tela inicial); lugares prontos abrem a cena, os outros têm cadeado
 jogo/               o jogo em PixiJS (WebGL)
-  index.html        tela da cena (?cena=superquadra | esplanada | catedral | lago | parque | agua-mineral)
+  index.html        tela da cena (?cena=superquadra | esplanada | catedral | lago | parque | agua-mineral | aeroporto …)
   js/engine.js      motor: câmera, toque/arrastar, personagens, itens, bicicleta, caiaque, piscina, dia/noite
   js/scenes/*.js    uma cena por arquivo
   js/mapa.js        o mapa (lista PLACES: tire `locked` quando a cena ficar pronta)

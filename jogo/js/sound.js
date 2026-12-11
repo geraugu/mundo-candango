@@ -44,5 +44,9 @@ export const sfx = {
   frita: () => { for (let i = 0; i < 14; i++) tone(2600 + Math.random() * 2400, 0.05, 'square', 0.02, -800, i * 0.08); },
   nham: () => { tone(220, 0.08, 'square', 0.05, -60); tone(180, 0.09, 'square', 0.05, -50, 0.12); },
   gole: () => [0, 0.14, 0.28].forEach((d) => tone(300, 0.1, 'sine', 0.12, 400, d)),
+  // motor do avião: ronco que sobe (dur em segundos)
+  jet: (dur = 2) => { tone(70, dur, 'sawtooth', 0.05, 160); tone(900, dur, 'sine', 0.02, 1400); },
+  // "dim-dom" do aviso do aeroporto
+  aviso: () => { tone(784, 0.5, 'sine', 0.12); tone(622, 0.8, 'sine', 0.12, 0, 0.35); },
   bell: (base = 392) => [1, 2.4, 3.9].forEach((m, i) => tone(base * m, 1.6 - i * 0.4, 'sine', 0.14 / (i + 1))),
 };

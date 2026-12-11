@@ -2,6 +2,8 @@
 // desenhinho no chão (o prédio de verdade, em miniatura) e um balão com o nome.
 // O Lago Paranoá abraça o avião pelo leste, com a Ponte JK no meio do braço sul.
 // A Rodoviária fica no cruzamento do Eixo Monumental com o Eixão (t=0.5 do arco).
+// O Aeroporto fica na ponta do braço sul do lago, do lado do Lago Sul (o aviãozinho
+// do mapa decola de lá).
 import { sfx } from './sound.js';
 
 // `at`: ponto no chão onde fica o desenho do lugar
@@ -15,6 +17,7 @@ export const PLACES = [
   { id: 'arvense', name: 'Escola Arvense', icon: '🏫', color: '#8888c2', at: [880, 250] },
   { id: 'planetario', name: 'Planetário', icon: '🔭', color: '#1f2a4a', at: [470, 352] },
   { id: 'parque', name: 'Parque da Cidade', icon: '🎡', color: '#ff7a59', at: [530, 775] },
+  { id: 'aeroporto', name: 'Aeroporto', icon: '✈️', color: '#2f56c4', at: [1250, 840] },
 ];
 
 function rng(seed) {
@@ -74,6 +77,10 @@ const LANDMARK = {
       <circle r="32" fill="none" stroke="#ff7a59" stroke-width="4"/>
       ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i * Math.PI) / 4; const x = (Math.cos(a) * 32).toFixed(1), y = (Math.sin(a) * 32).toFixed(1); return `<path d="M0 0 L${x} ${y}" stroke="#4a5060" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="${['#ffd166', '#2f8fd6', '#3fae6a', '#e63946'][i % 4]}" stroke="#3a3350" stroke-width="1.5"/>`; }).join('')}
     </g><circle r="4" fill="#4a5060"/></g>`,
+  aeroporto: () => `<ellipse cx="0" cy="2" rx="50" ry="8" fill="#000" opacity=".12"/>
+    <rect x="-46" y="-22" width="62" height="22" fill="#6fb2dc" ${OL}/><path d="M-52 -22 Q-15 -30 22 -22" stroke="#fbf8ef" stroke-width="6" fill="none"/>
+    <rect x="28" y="-54" width="8" height="54" fill="#fbf8ef" ${OL}/><path d="M22 -54 L26 -64 H38 L42 -54Z" fill="#5fb7a6" ${OL}/>
+    <circle cx="32" cy="-68" r="3" fill="#e63946"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle>`,
 };
 
 function mapSVG() {
@@ -196,7 +203,7 @@ function mapSVG() {
     ${label(RODO[0], 418, 'Rodoviária', 16, '#6b5a3a')}
     ${markers}
     ${clouds}
-    <g><animateMotion dur="24s" repeatCount="indefinite" rotate="auto" path="M-120 260 C400 80 1100 140 1760 300"/><g transform="rotate(45)"><text font-size="52" text-anchor="middle">✈️</text></g></g>
+    <g><animateMotion dur="24s" repeatCount="indefinite" rotate="auto" path="M1250 815 C1150 700 900 300 500 180 C250 110 0 120 -200 160"/><g transform="rotate(45)"><text font-size="52" text-anchor="middle">✈️</text></g></g>
     <g transform="translate(1540 160)"><circle r="40" fill="#fff" opacity=".9" stroke="#e5dccb" stroke-width="3"/><path d="M0 -30 L11 0 L0 30 L-11 0Z" fill="#e63946"/><path d="M0 0 L11 0 L0 30 L-11 0Z" fill="#4a5060"/>
       <text y="-44" font-size="22" font-weight="800" text-anchor="middle" fill="#2b2340" ${FONT}>N</text></g>
   </svg>`;
