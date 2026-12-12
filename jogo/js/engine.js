@@ -24,6 +24,7 @@ export const ITEM_DEFS = {
   caldo: { file: 'item_caldo', grip: [0.5, 0.7], icon: '🥤', food: true, drink: true },
   mala: { file: 'item_mala', grip: [0.5, 0.1], icon: '🧳' },
   passagem: { file: 'item_passagem', grip: [0.3, 0.6], icon: '🎫' },
+  paodequeijo: { file: 'item_paodequeijo', grip: [0.5, 0.5], icon: '🧀', food: true },
 };
 // O visual de cada personagem fica guardado (turma.js) e vale em todas as cenas.
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

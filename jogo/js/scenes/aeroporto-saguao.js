@@ -1,12 +1,13 @@
-// Cena (por dentro): o saguão do Aeroporto de Brasília. Entra-se pela porta do terminal.
+// Cena (por dentro): o saguão do Aeroporto de Brasília. Entra-se pela porta EMBARQUE da
+// fachada; no fim, à direita, o elevador sobe para o raio-x e a sala de embarque.
 // Painel de voos, balcão de check-in (o computador imprime o cartão de embarque; quem
 // fica atrás do balcão é o atendente), balança que despacha a mala, esteira de malas
 // (as malas despachadas voltam por ela) e fileiras de cadeiras.
 import { Container, Graphics, Rectangle, Text } from 'pixi.js';
 import { SKINS, HAIR_COLORS } from '../rig.js';
-import { TERMINAL_DOOR } from './aeroporto.js';
+import { PORTA } from './aeroporto-portas.js';
 
-const WALK = { top: 790, bottom: 985, left: 60, right: 2740 };
+const WALK = { top: 790, bottom: 985, left: 60, right: 3240 };
 const COUNTER = { x: 1650, y: 840 };           // atrás do balcão (y<840) fica o atendente
 const SCALE = { x: 1180, y: 905 };             // balança de malas
 const BELT = { x: 2480, y: 905, top: 905 - 120, left: 2190, right: 2760 }; // esteira de malas
@@ -22,11 +23,11 @@ export default {
   emoji: '🧳',
   hidden: true,                // não aparece nos botões de cena: entra-se pela porta
   art: ['ai'], // prefixos da arte própria desta cena (o resto não é carregado)
-  worldW: 2800,
+  worldW: 3300,
   walk: WALK,
   camX: 0,
   items: ['mala', 'passagem', 'picole', 'livro', 'camera'],
-  tip: 'Toque no computador do check-in para imprimir o cartão de embarque · solte a mala na balança para despachar e veja ela voltar na esteira · toque no painel de voos',
+  tip: 'Toque no computador do check-in para imprimir o cartão de embarque · solte a mala na balança para despachar · depois pegue o elevador (lá no fim, à direita) para o raio-x e o embarque',
 
   async build(ctx) {
     const { sprite, place, backdrop, actors, addGlow, burst, sfx, rand } = ctx;
@@ -41,7 +42,11 @@ export default {
     door.zIndex = 600;
     door.eventMode = 'none';
     actors.addChild(door);
-    ctx.addDoor({ x: 180, y: 790, w: 200, h: 310, to: 'aeroporto', arriveX: TERMINAL_DOOR, label: 'Sair' });
+    ctx.addDoor({ x: 180, y: 790, w: 200, h: 310, to: 'aeroporto', arriveX: PORTA.fachadaEmbarque, label: 'Sair' });
+
+    // Elevador para o 1º andar (raio-x e embarque)
+    place('ai_elevador', PORTA.saguaoElevador, 790, 600);
+    ctx.addDoor({ x: PORTA.saguaoElevador, y: 790, w: 320, h: 420, to: 'aeroporto-elevador', arriveX: PORTA.elevadorTerreo, label: 'Elevador', icon: '🛗' });
 
     // Cadeiras de espera
     for (const cx of [440, 860]) {
