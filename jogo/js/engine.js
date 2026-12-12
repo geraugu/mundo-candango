@@ -512,25 +512,53 @@ export async function startScene(scene) {
   // da turma: não aparecem no 👫 nem no 👪, mas a criança pode tocar (elas falam),
   // arrastar, sentar no banco, dar coisas... PALPITE: 3 por cena (2 no modo leve);
   // a cena pode mudar com `figurantes: n` (o apartamento é a casa da família: 0).
+  // O nome é sorteado junto com a aparência: menina/mulher ganha nome feminino e
+  // um visual que combina (cabelo, roupa, enfeite); menino/homem, nome masculino.
   const NOMES = {
-    crianca: ['Ana', 'Pedro', 'Lucas', 'Maria', 'Davi', 'Laura', 'Gabriel', 'Helena', 'Miguel', 'Sofia', 'Caio', 'Lara', 'Enzo', 'Alice'],
-    adulto: ['Rafael', 'Joana', 'Marcos', 'Carla', 'Paulo', 'Renata', 'Diego', 'Patrícia', 'Bruno', 'Fernanda', 'Tiago', 'Luana'],
-    vovo: ['Seu Zé', 'Dona Cida', 'Seu Raimundo', 'Dona Lurdes', 'Seu Antônio', 'Dona Neide'],
+    crianca: {
+      f: ['Ana', 'Maria', 'Laura', 'Helena', 'Sofia', 'Lara', 'Alice', 'Júlia', 'Valentina', 'Cecília'],
+      m: ['Pedro', 'Lucas', 'Davi', 'Gabriel', 'Miguel', 'Caio', 'Enzo', 'Arthur', 'Heitor', 'Bernardo'],
+    },
+    adulto: {
+      f: ['Joana', 'Carla', 'Renata', 'Patrícia', 'Fernanda', 'Luana', 'Juliana', 'Camila'],
+      m: ['Rafael', 'Marcos', 'Paulo', 'Diego', 'Bruno', 'Tiago', 'André', 'Felipe'],
+    },
+    vovo: {
+      f: ['Dona Cida', 'Dona Lurdes', 'Dona Neide', 'Dona Zefa', 'Dona Glória'],
+      m: ['Seu Zé', 'Seu Raimundo', 'Seu Antônio', 'Seu Benedito', 'Seu Chico'],
+    },
+  };
+  // peças de cada um (o resto do guarda-roupa serve para os dois). PALPITE:
+  // menino de cabelo curto ou cachinhos, sem saia, vestido, maiô, laço, tiara,
+  // coroa, óculos de coração ou bolsa; menina com cabelo comprido e sem sunga.
+  const VISUAL = {
+    f: { hair: ['cachos', 'chiquinhas', 'longo', 'rabo'], semTop: ['sunga'], semBottom: [], semAcc: [], semGlasses: [], semBag: [] },
+    m: { hair: ['curto', 'curto', 'cachos'], semTop: ['vestido', 'maio'], semBottom: ['saia'], semAcc: ['laco', 'tiara', 'coroa'], semGlasses: ['coracao'], semBag: ['bolsa'] },
   };
   const FALAS_FIG = ['Vamos brincar?', 'Que dia bonito!', 'Eu adoro Brasília!', 'Oba, amigos novos!', 'Você viu o ipê florido?', 'Tô passeando!', 'Quer ser meu amigo?', 'Tchau, até mais!'];
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const keys = (o) => Object.keys(o);
-  function lookAleatorio(body) {
+  const UNIFORME = ['quepe_piloto', 'touca_chef', 'quepe_guarda']; // só quem está trabalhando
+  const sem = (o, fora) => keys(o).filter((k) => !fora.includes(k));
+  function lookAleatorio(body, sexo) {
+    const V = VISUAL[sexo];
     const look = {
       body, skin: pick(SKINS), hairColor: body === 'vovo' ? pick(['#d9d9d9', '#bdbdbd', '#ffffff']) : pick(HAIR_COLORS.slice(0, 5)), // cabelo branco só nos vovôs
-      eyes: pick(keys(EYES)), mouth: pick(keys(MOUTHS)), hairStyle: pick(keys(HAIR_STYLES)),
-      top: pick(keys(TOPS).filter((k) => !TOPS[k].fixed)), topColor: pick(CLOTH_COLORS), bottom: pick(keys(BOTTOMS)), bottomColor: pick(CLOTH_COLORS),
+      eyes: pick(keys(EYES)), mouth: pick(keys(MOUTHS)), hairStyle: pick(V.hair.filter((k) => HAIR_STYLES[k])),
+      top: pick(keys(TOPS).filter((k) => !TOPS[k].fixed && !V.semTop.includes(k))), topColor: pick(CLOTH_COLORS),
+      bottom: pick(sem(BOTTOMS, V.semBottom)), bottomColor: pick(CLOTH_COLORS),
       jacket: Math.random() < 0.25 ? pick(keys(JACKETS)) : 'nenhum', jacketColor: pick(CLOTH_COLORS),
       shoes: pick(keys(SHOES)), shoeColor: pick(CLOTH_COLORS),
-      accessory: Math.random() < 0.5 ? pick(keys(ACCESSORIES)) : 'nenhum', glasses: Math.random() < (body === 'vovo' ? 0.7 : 0.25) ? pick(keys(GLASSES)) : 'nenhum', bag: Math.random() < 0.3 ? pick(keys(BAGS)) : 'nenhum',
+      accessory: Math.random() < 0.5 ? pick(sem(ACCESSORIES, [...V.semAcc, ...UNIFORME])) : 'nenhum',
+      glasses: Math.random() < (body === 'vovo' ? 0.7 : 0.25) ? pick(sem(GLASSES, V.semGlasses)) : 'nenhum',
+      bag: Math.random() < 0.3 ? pick(sem(BAGS, V.semBag)) : 'nenhum',
     };
-    // alguns adultos estão trabalhando (com uniforme e a ação da profissão)
-    if (body === 'adulto' && Math.random() < 0.3) { const job = pick(keys(JOBS).filter((k) => JOBS[k].look)); Object.assign(look, JOBS[job].look, { job }); }
+    // alguns adultos estão trabalhando (com uniforme e a ação da profissão);
+    // professora só mulher (o uniforme vem de saia)
+    if (body === 'adulto' && Math.random() < 0.3) {
+      const job = pick(keys(JOBS).filter((k) => JOBS[k].look && (sexo === 'f' || k !== 'professora')));
+      Object.assign(look, JOBS[job].look, { job });
+    }
     return look;
   }
   const figurantes = [];
@@ -539,7 +567,8 @@ export async function startScene(scene) {
   for (let i = 0; i < nFig; i++) {
     const r = Math.random();
     const body = r < 0.45 ? 'crianca' : r < 0.85 ? 'adulto' : 'vovo';
-    const nome = pick(NOMES[body].filter((n) => !usados.has(n)));
+    const sexo = Math.random() < 0.5 ? 'f' : 'm';
+    const nome = pick(NOMES[body][sexo].filter((n) => !usados.has(n)));
     if (!nome) continue;
     usados.add(nome);
     let x = 0, y = 0;
@@ -548,7 +577,7 @@ export async function startScene(scene) {
       y = rand(WALK.top + 20, WALK.bottom - 10);
       if (!inPool(x, y)) break;
     }
-    const c = new Character(nome, lookAleatorio(body), x, y);
+    const c = new Character(nome, lookAleatorio(body, sexo), x, y);
     c.figurante = true;
     c.passeio = rand(1, 6);              // segundos até dar o próximo passeio
     c.facing = Math.random() < 0.5 ? -1 : 1;
