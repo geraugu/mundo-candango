@@ -47,6 +47,7 @@ export const sfx = {
   // motor do avião: ronco que sobe (dur em segundos)
   jet: (dur = 2) => { tone(70, dur, 'sawtooth', 0.05, 160); tone(900, dur, 'sine', 0.02, 1400); },
   // "dim-dom" do aviso do aeroporto
+  buzina: () => [0, 0.24].forEach((d) => { tone(392, 0.17, 'square', 0.05, 0, d); tone(494, 0.17, 'square', 0.04, 0, d); }),
   aviso: () => { tone(784, 0.5, 'sine', 0.12); tone(622, 0.8, 'sine', 0.12, 0, 0.35); },
   // apito do guarda: dois trinados
   apito: () => [0, 0.32].forEach((d) => { for (let i = 0; i < 6; i++) tone(2900 + (i % 2) * 260, 0.045, 'square', 0.035, 0, d + i * 0.045); }),

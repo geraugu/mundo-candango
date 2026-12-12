@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="560" viewBox="0 0 300 560">
+    <rect x="10" y="110" width="280" height="450" fill="#5b6370" stroke="#3a3350" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="30" y="130" width="116" height="430" fill="#bfe6ff" stroke="#2b5d8a" stroke-width="5"/><rect x="154" y="130" width="116" height="430" fill="#bfe6ff" stroke="#2b5d8a" stroke-width="5"/>
+    <path d="M50 160 L100 160 L40 300Z" fill="#fff" opacity=".45"/>
+    <rect x="0" y="10" width="300" height="90" rx="14" fill="#1f3a68" stroke="#0e1f3d" stroke-width="5"/>
+    <text x="150" y="70" font-size="42" text-anchor="middle" fill="#ffd166" font-family="sans-serif" font-weight="bold">7 ✈</text></svg>

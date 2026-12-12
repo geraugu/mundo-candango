@@ -794,6 +794,11 @@
   "h": 70,
   "res": 3
  },
+ "item_paodequeijo": {
+  "w": 70,
+  "h": 56,
+  "res": 3
+ },
  "item_caldo": {
   "w": 56,
   "h": 100,
@@ -1060,9 +1065,14 @@
   "res": 3
  },
  "ai_fundo": {
-  "w": 2800,
+  "w": 3300,
   "h": 1000,
   "res": 1
+ },
+ "ai_elevador": {
+  "w": 380,
+  "h": 560,
+  "res": 2
  },
  "ai_painel": {
   "w": 700,
@@ -1100,6 +1110,126 @@
   "res": 2
  },
  "ai_planta": {
+  "w": 140,
+  "h": 260,
+  "res": 2
+ },
+ "af_far": {
+  "w": 3000,
+  "h": 420,
+  "res": 1.5
+ },
+ "af_ground": {
+  "w": 3000,
+  "h": 330,
+  "res": 1.5
+ },
+ "af_terminal": {
+  "w": 2600,
+  "h": 640,
+  "res": 1.5
+ },
+ "af_terminal_luz": {
+  "w": 2600,
+  "h": 640,
+  "res": 1
+ },
+ "af_taxi_fundo": {
+  "w": 760,
+  "h": 360,
+  "res": 2
+ },
+ "af_taxi": {
+  "w": 760,
+  "h": 360,
+  "res": 2
+ },
+ "af_aviaozinho": {
+  "w": 320,
+  "h": 120,
+  "res": 2
+ },
+ "af_placa_taxi": {
+  "w": 160,
+  "h": 300,
+  "res": 2
+ },
+ "el_fundo": {
+  "w": 1800,
+  "h": 1000,
+  "res": 1
+ },
+ "el_vista": {
+  "w": 1300,
+  "h": 1900,
+  "res": 1
+ },
+ "ax_fundo": {
+  "w": 3000,
+  "h": 1000,
+  "res": 1
+ },
+ "ax_esteira": {
+  "w": 1500,
+  "h": 180,
+  "res": 2
+ },
+ "ax_maquina": {
+  "w": 460,
+  "h": 330,
+  "res": 2
+ },
+ "ax_monitor": {
+  "w": 360,
+  "h": 480,
+  "res": 2
+ },
+ "ax_portal": {
+  "w": 300,
+  "h": 500,
+  "res": 2
+ },
+ "ax_fita": {
+  "w": 520,
+  "h": 150,
+  "res": 2
+ },
+ "ax_bandeja": {
+  "w": 150,
+  "h": 40,
+  "res": 2
+ },
+ "ag_fundo": {
+  "w": 3200,
+  "h": 1000,
+  "res": 1
+ },
+ "ag_cadeiras": {
+  "w": 420,
+  "h": 200,
+  "res": 2
+ },
+ "ag_balcao": {
+  "w": 520,
+  "h": 260,
+  "res": 2
+ },
+ "ag_porta": {
+  "w": 300,
+  "h": 560,
+  "res": 2
+ },
+ "ag_lanchonete": {
+  "w": 520,
+  "h": 460,
+  "res": 2
+ },
+ "ag_tela": {
+  "w": 640,
+  "h": 220,
+  "res": 2
+ },
+ "ag_planta": {
   "w": 140,
   "h": 260,
   "res": 2

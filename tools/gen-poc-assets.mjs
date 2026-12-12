@@ -1249,6 +1249,9 @@ out('pa_prateleira', 420, 240, `<rect x="10" y="80" width="400" height="16" rx="
 out('item_pastel', 100, 70, `<path d="M6 62 Q8 8 50 6 Q92 8 94 62Z" fill="#f4c46a" stroke="#c4862a" stroke-width="4" stroke-linejoin="round"/>
   ${[...Array(7)].map((_, i) => `<path d="M${14 + i * 12} 60 v-8" stroke="#c4862a" stroke-width="3" stroke-linecap="round"/>`).join('')}
   <path d="M28 30 Q50 18 72 30" stroke="#ffe3a0" stroke-width="5" fill="none" stroke-linecap="round"/>`, '', 3);
+// Item: pão de queijo (da lanchonete da sala de embarque)
+out('item_paodequeijo', 70, 56, `<ellipse cx="35" cy="32" rx="30" ry="22" fill="#f0c15a" stroke="#b07a1e" stroke-width="4"/>
+  <path d="M18 24 Q30 14 46 20" stroke="#ffe3a0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="26" cy="38" r="3" fill="#d99a3a"/><circle cx="44" cy="34" r="3" fill="#d99a3a"/>`, '', 3);
 out('item_caldo', 56, 100, `<path d="M6 20 L50 20 L44 96 L12 96Z" fill="#d7e87a" stroke="#8a9a3a" stroke-width="4" stroke-linejoin="round"/>
   <path d="M8 34 L48 34" stroke="#fff" stroke-width="4" opacity=".7"/><path d="M34 20 L44 0" stroke="#e63946" stroke-width="5" stroke-linecap="round"/>
   <ellipse cx="28" cy="22" rx="20" ry="5" fill="#f4ffc0"/>`, '', 3);
@@ -1664,24 +1667,33 @@ out('item_mala', 90, 120, `<path d="M30 30 V8 H60 V30" stroke="#3a3350" stroke-w
 // ============================================================ AEROPORTO (saguão)
 // Por dentro do terminal: janelão para a pista, painel de voos, balcão de check-in com
 // balança e esteira, esteira de malas (restituição) e fileiras de cadeiras.
-// Mundo de 2800; chão de y=780 a 1000.
+// Mundo de 3300 (o elevador para o embarque fica no fim, à direita); chão de y=780 a 1000.
 {
   const O = 'stroke="#3a3350" stroke-width="5" stroke-linejoin="round"';
+  const W = 3300;
   let floor = '';
-  for (let x = 0; x < 2800; x += 140) floor += `<path d="M${x} 784 L${x - 60} 1000" stroke="#c9ced6" stroke-width="3"/>`;
-  for (const y of [830, 900]) floor += `<rect y="${y}" width="2800" height="3" fill="#c9ced6"/>`;
+  for (let x = 0; x < W; x += 140) floor += `<path d="M${x} 784 L${x - 60} 1000" stroke="#c9ced6" stroke-width="3"/>`;
+  for (const y of [830, 900]) floor += `<rect y="${y}" width="${W}" height="3" fill="#c9ced6"/>`;
   let mull = '';
-  for (let x = 100; x < 2800; x += 220) mull += `<rect x="${x}" y="150" width="14" height="440" fill="#e9eef3"/>`;
-  out('ai_fundo', 2800, 1000, `<rect width="2800" height="780" fill="#eef2f6"/>
-    <rect y="150" width="2800" height="440" fill="url(#c)"/>
-    <path d="M0 470 Q700 440 1400 460 T2800 455 L2800 590 L0 590Z" fill="#8cc865"/>
-    <rect y="520" width="2800" height="40" fill="#8d939b"/>${[...Array(28)].map((_, i) => `<rect x="${i * 100 + 20}" y="538" width="50" height="5" fill="#fff"/>`).join('')}
+  for (let x = 100; x < W; x += 220) mull += `<rect x="${x}" y="150" width="14" height="440" fill="#e9eef3"/>`;
+  out('ai_fundo', W, 1000, `<rect width="${W}" height="780" fill="#eef2f6"/>
+    <rect y="150" width="${W}" height="440" fill="url(#c)"/>
+    <path d="M0 470 Q700 440 1400 460 T${W} 455 L${W} 590 L0 590Z" fill="#8cc865"/>
+    <rect y="520" width="${W}" height="40" fill="#8d939b"/>${[...Array(33)].map((_, i) => `<rect x="${i * 100 + 20}" y="538" width="50" height="5" fill="#fff"/>`).join('')}
     <g transform="translate(1900 430) scale(.35)" opacity=".9"><path d="M60 180 H1340 Q1500 180 1560 300 Q1590 360 1540 410 Q1500 440 1420 440 H420 Q200 440 60 250Z" fill="#fff" stroke="#9aa6b2" stroke-width="10"/><path d="M70 180 L120 10 H210 L340 182Z" fill="#14984a"/></g>
-    ${mull}<rect y="140" width="2800" height="16" fill="#fbf8ef"/><rect y="586" width="2800" height="20" fill="#fbf8ef"/>
-    <rect y="0" width="2800" height="60" fill="#fbf8ef"/>${[...Array(14)].map((_, i) => `<rect x="${i * 200 + 60}" y="54" width="80" height="10" rx="5" fill="#fff6c8"/>`).join('')}
-    <rect y="760" width="2800" height="24" fill="#a8afb8"/>
-    <rect y="784" width="2800" height="216" fill="url(#p)"/>${floor}`,
+    ${mull}<rect y="140" width="${W}" height="16" fill="#fbf8ef"/><rect y="586" width="${W}" height="20" fill="#fbf8ef"/>
+    <rect y="0" width="${W}" height="60" fill="#fbf8ef"/>${[...Array(17)].map((_, i) => `<rect x="${i * 200 + 60}" y="54" width="80" height="10" rx="5" fill="#fff6c8"/>`).join('')}
+    <rect y="760" width="${W}" height="24" fill="#a8afb8"/>
+    <rect y="784" width="${W}" height="216" fill="url(#p)"/>${floor}`,
     lin('c', [[0, '#7cc7f0'], [1, '#cdeeff']]) + lin('p', [[0, '#e6e9ee'], [1, '#cfd5dc']]), 1);
+  // Elevador do saguão (sobe para o raio-x e o embarque): 380x560, chão em y=560.
+  out('ai_elevador', 380, 560, `
+    <rect x="10" y="100" width="360" height="460" rx="10" fill="#9aa3ad" ${O}/>
+    <rect x="40" y="150" width="148" height="410" fill="#c4ccd6" stroke="#5b6370" stroke-width="5"/><rect x="192" y="150" width="148" height="410" fill="#c4ccd6" stroke="#5b6370" stroke-width="5"/>
+    <path d="M70 180 L120 180 L60 320Z M222 180 L262 180 L212 300Z" fill="#fff" opacity=".35"/>
+    <rect x="110" y="110" width="160" height="34" rx="8" fill="#1b2236"/><text x="190" y="136" font-size="24" text-anchor="middle" fill="#7dff9a" font-family="monospace" font-weight="bold">▲ 1</text>
+    <rect x="0" y="0" width="380" height="84" rx="14" fill="#ffd23f" ${O}/>
+    <text x="190" y="56" font-size="34" text-anchor="middle" fill="#2b2340" font-family="sans-serif" font-weight="bold">⬆ EMBARQUE</text>`, '', 2);
   // Painel de voos: 700x300, pendurado (pivô no alto, 350,0). As linhas são escritas no jogo.
   out('ai_painel', 700, 300, `<path d="M200 0 V30 M500 0 V30" stroke="#5b6b7a" stroke-width="6"/>
     <rect x="6" y="30" width="688" height="264" rx="14" fill="#1b2236" ${O}/>
@@ -1718,6 +1730,265 @@ out('item_mala', 90, 120, `<path d="M30 30 V8 H60 V30" stroke="#3a3350" stroke-w
   out('ai_planta', 140, 260, `<path d="M70 170 Q30 90 20 40 M70 170 Q70 80 72 10 M70 170 Q110 90 124 44" stroke="#2f9157" stroke-width="14" fill="none" stroke-linecap="round"/>
     <path d="M30 170 H110 L100 256 H40Z" fill="#c9694a" ${O}/>`, '', 2);
 }
+// ======================================================== AEROPORTO (por fora)
+// A fachada do terminal vista da calçada, com a rua do embarque na frente: táxi,
+// marquise branca, portas de vidro (EMBARQUE leva ao saguão) e aviõezinhos no céu.
+// Mundo de 3000; calçada de y=790 a 902 e a rua até 1000.
+{
+  const r = rng(77);
+  const O = 'stroke="#3a3350" stroke-width="5" stroke-linejoin="round"';
+  let trees = '';
+  for (let i = 0; i < 36; i++) {
+    const x = r() * 3000, y = 250 + r() * 30, s = 0.35 + r() * 0.35;
+    trees += `<g transform="translate(${f(x)} ${f(y)}) scale(${f(s)})"><path d="M0 0 V-50" stroke="#6b4a2e" stroke-width="9"/><ellipse cx="0" cy="-66" rx="50" ry="28" fill="${['#5e9b47', '#4f8d3d', '#6aa84f'][i % 3]}"/></g>`;
+  }
+  out('af_far', 3000, 420, `
+    <path d="M0 220 Q600 160 1300 205 T2600 190 T3000 210 L3000 420 L0 420Z" fill="url(#h1)"/>
+    ${trees}
+    <g transform="translate(2650 300)"><path d="M-14 0 L-10 -200 H10 L14 0Z" fill="#e6e9ee" stroke="#a8afb8" stroke-width="3"/><path d="M-36 -200 L-28 -232 H28 L36 -200Z" fill="#5fb7a6" stroke="#2f6e66" stroke-width="3"/><path d="M-30 -236 H30" stroke="#fbf8ef" stroke-width="8"/><circle cx="0" cy="-250" r="5" fill="#e63946"/></g>
+    <path d="M0 280 Q900 262 1800 272 T3000 268 L3000 420 L0 420Z" fill="url(#h2)"/>`,
+    lin('h1', [[0, '#a6d27d'], [1, '#86bd63']]) + lin('h2', [[0, '#8cc865'], [1, '#76b553']]), 1.5);
+
+  let tiles = '';
+  for (let x = 0; x < 3000; x += 90) tiles += `<path d="M${x} 122 L${x - 30} 232" stroke="#c9c2b0" stroke-width="3"/>`;
+  let dashes = '';
+  for (let x = 30; x < 3000; x += 180) dashes += `<rect x="${x}" y="284" width="100" height="8" rx="3" fill="#fff" opacity=".9"/>`;
+  let zebra = '';
+  for (let i = 0; i < 6; i++) zebra += `<rect x="${1040 + i * 30 - 6}" y="248" width="18" height="82" fill="#fff" opacity=".92"/>`;
+  out('af_ground', 3000, 330, `
+    <rect width="3000" height="122" fill="#7cc257"/>
+    <rect y="118" width="3000" height="114" fill="url(#c)"/>${tiles}
+    <rect y="160" width="3000" height="3" fill="#c9c2b0"/><rect y="200" width="3000" height="3" fill="#c9c2b0"/>
+    <rect y="228" width="3000" height="14" fill="#b9b3a6"/><rect y="240" width="3000" height="4" fill="#8a857b"/>
+    <rect y="244" width="3000" height="86" fill="url(#a)"/>${dashes}${zebra}`,
+    lin('c', [[0, '#efe8d6'], [1, '#e0d6bd']]) + lin('a', [[0, '#6e747c'], [1, '#5b6169']]), 1.5);
+
+  // Terminal: 2600x640, chão em y=640. Porta EMBARQUE centrada em x=900, DESEMBARQUE em x=1900.
+  let mull = '';
+  for (let x = 120; x < 2500; x += 80) mull += `<rect x="${x}" y="250" width="6" height="390" fill="#e9eef3"/>`;
+  const door = (x, label) => `
+    <rect x="${x - 110}" y="410" width="220" height="230" fill="#bfe6ff" stroke="#2b5d8a" stroke-width="7"/>
+    <path d="M${x} 410 V640" stroke="#2b5d8a" stroke-width="6"/><path d="M${x - 70} 430 L${x - 30} 430 L${x - 90} 520Z" fill="#fff" opacity=".45"/>
+    <rect x="${x - 140}" y="356" width="280" height="54" rx="10" fill="#2f56c4" stroke="#1b2f6e" stroke-width="5"/>
+    <text x="${x}" y="394" font-size="30" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">${label}</text>`;
+  out('af_terminal', 2600, 640, `
+    <rect x="80" y="240" width="2440" height="400" fill="url(#v)" stroke="#c9ced6" stroke-width="5"/>
+    <path d="M80 330 H2520" stroke="#e9eef3" stroke-width="6"/>${mull}
+    <path d="M120 270 L360 270 L220 470Z M1300 270 L1560 270 L1380 480Z M2200 270 L2440 270 L2300 450Z" fill="#fff" opacity=".2"/>
+    ${door(900, 'EMBARQUE ✈')}${door(1900, 'DESEMBARQUE')}
+    <path d="M0 196 Q650 150 1300 186 Q1950 222 2600 176 L2600 236 Q1950 280 1300 244 Q650 208 0 254Z" fill="#fbf8ef" stroke="#a8afb8" stroke-width="5"/>
+    ${[160, 640, 1160, 1640, 2140, 2460].map((x) => `<rect x="${x - 15}" y="226" width="30" height="414" fill="#fbf8ef" stroke="#c9ced6" stroke-width="4"/>`).join('')}
+    <rect x="750" y="40" width="1100" height="100" rx="18" fill="#1f3a68" stroke="#0e1f3d" stroke-width="5"/>
+    <text x="1300" y="102" font-size="56" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">AEROPORTO DE BRASÍLIA</text>
+    <text x="1300" y="130" font-size="22" text-anchor="middle" fill="#ffd166" font-family="sans-serif" font-weight="bold">PRESIDENTE JUSCELINO KUBITSCHEK</text>
+    <rect x="900" y="140" width="14" height="40" fill="#5b6b7a"/><rect x="1686" y="140" width="14" height="44" fill="#5b6b7a"/>`,
+    lin('v', [[0, '#6fb2dc'], [1, '#3f86b8']]), 1.5);
+  out('af_terminal_luz', 2600, 640, `<rect x="86" y="256" width="2428" height="150" fill="#ffe9a0" opacity=".5"/>`, '', 1);
+
+  // Táxi: 760x360, rodas no chão em y=356, frente para a direita. Duas janelas
+  // vazadas (crianças sentam com o quadril em (280,232) e (470,232)); fundo = bancos.
+  const BODY = 'M30 210 Q30 170 80 166 L170 160 L230 52 Q240 40 262 40 H520 Q546 40 560 56 L650 160 L716 170 Q744 176 744 214 L744 296 Q744 318 720 318 H50 Q30 318 30 296Z';
+  const winHoles = '<path d="M206 166 L262 66 H372 V200 H200Z"/><path d="M392 66 H520 Q530 66 538 76 L612 200 H392Z"/>';
+  out('af_taxi_fundo', 760, 360, `<clipPath id="c"><path d="${BODY}"/></clipPath><g clip-path="url(#c)">
+    <rect x="180" y="40" width="460" height="200" fill="#3b3550"/>
+    <rect x="220" y="110" width="110" height="130" rx="20" fill="#8a5a3b"/><rect x="420" y="110" width="110" height="130" rx="20" fill="#8a5a3b"/>
+    <circle cx="590" cy="170" r="24" fill="none" stroke="#2b2b33" stroke-width="8"/></g>`, '', 2);
+  out('af_taxi', 760, 360, `
+    <mask id="m"><rect width="760" height="360" fill="#fff"/><g fill="#000">${winHoles}</g></mask>
+    <g mask="url(#m)">
+      <path d="${BODY}" fill="url(#b)" ${O}/>
+      <path d="M36 236 H740" stroke="#2f56c4" stroke-width="16"/><path d="M36 256 H740" stroke="#ffd23f" stroke-width="8"/>
+      <path d="M382 60 V310" stroke="#9aa6b2" stroke-width="4"/><rect x="300" y="226" width="40" height="8" rx="4" fill="#5b6b7a"/><rect x="560" y="226" width="40" height="8" rx="4" fill="#5b6b7a"/>
+      <rect x="712" y="190" width="30" height="24" rx="6" fill="#fff6a0" stroke="#3a3350" stroke-width="3"/><rect x="32" y="190" width="22" height="24" rx="5" fill="#e63946" stroke="#3a3350" stroke-width="3"/>
+    </g>
+    <path d="M206 166 L262 66 H372 V200 H200Z M392 66 H520 Q530 66 538 76 L612 200 H392Z" fill="none" stroke="#3a3350" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="320" y="6" width="130" height="40" rx="8" fill="#ffd23f" ${O}/><text x="385" y="36" font-size="26" text-anchor="middle" fill="#2b2340" font-family="sans-serif" font-weight="bold">TÁXI</text>
+    ${[170, 600].map((x) => `<circle cx="${x}" cy="312" r="44" fill="#2b2b33"/><circle cx="${x}" cy="312" r="18" fill="#aab4c0"/>`).join('')}`,
+    lin('b', [[0, '#ffffff'], [1, '#d9dee5']]), 2);
+
+  // Aviãozinho lá no céu: 320x120, nariz para a direita.
+  out('af_aviaozinho', 320, 120, `
+    <path d="M30 60 L18 18 H48 L86 52Z" fill="#14984a"/>
+    <path d="M20 54 H250 Q300 54 312 72 Q300 88 250 88 H60 Q30 86 20 54Z" fill="#fff" stroke="#9aa6b2" stroke-width="4"/>
+    <path d="M140 74 L200 74 L150 108 L120 108Z" fill="#cfd8e2" stroke="#9aa6b2" stroke-width="3"/>
+    ${[100, 130, 160, 190, 220].map((x) => `<circle cx="${x}" cy="66" r="5" fill="#3f6fd1"/>`).join('')}
+    <path d="M24 80 H310" stroke="#2f56c4" stroke-width="4"/>`, '', 2);
+
+  // Placa do ponto de táxi: 160x300, pé em (80,300).
+  out('af_placa_taxi', 160, 300, `<rect x="72" y="90" width="16" height="210" fill="#5b6b7a"/>
+    <rect x="10" y="10" width="140" height="90" rx="14" fill="#ffd23f" ${O}/>
+    <text x="80" y="54" font-size="34" text-anchor="middle" font-family="sans-serif">🚕</text>
+    <text x="80" y="88" font-size="24" text-anchor="middle" fill="#2b2340" font-family="sans-serif" font-weight="bold">TÁXI</text>`, '', 2);
+}
+
+// =================================================== AEROPORTO (elevador)
+// Elevador panorâmico: a parede do fundo é de vidro e mostra o saguão (térreo)
+// e o andar do embarque passando. Mundo de 1800; chão de y=790 a 1000.
+{
+  const O = 'stroke="#3a3350" stroke-width="5" stroke-linejoin="round"';
+  const WIN = { x: 300, y: 130, w: 1140, h: 560 };
+  let floor = '';
+  for (let x = 0; x < 1800; x += 60) floor += `<path d="M${x} 794 L${x - 40} 1000" stroke="#7d8590" stroke-width="2"/>`;
+  out('el_fundo', 1800, 1000, `
+    <mask id="m"><rect width="1800" height="1000" fill="#fff"/><rect x="${WIN.x}" y="${WIN.y}" width="${WIN.w}" height="${WIN.h}" rx="20" fill="#000"/></mask>
+    <g mask="url(#m)">
+      <rect width="1800" height="790" fill="url(#w)"/>
+      ${[...Array(18)].map((_, i) => `<rect x="${i * 100}" y="0" width="3" height="790" fill="#fff" opacity=".25"/>`).join('')}
+      <rect y="0" width="1800" height="70" fill="#5b6370"/>${[300, 700, 1100, 1500].map((x) => `<rect x="${x - 90}" y="22" width="180" height="22" rx="11" fill="#fff6c8"/>`).join('')}
+      <rect y="560" width="1800" height="20" fill="#c9ced6"/><rect y="574" width="1800" height="6" fill="#8d939b"/>
+      ${[40, 1580].map((x) => `<rect x="${x - 14}" y="300" width="208" height="494" rx="6" fill="#3a3f47"/>`).join('')}
+    </g>
+    <rect x="${WIN.x}" y="${WIN.y}" width="${WIN.w}" height="${WIN.h}" rx="20" fill="#bfe6ff" opacity=".18"/>
+    <path d="M${WIN.x + 80} ${WIN.y} L${WIN.x + 240} ${WIN.y} L${WIN.x + 60} ${WIN.y + WIN.h} L${WIN.x - 0} ${WIN.y + WIN.h}Z M${WIN.x + 700} ${WIN.y} L${WIN.x + 780} ${WIN.y} L${WIN.x + 600} ${WIN.y + WIN.h} L${WIN.x + 520} ${WIN.y + WIN.h}Z" fill="#fff" opacity=".18"/>
+    <rect x="${WIN.x}" y="${WIN.y}" width="${WIN.w}" height="${WIN.h}" rx="20" fill="none" stroke="#5b6370" stroke-width="14"/>
+    <path d="M${WIN.x + WIN.w / 2} ${WIN.y} V${WIN.y + WIN.h}" stroke="#5b6370" stroke-width="10"/>
+    <rect x="${WIN.x}" y="${WIN.y + 330}" width="${WIN.w}" height="12" fill="#c9ced6" opacity=".9"/>
+    <rect y="790" width="1800" height="210" fill="url(#p)"/>${floor}<rect y="786" width="1800" height="10" fill="#3a3f47"/>`,
+    lin('w', [[0, '#c4ccd6'], [0.5, '#e6ebf0'], [1, '#b0b9c4']], 1, 0) + lin('p', [[0, '#9aa3ad'], [1, '#7d8590']]), 1);
+  // O que se vê pelo vidro: 1300x1900. Em baixo (y 1100..1900) o saguão; em cima (0..800) o andar do embarque.
+  // Janela mostra 560 de altura: no térreo, vista.y = -(1900-560) ... ver a cena.
+  const ppl = (x, y, c) => `<g transform="translate(${x} ${y})"><circle cx="0" cy="-92" r="20" fill="#e0b48a"/><rect x="-22" y="-72" width="44" height="58" rx="14" fill="${c}"/><rect x="-18" y="-16" width="14" height="16" fill="#3b4560"/><rect x="4" y="-16" width="14" height="16" fill="#3b4560"/></g>`;
+  out('el_vista', 1300, 1900, `
+    <rect width="1300" height="1900" fill="#d7dde4"/>
+    <rect y="0" width="1300" height="800" fill="#eef2f6"/>
+    <rect x="100" y="120" width="1100" height="380" fill="url(#c)"/><path d="M100 400 Q650 370 1200 395 L1200 500 L100 500Z" fill="#8cc865"/>
+    ${[100, 375, 650, 925, 1200].map((x) => `<rect x="${x - 6}" y="120" width="12" height="380" fill="#fbf8ef"/>`).join('')}
+    <rect x="380" y="250" width="540" height="110" rx="18" fill="#ffd23f" ${O}/>
+    <text x="650" y="324" font-size="56" text-anchor="middle" fill="#2b2340" font-family="sans-serif" font-weight="bold">RAIO-X ➜</text>
+    <rect y="620" width="1300" height="180" fill="#cfd5dc"/>${ppl(260, 700, '#e63946')}${ppl(520, 690, '#2f56c4')}${ppl(1040, 705, '#14984a')}
+    <rect y="800" width="1300" height="60" fill="#fbf8ef" stroke="#a8afb8" stroke-width="5"/>
+    <rect y="860" width="1300" height="240" fill="#b8c0ca"/>${[...Array(13)].map((_, i) => `<rect x="${i * 100 + 30}" y="900" width="40" height="160" rx="6" fill="#a2abb6"/>`).join('')}
+    <rect y="1100" width="1300" height="800" fill="#eef2f6"/>
+    <rect x="200" y="1180" width="900" height="220" rx="14" fill="#1b2236" ${O}/>
+    ${[0, 1, 2].map((i) => `<rect x="230" y="${1210 + i * 60}" width="840" height="44" rx="6" fill="#232c45"/><rect x="250" y="${1222 + i * 60}" width="${300 + i * 90}" height="20" rx="4" fill="#ffd166" opacity=".8"/>`).join('')}
+    <rect x="130" y="1560" width="560" height="200" rx="8" fill="#2f56c4" ${O}/><rect x="120" y="1540" width="580" height="30" rx="8" fill="#fbf8ef" ${O}/>
+    <rect x="170" y="1610" width="480" height="40" rx="6" fill="#ffd23f"/>
+    <text x="410" y="1640" font-size="30" text-anchor="middle" fill="#2b2340" font-family="sans-serif" font-weight="bold">CHECK-IN</text>
+    ${ppl(820, 1760, '#ff7a29')}${ppl(940, 1770, '#8a5bd6')}${ppl(1150, 1755, '#14984a')}
+    <rect y="1760" width="1300" height="140" fill="#cfd5dc"/>`,
+    lin('c', [[0, '#7cc7f0'], [1, '#cdeeff']]), 1);
+}
+
+// =================================================== AEROPORTO (raio-x)
+// Controle de segurança: fita da fila, esteira com a máquina de raio-x e o monitor,
+// portal detector de metais e o corredor para os portões. Mundo de 3000.
+{
+  const O = 'stroke="#3a3350" stroke-width="5" stroke-linejoin="round"';
+  let floor = '';
+  for (let x = 0; x < 3000; x += 140) floor += `<path d="M${x} 784 L${x - 60} 1000" stroke="#c9ced6" stroke-width="3"/>`;
+  for (const y of [830, 900]) floor += `<rect y="${y}" width="3000" height="3" fill="#c9ced6"/>`;
+  out('ax_fundo', 3000, 1000, `<rect width="3000" height="780" fill="#eef2f6"/>
+    <rect y="0" width="3000" height="60" fill="#fbf8ef"/>${[...Array(15)].map((_, i) => `<rect x="${i * 200 + 60}" y="54" width="80" height="10" rx="5" fill="#fff6c8"/>`).join('')}
+    <rect y="170" width="3000" height="14" fill="#2f56c4"/><rect y="190" width="3000" height="6" fill="#14984a"/>
+    <rect x="80" y="240" width="300" height="550" rx="8" fill="#9aa3ad" stroke="#5b6370" stroke-width="6"/><rect x="100" y="300" width="128" height="490" fill="#c4ccd6" stroke="#5b6370" stroke-width="4"/><rect x="232" y="300" width="128" height="490" fill="#c4ccd6" stroke="#5b6370" stroke-width="4"/>
+    <rect x="160" y="252" width="140" height="40" rx="8" fill="#1b2236"/><text x="230" y="282" font-size="28" text-anchor="middle" fill="#7dff9a" font-family="monospace" font-weight="bold">▼ T</text>
+    <rect x="900" y="240" width="1200" height="110" rx="20" fill="#1f3a68" stroke="#0e1f3d" stroke-width="5"/>
+    <text x="1500" y="314" font-size="54" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">CONTROLE DE SEGURANÇA</text>
+    <rect x="2700" y="250" width="300" height="540" fill="#cfd5dc"/><path d="M2700 250 L2840 330 V720 L2700 790Z" fill="#b8c0ca"/><rect x="2850" y="330" width="150" height="390" fill="#e6ebf0"/>
+    <rect x="2640" y="200" width="360" height="40" fill="#5b6370"/>
+    <rect y="760" width="3000" height="24" fill="#a8afb8"/>
+    <rect y="784" width="3000" height="216" fill="url(#p)"/>${floor}`,
+    lin('p', [[0, '#e6e9ee'], [1, '#cfd5dc']]), 1);
+  // Esteira: 1500x180, chão em y=180; superfície (onde as coisas andam) em y≈52.
+  let rollers = '';
+  for (let x = 20; x < 1480; x += 34) rollers += `<rect x="${x}" y="42" width="26" height="16" rx="6" fill="#4a5060"/>`;
+  out('ax_esteira', 1500, 180, `<rect x="0" y="52" width="1500" height="30" rx="10" fill="#2b2b33" ${O}/>${rollers}
+    <rect x="20" y="82" width="1460" height="40" fill="#9aa6b2" ${O}/>
+    ${[80, 500, 1000, 1420].map((x) => `<rect x="${x - 10}" y="120" width="20" height="60" fill="#5b6b7a"/>`).join('')}`, '', 2);
+  // Máquina de raio-x (túnel): 460x330, chão em y=330 (fica por cima da esteira).
+  out('ax_maquina', 460, 330, `
+    <rect x="0" y="20" width="460" height="230" rx="24" fill="#2f56c4" ${O}/>
+    <rect x="18" y="160" width="424" height="90" fill="#1b2236"/>
+    ${[...Array(10)].map((_, i) => `<rect x="${22 + i * 9}" y="160" width="7" height="88" fill="#3a3f47" opacity=".9"/><rect x="${348 + i * 9}" y="160" width="7" height="88" fill="#3a3f47" opacity=".9"/>`).join('')}
+    <rect x="120" y="50" width="220" height="60" rx="12" fill="#ffd23f" ${O}/>
+    <text x="230" y="92" font-size="34" text-anchor="middle" fill="#2b2340" font-family="sans-serif" font-weight="bold">RAIO-X</text>
+    <circle cx="400" cy="70" r="14" fill="#7dff9a" stroke="#1b2236" stroke-width="3"/>
+    <rect x="30" y="250" width="40" height="80" fill="#5b6b7a"/><rect x="390" y="250" width="40" height="80" fill="#5b6b7a"/>`, '', 2);
+  // Monitor da máquina (num pé): 360x480, pé em (180,480). Tela de (30,30) a (330,250).
+  out('ax_monitor', 360, 480, `<rect x="164" y="270" width="32" height="200" fill="#5b6b7a"/><rect x="100" y="456" width="160" height="24" rx="8" fill="#3a3f47"/>
+    <rect x="10" y="10" width="340" height="270" rx="18" fill="#3a3f47" stroke="#1d2026" stroke-width="6"/><rect x="30" y="30" width="300" height="220" rx="8" fill="#0b1830"/>`, '', 2);
+  // Portal detector de metais: 300x500, chão em y=500. Luz no alto em (150,40).
+  out('ax_portal', 300, 500, `
+    <rect x="20" y="70" width="56" height="430" rx="12" fill="#cfd8e2" ${O}/><rect x="224" y="70" width="56" height="430" rx="12" fill="#cfd8e2" ${O}/>
+    <rect x="10" y="40" width="280" height="60" rx="16" fill="#e6ebf0" ${O}/>
+    ${[...Array(6)].map((_, i) => `<rect x="34" y="${130 + i * 56}" width="28" height="10" rx="4" fill="#9aa6b2"/><rect x="238" y="${130 + i * 56}" width="28" height="10" rx="4" fill="#9aa6b2"/>`).join('')}`, '', 2);
+  // Fita da fila (postes com a fita azul): 520x150, chão em y=150.
+  out('ax_fita', 520, 150, `${[30, 260, 490].map((x) => `<rect x="${x - 7}" y="40" width="14" height="100" fill="#aab4c0" stroke="#5b6b7a" stroke-width="2"/><ellipse cx="${x}" cy="142" rx="28" ry="8" fill="#5b6b7a"/><circle cx="${x}" cy="40" r="10" fill="#aab4c0" stroke="#5b6b7a" stroke-width="2"/>`).join('')}
+    <path d="M36 50 Q145 76 254 50 M266 50 Q375 76 484 50" stroke="#2f56c4" stroke-width="12" fill="none"/>`, '', 2);
+  // Bandeja cinza (para as coisas na esteira): 150x40, base em y=40.
+  out('ax_bandeja', 150, 40, `<path d="M6 6 H144 L132 36 H18Z" fill="#9aa6b2" stroke="#5b6b7a" stroke-width="4" stroke-linejoin="round"/>`, '', 2);
+}
+
+// =================================================== AEROPORTO (embarque)
+// Sala de embarque: janelão com o avião parado na ponte de embarque, cadeiras,
+// balcão do portão com o leitor do cartão de embarque, lanchonete e a porta do
+// portão (leva para dentro do avião, na pista). Mundo de 3200.
+{
+  const O = 'stroke="#3a3350" stroke-width="5" stroke-linejoin="round"';
+  let carpet = '';
+  for (let i = 0; i < 70; i++) carpet += `<circle cx="${(i * 137) % 3200}" cy="${800 + ((i * 53) % 190)}" r="5" fill="#2b3f7a" opacity=".35"/>`;
+  let mull = '';
+  for (let x = 60; x < 3200; x += 260) mull += `<rect x="${x}" y="150" width="16" height="470" fill="#e9eef3"/>`;
+  const FUS = 'M60 180 H1340 Q1500 180 1560 300 Q1590 360 1540 410 Q1500 440 1420 440 H420 Q200 440 60 250Z';
+  out('ag_fundo', 3200, 1000, `<rect width="3200" height="780" fill="#eef2f6"/>
+    <rect y="150" width="3200" height="470" fill="url(#c)"/>
+    <path d="M0 470 Q800 445 1600 460 T3200 455 L3200 620 L0 620Z" fill="#8cc865"/>
+    <rect y="520" width="3200" height="100" fill="#9aa1a9"/><rect y="560" width="3200" height="8" fill="#f2c230"/>
+    <g transform="translate(700 240) scale(.95)">
+      <path d="M70 180 L120 10 H210 L340 182Z" fill="#14984a" stroke="#3a3350" stroke-width="6"/><path d="M150 40 H205 L300 168 H215Z" fill="#ffd23f"/>
+      <circle cx="205" cy="110" r="30" fill="#2f56c4" stroke="#fff" stroke-width="6"/>
+      <path d="${FUS}" fill="#fff" stroke="#3a3350" stroke-width="6"/>
+      <path d="M100 398 H1560" stroke="#2f56c4" stroke-width="14"/>
+      ${[430, 630, 830, 1030].map((x) => `<rect x="${x - 60}" y="215" width="120" height="150" rx="40" fill="#8fd3ff" stroke="#3a3350" stroke-width="6"/>`).join('')}
+      <path d="M1378 218 H1478 Q1520 250 1538 318 H1378Z" fill="#8fd3ff" stroke="#3a3350" stroke-width="6"/>
+      <rect x="1236" y="210" width="84" height="196" rx="22" fill="none" stroke="#9aa6b2" stroke-width="5"/>
+      <path d="M600 398 L960 398 L760 478 L560 478Z" fill="#cfd8e2" stroke="#3a3350" stroke-width="5"/>
+    </g>
+    <path d="M1950 330 H3200 V470 H1950Z" fill="#cfd5dc" stroke="#8d939b" stroke-width="6"/>
+    ${[2100, 2400, 2700, 3000].map((x) => `<rect x="${x}" y="350" width="140" height="70" rx="8" fill="#9fd3f2" opacity=".8"/>`).join('')}
+    <rect x="1900" y="320" width="80" height="170" rx="10" fill="#b8c0ca" stroke="#8d939b" stroke-width="6"/>
+    <rect x="2500" y="470" width="40" height="150" fill="#8d939b"/>
+    ${mull}<rect y="140" width="3200" height="16" fill="#fbf8ef"/><rect y="616" width="3200" height="20" fill="#fbf8ef"/>
+    <rect y="0" width="3200" height="60" fill="#fbf8ef"/>${[...Array(16)].map((_, i) => `<rect x="${i * 200 + 60}" y="54" width="80" height="10" rx="5" fill="#fff6c8"/>`).join('')}
+    <rect y="636" width="3200" height="124" fill="#e6e9ee"/>
+    <rect y="760" width="3200" height="24" fill="#a8afb8"/>
+    <rect y="784" width="3200" height="216" fill="url(#p)"/>${carpet}`,
+    lin('c', [[0, '#7cc7f0'], [1, '#cdeeff']]) + lin('p', [[0, '#3f5aa8'], [1, '#33498c']]), 1);
+  // Fileira de 3 cadeiras azuis: 420x200 (igual ao saguão).
+  out('ag_cadeiras', 420, 200, `${[70, 210, 350].map((x) => `<rect x="${x - 58}" y="20" width="116" height="100" rx="20" fill="#2f56c4" ${O}/><rect x="${x - 62}" y="112" width="124" height="34" rx="12" fill="#4a72dc" ${O}/>`).join('')}
+    <rect x="10" y="146" width="400" height="12" fill="#5b6b7a"/><path d="M60 158 V200 M360 158 V200" stroke="#5b6b7a" stroke-width="10"/>`, '', 2);
+  // Balcão do portão: 520x260, chão em y=260; tampo em y≈80. Leitor do cartão em (420,60).
+  out('ag_balcao', 520, 260, `
+    <rect x="10" y="80" width="500" height="180" rx="8" fill="#14984a" ${O}/>
+    <rect x="0" y="64" width="520" height="26" rx="8" fill="#fbf8ef" ${O}/>
+    <rect x="40" y="130" width="440" height="40" rx="6" fill="#ffd23f"/>
+    <text x="260" y="160" font-size="28" text-anchor="middle" fill="#2b2340" font-family="sans-serif" font-weight="bold">PORTÃO 7</text>
+    <rect x="70" y="0" width="120" height="70" rx="8" fill="#3a3f47" stroke="#1d2026" stroke-width="4"/><rect x="80" y="10" width="100" height="48" rx="4" fill="#8fd3ff"/>
+    <rect x="370" y="20" width="110" height="50" rx="10" fill="#3a3f47" stroke="#1d2026" stroke-width="4"/><rect x="384" y="30" width="82" height="26" rx="4" fill="#1b2236"/>`, '', 2);
+  // Porta do portão (para a ponte de embarque): 300x560, chão em y=560.
+  out('ag_porta', 300, 560, `
+    <rect x="10" y="110" width="280" height="450" fill="#5b6370" ${O}/>
+    <rect x="30" y="130" width="116" height="430" fill="#bfe6ff" stroke="#2b5d8a" stroke-width="5"/><rect x="154" y="130" width="116" height="430" fill="#bfe6ff" stroke="#2b5d8a" stroke-width="5"/>
+    <path d="M50 160 L100 160 L40 300Z" fill="#fff" opacity=".45"/>
+    <rect x="0" y="10" width="300" height="90" rx="14" fill="#1f3a68" stroke="#0e1f3d" stroke-width="5"/>
+    <text x="150" y="70" font-size="42" text-anchor="middle" fill="#ffd166" font-family="sans-serif" font-weight="bold">7 ✈</text>`, '', 2);
+  // Lanchonete: 520x460, chão em y=460.
+  out('ag_lanchonete', 520, 460, `
+    <rect x="20" y="90" width="480" height="70" rx="12" fill="#c0582f" ${O}/>
+    <text x="260" y="138" font-size="34" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">PÃO DE QUEIJO</text>
+    <path d="M40 160 V280 M480 160 V280" stroke="#5b6b7a" stroke-width="10"/>
+    <rect x="20" y="280" width="480" height="180" rx="10" fill="#f2e8cf" ${O}/>
+    <rect x="60" y="210" width="400" height="80" rx="10" fill="#bfe6ff" opacity=".7" stroke="#5b6b7a" stroke-width="4"/>
+    ${[110, 170, 230, 290, 350, 410].map((x, i) => `<circle cx="${x}" cy="${262 - (i % 2) * 10}" r="20" fill="#f0c15a" stroke="#b07a1e" stroke-width="3"/>`).join('')}
+    <rect x="40" y="330" width="440" height="20" fill="#c0582f"/>
+    <path d="M60 0 L70 60 M150 0 L140 60" stroke="#5b6b7a" stroke-width="4"/><rect x="30" y="54" width="160" height="34" rx="8" fill="#ffd23f" ${O}/><text x="110" y="80" font-size="22" text-anchor="middle" fill="#2b2340" font-family="sans-serif" font-weight="bold">☕ CAFÉ</text>`, '', 2);
+  // Tela pendurada com o voo: 640x220, pivô no alto (320,0). O texto é escrito no jogo.
+  out('ag_tela', 640, 220, `<path d="M180 0 V30 M460 0 V30" stroke="#5b6b7a" stroke-width="6"/>
+    <rect x="6" y="30" width="628" height="184" rx="14" fill="#1b2236" ${O}/><rect x="20" y="44" width="600" height="44" rx="6" fill="#2f56c4"/>`, '', 2);
+  out('ag_planta', 140, 260, `<path d="M70 170 Q30 90 20 40 M70 170 Q70 80 72 10 M70 170 Q110 90 124 44" stroke="#2f9157" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M30 170 H110 L100 256 H40Z" fill="#c9694a" ${O}/>`, '', 2);
+}
+
 // Item: cartão de embarque
 out('item_passagem', 90, 60, `<rect x="4" y="6" width="82" height="48" rx="6" fill="#fff" stroke="#2f56c4" stroke-width="3"/>
   <rect x="4" y="6" width="82" height="14" rx="4" fill="#2f56c4"/><path d="M62 20 V54" stroke="#2f56c4" stroke-width="2" stroke-dasharray="4 3"/>

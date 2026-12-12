@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="560" viewBox="0 0 380 560">
+    <rect x="10" y="100" width="360" height="460" rx="10" fill="#9aa3ad" stroke="#3a3350" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="40" y="150" width="148" height="410" fill="#c4ccd6" stroke="#5b6370" stroke-width="5"/><rect x="192" y="150" width="148" height="410" fill="#c4ccd6" stroke="#5b6370" stroke-width="5"/>
+    <path d="M70 180 L120 180 L60 320Z M222 180 L262 180 L212 300Z" fill="#fff" opacity=".35"/>
+    <rect x="110" y="110" width="160" height="34" rx="8" fill="#1b2236"/><text x="190" y="136" font-size="24" text-anchor="middle" fill="#7dff9a" font-family="monospace" font-weight="bold">▲ 1</text>
+    <rect x="0" y="0" width="380" height="84" rx="14" fill="#ffd23f" stroke="#3a3350" stroke-width="5" stroke-linejoin="round"/>
+    <text x="190" y="56" font-size="34" text-anchor="middle" fill="#2b2340" font-family="sans-serif" font-weight="bold">⬆ EMBARQUE</text></svg>
