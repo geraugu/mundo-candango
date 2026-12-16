@@ -18,7 +18,14 @@ export const HAIR_STYLES = {
   chiquinhas: { label: 'Maria-chiquinha', back: 'hair_chiquinhas_back', front: 'hair_chiquinhas_front' },
   longo: { label: 'Longo', back: 'hair_longo_back', front: 'hair_longo_front' },
   rabo: { label: 'Rabo de cavalo', back: 'hair_rabo_back', front: 'hair_rabo_front' },
+  cachoslongos: { label: 'Cachos longos', back: 'hair_cachoslongos_back', front: 'hair_cachoslongos_front' },
 };
+// Rugas no rosto: vovô e vovó já vêm com rugas (dá para tirar no editor).
+export const ROSTOS = {
+  liso: { label: '🙂 Sem rugas' },
+  rugas: { label: '👵 Com rugas', file: 'face_rugas' },
+};
+export const rostoPadrao = (body) => (body === 'vovo' ? 'rugas' : 'liso');
 // Guarda-roupa. Peças com `tint` levam a cor escolhida; `det` é o detalhe por cima (cor própria).
 export const CLOTH_COLORS = ['#e63946', '#f28c28', '#ffd23f', '#3fae6a', '#2f8fd6', '#1f3a8a', '#8888c2', '#ff8fb1', '#ffffff', '#3b3b4a'];
 export const TOPS = {
@@ -121,6 +128,7 @@ export function normalizeLook(look) {
     if (look.outfit === 'candango') L.shoes = 'bota', L.shoeColor = '#7a4a26';
   }
   delete L.outfit;
+  if (!ROSTOS[L.rosto]) L.rosto = rostoPadrao(L.body);
   return L;
 }
 
@@ -269,7 +277,10 @@ export class Character {
     this.eyesClosed = part('face_eyes_closed', HEAD);
     this.mouthSmile = part((MOUTHS[L.mouth] || MOUTHS.sorriso).file, HEAD);
     this.mouthOpen = part('face_mouth_open', HEAD);
-    this.head.addChild(part('head_skin', HEAD, skin), this.eyesOpen, this.eyesClosed, this.mouthSmile, this.mouthOpen, part(h.front, HEAD, hair));
+    this.head.addChild(part('head_skin', HEAD, skin));
+    const rosto = ROSTOS[L.rosto || rostoPadrao(L.body)];
+    if (rosto?.file) this.head.addChild(part(rosto.file, HEAD));
+    this.head.addChild(this.eyesOpen, this.eyesClosed, this.mouthSmile, this.mouthOpen, part(h.front, HEAD, hair));
     const gl = GLASSES[L.glasses];
     if (gl?.file) this.head.addChild(part(gl.file, HEAD));
     const acc = ACCESSORIES[L.accessory];

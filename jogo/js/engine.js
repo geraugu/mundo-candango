@@ -3,7 +3,7 @@
 // Cada cena (js/scenes/*.js) só descreve o cenário e chama as funções deste contexto.
 import { Application, Container, Graphics, Sprite, Text, Texture, ColorMatrixFilter, Rectangle } from 'pixi.js';
 import { loadAll, sprite } from './assets.js';
-import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS, JOBS, PAPEIS } from './rig.js';
+import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS, JOBS, PAPEIS, ROSTOS, rostoPadrao } from './rig.js';
 import { Animal, loadFrames } from './animal.js';
 import { sfx } from './sound.js';
 import { savedLooks, saveLook, novos, lookOf, criar, remover, MAX_NOVOS, sobrenome, salvarSobrenome, turma } from './turma.js';
@@ -533,7 +533,7 @@ export async function startScene(scene) {
   // menino de cabelo curto ou cachinhos, sem saia, vestido, maiô, laço, tiara,
   // coroa, óculos de coração ou bolsa; menina com cabelo comprido e sem sunga.
   const VISUAL = {
-    f: { hair: ['cachos', 'chiquinhas', 'longo', 'rabo'], semTop: ['sunga'], semBottom: [], semAcc: [], semGlasses: [], semBag: [] },
+    f: { hair: ['cachos', 'chiquinhas', 'longo', 'rabo', 'cachoslongos'], semTop: ['sunga'], semBottom: [], semAcc: [], semGlasses: [], semBag: [] },
     m: { hair: ['curto', 'curto', 'cachos'], semTop: ['vestido', 'maio'], semBottom: ['saia'], semAcc: ['laco', 'tiara', 'coroa'], semGlasses: ['coracao'], semBag: ['bolsa'] },
   };
   const FALAS_FIG = ['Vamos brincar?', 'Que dia bonito!', 'Eu adoro Brasília!', 'Oba, amigos novos!', 'Você viu o ipê florido?', 'Tô passeando!', 'Quer ser meu amigo?', 'Tchau, até mais!'];
@@ -1093,6 +1093,7 @@ export async function startScene(scene) {
     ] },
     { label: '😊 Rosto', rows: [
       { label: 'Idade', key: 'body', options: opts(BODIES) },
+      { label: 'Rugas', key: 'rosto', options: opts(ROSTOS) },
       { label: 'Pele', key: 'skin', colors: SKINS },
       { label: 'Olhos', key: 'eyes', options: opts(EYES) },
       { label: 'Boca', key: 'mouth', options: opts(MOUTHS) },
@@ -1178,6 +1179,7 @@ export async function startScene(scene) {
   function applyLook(patch) {
     const c = editor.who;
     if (patch.job && JOBS[patch.job]?.look) patch = { ...JOBS[patch.job].look, ...patch };
+    if (patch.body && !patch.rosto) patch = { ...patch, rosto: rostoPadrao(patch.body) }; // vovô/vovó ganha rugas
     c.setLook(patch);
     saveLook(c.name, c.look);
     editor.doll.setLook(patch);

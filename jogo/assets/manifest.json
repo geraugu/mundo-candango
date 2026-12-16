@@ -69,6 +69,21 @@
   "h": 170,
   "res": 3
  },
+ "hair_cachoslongos_back": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "hair_cachoslongos_front": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
+ "face_rugas": {
+  "w": 160,
+  "h": 170,
+  "res": 3
+ },
  "torso_skin": {
   "w": 90,
   "h": 84,

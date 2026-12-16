@@ -91,6 +91,30 @@ out('hair_rabo_back', 160, 170, hairPath('M112 40 Q150 38 150 80 Q152 120 134 15
   shine('M138 70 Q142 100 134 134') + '<rect x="108" y="38" width="20" height="16" rx="6" fill="#ff4f8b" stroke="#a3214f" stroke-width="2.5" transform="rotate(30 118 46)"/>', HAIR_GRAD);
 out('hair_rabo_front', 160, 170,
   hairPath('M30 96 Q24 34 80 32 Q136 34 130 96 Q126 60 96 50 Q70 46 48 58 Q34 70 30 96Z') + shine('M50 46 Q70 36 96 40'), HAIR_GRAD);
+// Cachos longos (tingível): volume de cachos que desce até os ombros
+{
+  const lados = [];
+  for (let i = 0; i < 5; i++) {
+    const y = 100 + i * 14, dx = i % 2 ? 4 : 0;
+    lados.push([22 - dx, y, 15], [138 + dx, y, 15]);
+  }
+  const baixo = [[34, 154, 13], [56, 156, 12], [104, 156, 12], [126, 154, 13]];
+  out('hair_cachoslongos_back', 160, 170,
+    hairPath('M22 92 Q16 32 80 30 Q144 32 138 92 L146 156 Q80 166 14 156Z') + blobs([...cachosBack, ...lados, ...baixo]), HAIR_GRAD);
+  out('hair_cachoslongos_front', 160, 170,
+    blobs([[36, 74, 13], [42, 56, 15], [58, 44, 16], [80, 40, 17], [102, 44, 16], [118, 56, 15], [124, 74, 13]]), HAIR_GRAD);
+}
+// Rugas do rosto de vovô/vovó (por cima da pele, embaixo dos olhos): testa,
+// pés de galinha, bolsinhas embaixo dos olhos e o "bigode chinês"
+{
+  const r = (d, w = 2.8, o = 0.45) => `<path d="${d}" stroke="#3b2418" stroke-opacity="${o}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+  out('face_rugas', 160, 170,
+    r('M60 66 Q70 63 80 66 Q90 69 100 66', 2.8, 0.42) + r('M64 71 Q72 69 80 71 Q88 73 96 71', 2.6, 0.36) +
+    r('M47 92 L39 88') + r('M47 97 L38 97') + r('M47 102 L40 106') +
+    r('M113 92 L121 88') + r('M113 97 L122 97') + r('M113 102 L120 106') +
+    r('M55 111 Q62 115 69 111', 2.6, 0.38) + r('M91 111 Q98 115 105 111', 2.2, 0.25) +
+    r('M72 105 Q64 112 66 123', 3, 0.45) + r('M88 105 Q96 112 94 123', 3, 0.45));
+}
 // Tronco sem camisa (tingível com a cor da pele) — para maiô e sunga
 out('torso_skin', 90, 84, `<path d="M18 8 Q45 2 72 8 Q82 12 82 28 L80 76 Q45 82 10 76 L8 28 Q8 12 18 8Z" fill="url(#s)" stroke="${SKIN_OL}" stroke-width="3" stroke-linejoin="round"/>
   <path d="M40 58 Q45 62 50 58" stroke="${SKIN_OL}" stroke-width="2" fill="none" opacity=".6"/>`, SKIN_LIN);
