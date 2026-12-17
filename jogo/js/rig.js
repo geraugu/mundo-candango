@@ -367,8 +367,55 @@ export class Character {
     let open = false;
     const headR = Math.sin(t * 1.3) * 0.035;
     const breathe = Math.sin(t * 2.2) * 0.012;
+    let lean = 0;
 
-    switch (this.pose) {
+    // No gelo (pista de patinação do Natal): desliza com embalo em vez de andar.
+    // `this.gelo` = { x1, x2, y1, y2 } é posto pela cena enquanto a pessoa está na pista.
+    if (this.pose === 'desliza' && !this.gelo) this.pose = 'idle';
+    const patinando = this.gelo && (this.pose === 'walk' || this.pose === 'desliza');
+    if (!patinando) { this.vx = 0; this.vy = 0; }
+    if (patinando) {
+      const g = this.gelo;
+      this.vx ||= 0; this.vy ||= 0;
+      if (this.pose === 'walk') {
+        const dx = this.target.x - this.root.x;
+        const dy = this.target.y - this.root.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 22) {
+          if (Math.hypot(this.vx, this.vy) > 230) this.giro = 0.7;   // chegou embalado: piruêta!
+          this.target = null;
+          this.pose = 'desliza';
+        } else {
+          this.vx += (dx / d) * 560 * dt;
+          this.vy += (dy / d) * 420 * dt;
+        }
+      }
+      const comAlvo = this.pose === 'walk';
+      this.vx *= Math.exp(-dt * (comAlvo ? 0.8 : 0.6));
+      this.vy *= Math.exp(-dt * (comAlvo ? 1.6 : 1.4));
+      const v = Math.hypot(this.vx, this.vy);
+      if (v > 390) { this.vx *= 390 / v; this.vy *= 390 / v; }
+      this.root.x += this.vx * dt;
+      this.root.y += this.vy * dt;
+      // bate na borda da pista e volta devagar (a não ser que esteja saindo da pista)
+      const saindo = comAlvo && (this.target.x < g.x1 || this.target.x > g.x2 || this.target.y < g.y1 || this.target.y > g.y2);
+      if (!saindo) {
+        if (this.root.x < g.x1) { this.root.x = g.x1; this.vx = Math.abs(this.vx) * 0.4; }
+        if (this.root.x > g.x2) { this.root.x = g.x2; this.vx = -Math.abs(this.vx) * 0.4; }
+        if (this.root.y < g.y1) { this.root.y = g.y1; this.vy = Math.abs(this.vy) * 0.4; }
+        if (this.root.y > g.y2) { this.root.y = g.y2; this.vy = -Math.abs(this.vy) * 0.4; }
+      }
+      if (Math.abs(this.vx) > 25) this.facing = this.vx < 0 ? -1 : 1;
+      if (!comAlvo && v < 14) { this.pose = 'idle'; this.vx = this.vy = 0; }
+      // passadas compridas para os lados, braços abertos para equilibrar
+      const forca = Math.min(1, v / 160);
+      this.phase += dt * (comAlvo ? 5 : 1.5);
+      legA = Math.sin(this.phase) * 0.38 * (comAlvo ? 1 : 0.3);
+      armL = 1.15 + Math.sin(this.phase) * 0.12;
+      armR = -1.15 + Math.sin(this.phase) * 0.12;
+      bob = -Math.abs(Math.sin(this.phase)) * 3 * forca;
+      lean = 0.1 * forca;
+    } else switch (this.pose) {
       case 'walk': {
         const dx = this.target.x - this.root.x;
         const dy = this.target.y - this.root.y;
@@ -466,6 +513,7 @@ export class Character {
     const sq = Math.sin(this.squash * Math.PI) * 0.16;
     this.body.scale.set(1 + sq, 1 - sq + breathe);
     this.body.y = lying ? bob * 0.2 : bob; // deitado, o pulinho de alegria fica pequeno
+    this.body.rotation = lean;
 
     this.blink -= dt;
     if (this.blink <= 0) {
@@ -485,7 +533,9 @@ export class Character {
     this.shadow.visible = !airborne && !sitting && !lying && !swimming;
     this.ring.visible = this.selected && !airborne && !sitting && !lying && !swimming;
     this.shadow.scale.set(1 + bob / 160);
-    this.root.scale.set(this.facing * this.size, this.size);
+    let giro = 1;
+    if (this.giro > 0) { this.giro = Math.max(0, this.giro - dt); giro = Math.cos((0.7 - this.giro) / 0.7 * Math.PI * 4); }
+    this.root.scale.set(this.facing * this.size * giro, this.size);
     this.root.zIndex = this.pose === 'held' ? 100000 : this.seat ? this.seat.z : this.root.y;
   }
 }
