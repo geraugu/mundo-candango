@@ -3,7 +3,8 @@
 // O Lago Paranoá abraça o avião pelo leste, com a Ponte JK no meio do braço sul.
 // A Rodoviária fica no cruzamento do Eixo Monumental com o Eixão (t=0.5 do arco).
 // O Aeroporto fica na ponta do braço sul do lago, do lado do Lago Sul (o aviãozinho
-// do mapa decola de lá).
+// do mapa decola de lá). A Torre Digital fica no alto do Colorado, ao norte do Lago Norte
+// (de lá sai a asa-delta que voa até a Esplanada).
 import { sfx } from './sound.js';
 
 // `at`: ponto no chão onde fica o desenho do lugar
@@ -18,6 +19,7 @@ export const PLACES = [
   { id: 'planetario', name: 'Planetário', icon: '🔭', color: '#1f2a4a', at: [470, 352] },
   { id: 'parque', name: 'Parque da Cidade', icon: '🎡', color: '#ff7a59', at: [530, 775] },
   { id: 'aeroporto', name: 'Aeroporto', icon: '✈️', color: '#2f56c4', at: [1250, 840] },
+  { id: 'torre-digital', name: 'Torre Digital', icon: '🪂', color: '#2f7d5a', at: [1430, 165] },
 ];
 
 function rng(seed) {
@@ -77,6 +79,13 @@ const LANDMARK = {
       <circle r="32" fill="none" stroke="#ff7a59" stroke-width="4"/>
       ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i * Math.PI) / 4; const x = (Math.cos(a) * 32).toFixed(1), y = (Math.sin(a) * 32).toFixed(1); return `<path d="M0 0 L${x} ${y}" stroke="#4a5060" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="${['#ffd166', '#2f8fd6', '#3fae6a', '#e63946'][i % 4]}" stroke="#3a3350" stroke-width="1.5"/>`; }).join('')}
     </g><circle r="4" fill="#4a5060"/></g>`,
+  'torre-digital': () => `<ellipse cx="0" cy="2" rx="30" ry="7" fill="#000" opacity=".12"/>
+    <path d="M-5 0 L-3 -96 L3 -96 L5 0Z" fill="#fbf8ef" ${OL}/>
+    <path d="M-2 -40 Q-14 -52 -22 -62 M2 -56 Q14 -66 22 -72" stroke="#fbf8ef" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M-2 -40 Q-14 -52 -22 -62 M2 -56 Q14 -66 22 -72" stroke="#3a3350" stroke-width="1.5" fill="none" opacity=".5"/>
+    <path d="M-36 -62 Q-36 -82 -22 -84 Q-8 -82 -8 -62Z" fill="#8fd3ff" ${OL}/><path d="M-38 -62 H-6" stroke="#3a3350" stroke-width="3"/>
+    <path d="M10 -72 Q10 -88 22 -90 Q34 -88 34 -72Z" fill="#8fd3ff" ${OL}/><path d="M8 -72 H36" stroke="#3a3350" stroke-width="3"/>
+    <path d="M0 -96 V-114" stroke="#4a5060" stroke-width="3"/><circle cx="0" cy="-116" r="3.5" fill="#e63946"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle>`,
   aeroporto: () => `<ellipse cx="0" cy="2" rx="50" ry="8" fill="#000" opacity=".12"/>
     <rect x="-46" y="-22" width="62" height="22" fill="#6fb2dc" ${OL}/><path d="M-52 -22 Q-15 -30 22 -22" stroke="#fbf8ef" stroke-width="6" fill="none"/>
     <rect x="28" y="-54" width="8" height="54" fill="#fbf8ef" ${OL}/><path d="M22 -54 L26 -64 H38 L42 -54Z" fill="#5fb7a6" ${OL}/>
@@ -147,7 +156,7 @@ function mapSVG() {
     const [x, y] = p.at;
     const w = p.name.length * 13 + 34;
     const color = p.locked ? '#9aa1ad' : p.color;
-    const py = y - (p.id === 'torre' ? 160 : 108);
+    const py = y - (p.id === 'torre' ? 160 : p.id === 'torre-digital' ? 122 : 108);
     return `<g class="marker ${p.locked ? 'locked' : ''}" data-place="${p.id}" role="button" tabindex="0" aria-label="${p.name}${p.locked ? ' (em breve)' : ''}" style="transform-origin:${x}px ${y}px">
       <rect x="${x - 70}" y="${py - 50}" width="140" height="${y - py + 110}" fill="transparent"/>
       <g transform="translate(${x} ${y})">${LANDMARK[p.id]?.() || ''}</g>
@@ -183,7 +192,7 @@ function mapSVG() {
     <path d="M1380 330 Q1420 320 1450 336 M1360 600 Q1400 590 1430 604 M1200 230 Q1240 222 1270 236" stroke="#fff" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>
     ${boats}
     ${jk}
-    ${label(1330, 90, '🏡 Lago Norte', 22, '#4f7a34')}
+    ${label(1215, 44, '🏡 Lago Norte', 22, '#4f7a34')}
     ${label(1420, 820, '🏡 Lago Sul', 22, '#4f7a34')}
     ${label(1450, 715, 'Ponte JK', 18, '#4f7a34')}
     ${quadras}
@@ -204,7 +213,7 @@ function mapSVG() {
     ${markers}
     ${clouds}
     <g><animateMotion dur="24s" repeatCount="indefinite" rotate="auto" path="M1250 815 C1150 700 900 300 500 180 C250 110 0 120 -200 160"/><g transform="rotate(45)"><text font-size="52" text-anchor="middle">✈️</text></g></g>
-    <g transform="translate(1540 160)"><circle r="40" fill="#fff" opacity=".9" stroke="#e5dccb" stroke-width="3"/><path d="M0 -30 L11 0 L0 30 L-11 0Z" fill="#e63946"/><path d="M0 0 L11 0 L0 30 L-11 0Z" fill="#4a5060"/>
+    <g transform="translate(80 830)"><circle r="40" fill="#fff" opacity=".9" stroke="#e5dccb" stroke-width="3"/><path d="M0 -30 L11 0 L0 30 L-11 0Z" fill="#e63946"/><path d="M0 0 L11 0 L0 30 L-11 0Z" fill="#4a5060"/>
       <text y="-44" font-size="22" font-weight="800" text-anchor="middle" fill="#2b2340" ${FONT}>N</text></g>
   </svg>`;
 }
