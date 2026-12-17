@@ -8,6 +8,7 @@ import { Animal, loadFrames } from './animal.js';
 import { sfx } from './sound.js';
 import { savedLooks, saveLook, novos, lookOf, criar, remover, MAX_NOVOS, sobrenome, salvarSobrenome, turma } from './turma.js';
 import { DEFAULT_JOB_ACTIONS, jobOf, speak } from './profissoes.js';
+import { NATAL, prepararNatal, decorarNatal } from './natal.js';
 
 const CREW_KEY = 'mundo-candango-na-cena'; // quem passa pela porta (sessionStorage)
 
@@ -25,6 +26,7 @@ export const ITEM_DEFS = {
   mala: { file: 'item_mala', grip: [0.5, 0.1], icon: '🧳' },
   passagem: { file: 'item_passagem', grip: [0.3, 0.6], icon: '🎫' },
   paodequeijo: { file: 'item_paodequeijo', grip: [0.5, 0.5], icon: '🧀', food: true },
+  biscoito: { file: 'item_biscoito', grip: [0.5, 0.55], icon: '🍪', food: true },
 };
 // O visual de cada personagem fica guardado (turma.js) e vale em todas as cenas.
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -481,7 +483,9 @@ export async function startScene(scene) {
   let nightTarget = 0;
 
   // ---------------------------------------------------------- monta a cena
+  prepararNatal(ctx);
   await scene.build(ctx);
+  decorarNatal(ctx, scene);
   // a turma criada no ➕ entra em toda cena, perto de quem já está lá
   const freeSpot = (x0, i) => {
     for (let k = 0; k < 12; k++) {
@@ -1506,7 +1510,9 @@ export async function startScene(scene) {
     e.currentTarget.textContent = nightTarget ? '☀️' : '🌙';
     sfx.magic();
   });
-  const spawnable = scene.items ?? Object.keys(ITEM_DEFS);
+  // biscoito de gengibre só na época do Natal (em toda cena)
+  const spawnable = (scene.items ?? Object.keys(ITEM_DEFS)).filter((k) => k !== 'biscoito');
+  if (NATAL) spawnable.push('biscoito');
   document.getElementById('spawn').innerHTML = spawnable
     .map((k) => `<button class="btn round" data-item="${k}" aria-label="${k}">${ITEM_DEFS[k].icon}</button>`).join('');
   document.getElementById('spawn').addEventListener('click', (e) => {
@@ -1560,7 +1566,7 @@ export async function startScene(scene) {
     for (const b of ctx.bikes) (b.update ?? updateBike)(b, dt);
 
     // câmera acompanha quem está andando/pedalando (se ninguém estiver arrastando a tela)
-    const moving = selected && (selected.pose === 'walk' || selected.seat?.bike?.target);
+    const moving = selected && (selected.pose === 'walk' || selected.pose === 'desliza' || selected.seat?.bike?.target);
     if (moving && !drag) {
       const viewW = app.screen.width / viewScale;
       const off = selected.root.x - (camX + viewW / 2);

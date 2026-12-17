@@ -3,8 +3,12 @@
 // Fonte Luminosa que muda de cor.
 import { Container, Graphics, Rectangle } from 'pixi.js';
 import { SKINS, HAIR_COLORS } from '../rig.js';
+import { NATAL, pistaDePatinacao } from '../natal.js';
 
-const WALK = { top: 800, bottom: 985, left: 60, right: 2940 };
+// No Natal a cena cresce para a direita: depois da fonte fica a pista de patinação no gelo.
+const W = NATAL ? 4500 : 3000;
+const PISTA_X = 3400;
+const WALK = { top: 800, bottom: 985, left: 60, right: W - 60 };
 const TOWER = { x: 1550, base: 830 };
 const LIFT = { down: 822, up: 290 };          // base do elevador no chão e no mirante
 const FONTE = { x: 2450, y: 740 };            // canto de cima da bacia (700x170)
@@ -15,11 +19,11 @@ export default {
   title: 'Torre de TV',
   emoji: '🗼',
   art: ['tv'], // prefixos da arte própria desta cena (o resto não é carregado)
-  worldW: 3000,
+  worldW: W,
   walk: WALK,
   camX: 300,
   items: ['balao', 'pastel', 'caldo', 'picole', 'camera'],
-  tip: 'Toque na porta da pastelaria para entrar · solte uma criança no elevador da torre · toque na fonte para mudar as cores · toque nas barracas',
+  tip: `Toque na porta da pastelaria para entrar · solte uma criança no elevador da torre · toque na fonte para mudar as cores · toque nas barracas${NATAL ? ' · leve a turma até a pista de gelo (lá na direita) e toque no gelo para patinar' : ''}`,
 
   async build(ctx) {
     const { sprite, place, far, backdrop, lights, addGlow, burst, sfx, rand } = ctx;
@@ -59,6 +63,7 @@ export default {
 
     elevador(ctx);
     fonteLuminosa(ctx);
+    if (NATAL) pistaDePatinacao(ctx, PISTA_X);
 
     const lia = ctx.addChar('Isabela', { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' }, 560, 930);
     ctx.addChar('Theo', { skin: SKINS[4], hairStyle: 'cachos', hairColor: HAIR_COLORS[0], outfit: 'candango', accessory: 'bone' }, 1000, 955);
