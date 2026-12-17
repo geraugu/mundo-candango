@@ -259,7 +259,7 @@ export function pistaDePatinacao(ctx, x0, y0 = 750) {
   // fios de luz por cima da pista
   const luz = piscas(ctx, { z: y0 });
   luz.varal(x0 - 120 + 20, y0 - 170, x0 + 300, y0 - 120, { caida: 40, passo: 34 });
-  luz.varal(x0 + 660, y0 - 120, x0 + 1000, y0 - 40, { caida: 40, passo: 34 });
+  luz.varal(x0 + 660, y0 - 120, x0 + 1060, y0 - 230, { caida: 40, passo: 34 });
 
   const patins = (leg) => {
     const g = new Graphics();
