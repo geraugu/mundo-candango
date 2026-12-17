@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="240" viewBox="0 0 520 240">
+    <path d="M260 100 L196 236 M260 100 L316 236" stroke="#5a6070" stroke-width="7" stroke-linecap="round"/>
+    <path d="M190 236 H322" stroke="#3a3f4c" stroke-width="9" stroke-linecap="round"/>
+    <path d="M8 78 Q260 -10 512 64 L500 80 Q260 26 20 96Z" fill="#000" opacity=".12"/>
+    <clipPath id="wing"><path d="M6 70 Q250 -40 514 56 Q470 70 420 66 Q260 30 60 92 Q30 92 6 70Z"/></clipPath>
+    <g clip-path="url(#wing)"><rect x="0" y="-40" width="104" height="160" fill="#e63946"/><rect x="104" y="-40" width="104" height="160" fill="#ffd166"/><rect x="208" y="-40" width="104" height="160" fill="#2f8fd6"/><rect x="312" y="-40" width="104" height="160" fill="#3fae6a"/><rect x="416" y="-40" width="104" height="160" fill="#ff7a59"/>
+      <path d="M0 70 Q250 -30 520 56" stroke="#fff" stroke-width="10" fill="none" opacity=".35"/></g>
+    <path d="M6 70 Q250 -40 514 56 Q470 70 420 66 Q260 30 60 92 Q30 92 6 70Z" fill="none" stroke="#3a3350" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M40 80 Q260 20 500 60" stroke="#3a3350" stroke-width="4" fill="none" opacity=".6"/>
+    <circle cx="260" cy="98" r="7" fill="#3a3f4c"/></svg>

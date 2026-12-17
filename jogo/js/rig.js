@@ -410,6 +410,7 @@ export class Character {
         break;
       case 'sit':
         if (this.seat?.kind === 'bike') { armL = -1.15; armR = -1.05; } // mãos no guidão
+        else if (this.seat?.kind === 'asa') { armL = 2.75; armR = -2.75; }   // asa-delta: as duas mãos na barra, lá em cima
         else if (this.seat?.kind === 'boat') {                          // remando
           const ph = this.seat.pedal || 0;
           armL = -1.3 + Math.sin(ph) * 0.35; armR = -1.2 - Math.sin(ph) * 0.35;

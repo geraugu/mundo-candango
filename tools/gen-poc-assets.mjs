@@ -2278,5 +2278,139 @@ out('bag_mochila_alca', 90, 84, `<path d="M22 8 L20 50 M68 8 L70 50" stroke="#1a
     <path d="M230 150 V280 M262 150 V280 M230 180 H262 M230 215 H262 M230 250 H262" stroke="#8a5a32" stroke-width="6"/>`, '', 2);
 }
 
+// ================================================================== TORRE DIGITAL
+// Torre de TV Digital (a "Flor do Cerrado"), no alto do Colorado, ao norte do Lago Norte.
+// Fuste branco de concreto, dois braços com as cúpulas de vidro e a antena. Do lado,
+// a rampa de asa-delta (de onde sai o minijogo de voar até a Esplanada).
+{
+  const r = rng(211);
+  // Fundo: chapada, o Lago Paranoá lá embaixo e o Plano Piloto bem longe à direita
+  let trees = '';
+  for (let i = 0; i < 60; i++) {
+    const x = f(r() * 3000), y = f(300 + r() * 26), rr = f(16 + r() * 22);
+    trees += `<circle cx="${x}" cy="${y}" r="${rr}" fill="${['#6f9f45', '#5f9440', '#7fae52'][i % 3]}"/>`;
+  }
+  let casas = '';
+  for (let i = 0; i < 40; i++) { const x = f(300 + r() * 1500), y = f(268 + r() * 20); casas += `<rect x="${x}" y="${y}" width="14" height="9" fill="#f4efe2"/><path d="M${x - 2} ${y} l9 -6 9 6Z" fill="#d0664a"/>`; }
+  let plano = '';
+  for (let i = 0; i < 22; i++) { const x = f(2000 + r() * 900), h = f(10 + r() * 20); plano += `<rect x="${x}" y="${f(238 - h)}" width="${f(16 + r() * 18)}" height="${h}" fill="#d7dfe6"/>`; }
+  const cong = `<g opacity=".8"><rect x="2690" y="188" width="9" height="50" fill="#d0d9e0"/><rect x="2702" y="188" width="9" height="50" fill="#d0d9e0"/><rect x="2660" y="232" width="80" height="7" fill="#d6dee4"/></g>`;
+  out('td_far', 3000, 420, `<path d="M0 200 Q500 150 1100 190 T2200 175 T3000 190 L3000 420 L0 420Z" fill="#b5c9d6" opacity=".7"/>
+    <path d="M1500 240 Q2000 226 2400 236 Q2800 246 3000 238 L3000 270 L1500 270Z" fill="#7cc3e6"/>
+    <path d="M1600 252 Q1700 248 1800 252 M2200 246 Q2300 242 2400 246" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>
+    ${plano}${cong}
+    <path d="M0 250 Q400 230 900 252 Q1300 268 1600 262 L1600 420 L0 420Z" fill="#a4c27a"/>
+    ${casas}
+    <path d="M0 300 Q700 282 1500 300 T3000 296 L3000 420 L0 420Z" fill="#8db860"/>
+    ${trees}<rect y="318" width="3000" height="102" fill="url(#g)"/>`,
+    lin('g', [[0, '#93be62'], [1, '#86b456']]), 1.5);
+  // Chão: capim do cerrado e terra vermelha, com o caminho de pedrinhas
+  let tufts = '';
+  for (let i = 0; i < 200; i++) {
+    const x = f(r() * 3000), y = f(16 + r() * 300);
+    if (y > 120 && y < 220) continue;
+    tufts += `<path d="M${x} ${y} l-6 -14 M${x} ${y} l1 -17 M${x} ${y} l7 -13" stroke="${i % 3 ? '#6f9a3a' : '#c9b15a'}" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`;
+  }
+  let pedras = '';
+  for (let i = 0; i < 120; i++) pedras += `<ellipse cx="${f(r() * 3000)}" cy="${f(130 + r() * 84)}" rx="${f(4 + r() * 6)}" ry="${f(2 + r() * 3)}" fill="#e7d3b4" opacity=".8"/>`;
+  out('td_ground', 3000, 330, `<rect width="3000" height="330" fill="url(#g)"/>
+    <rect y="0" width="3000" height="12" fill="#b6d679" opacity=".7"/>${tufts}
+    <rect y="120" width="3000" height="100" fill="#c9774a"/><rect y="120" width="3000" height="8" fill="#b0623a"/><rect y="214" width="3000" height="6" fill="#a8582f" opacity=".7"/>
+    ${pedras}`,
+    lin('g', [[0, '#a5cf6a'], [1, '#7fb04f']]), 1.5);
+
+  // A torre: 760x900, pé no chão em (380,900). Cúpula grande à esquerda (centro 170,360)
+  // e cúpula menor à direita, mais alta (centro 600,250). Antena até y=0.
+  const W = 760, H = 900;
+  const cup = (cx, cy, s) => `<g transform="translate(${cx} ${cy}) scale(${s})">
+      <path d="M-120 10 Q-120 70 0 78 Q120 70 120 10Z" fill="#f6f4ee" stroke="#9aa3ad" stroke-width="4"/>
+      <path d="M-112 10 Q-104 -78 0 -84 Q104 -78 112 10Z" fill="url(#vid)" stroke="#6e8fb0" stroke-width="4"/>
+      ${[-70, -30, 10, 50, 90].map((x) => `<path d="M${x - 10} 10 Q${x * 0.7} -50 ${x * 0.15} -82" stroke="#cfe6f6" stroke-width="3" fill="none" opacity=".8"/>`).join('')}
+      <path d="M-104 -16 Q0 -30 104 -16" stroke="#cfe6f6" stroke-width="3" fill="none"/>
+      <path d="M-80 -50 Q-60 -66 -36 -72" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>
+      <rect x="-124" y="6" width="248" height="10" rx="5" fill="#e2ded4" stroke="#9aa3ad" stroke-width="3"/>
+    </g>`;
+  out('td_torre', W, H, `
+    <path d="M300 900 L322 640 Q260 560 170 432 L190 418 Q290 536 336 580 L350 210 Q460 300 560 312 L568 296 Q470 270 356 150 L362 60 L398 60 L404 150 Q420 300 420 420 L438 900Z" fill="#f6f4ee" stroke="#9aa3ad" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M372 880 L380 170" stroke="#e4e0d6" stroke-width="5" fill="none"/>
+    ${cup(170, 360, 1)}${cup(600, 250, 0.78)}
+    <rect x="364" y="40" width="32" height="24" rx="4" fill="#e2ded4" stroke="#9aa3ad" stroke-width="3"/>
+    <path d="M380 40 V4" stroke="#9aa3ad" stroke-width="8"/><path d="M380 30 H392 M380 18 H390" stroke="#9aa3ad" stroke-width="3"/>
+    <circle cx="380" cy="6" r="7" fill="#ff4d4d"/>
+    <path d="M220 900 Q380 860 540 900Z" fill="#d9d4c8" stroke="#a9a294" stroke-width="4"/>`,
+    lin('vid', [[0, '#d7f0ff'], [0.6, '#8fcdf2'], [1, '#5ea8d8']]), 1.5);
+  out('td_torre_luz', W, H, `<circle cx="170" cy="320" r="190" fill="url(#l)"/><circle cx="600" cy="220" r="150" fill="url(#l)"/><circle cx="380" cy="6" r="40" fill="url(#r)"/>`,
+    rad('l', [[0, '#fff2a8', 0.75], [1, '#ffd166', 0]]) + rad('r', [[0, '#ff4d4d', 1], [1, '#ff4d4d', 0]]), 1);
+
+  // Placa
+  out('td_placa', 300, 210, `<rect x="40" y="110" width="14" height="100" fill="#8a5a32"/><rect x="246" y="110" width="14" height="100" fill="#8a5a32"/>
+    <rect x="6" y="6" width="288" height="118" rx="16" fill="#2f7d5a" stroke="#1d5a3e" stroke-width="6"/>
+    <text x="150" y="58" font-size="34" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial, sans-serif">TORRE DIGITAL</text>
+    <text x="150" y="96" font-size="22" font-weight="700" text-anchor="middle" fill="#ffe28a" font-family="Arial, sans-serif">Flor do Cerrado</text>`, '', 2);
+
+  // Rampa de asa-delta: 760x320, chão em y=320; plataforma de madeira que desce para a direita.
+  // O topo da rampa (onde fica a asa) começa em (120, 120).
+  let ripas = '';
+  for (let x = 110; x < 720; x += 34) { const y = 120 + (x - 100) * 0.16; ripas += `<path d="M${x} ${f(y)} l-6 ${18}" stroke="#7a4f2a" stroke-width="3"/>`; }
+  out('td_rampa', 760, 320, `
+    ${[150, 330, 520, 690].map((x) => { const y = 132 + (x - 100) * 0.16; return `<rect x="${x - 9}" y="${f(y)}" width="18" height="${f(320 - y)}" fill="#8a5a32" stroke="#5a3a1e" stroke-width="3"/>`; }).join('')}
+    <path d="M150 300 L330 170 M330 300 L520 200 M520 300 L690 230" stroke="#7a4f2a" stroke-width="8"/>
+    <path d="M90 116 L740 220 L740 244 L90 140Z" fill="#c8955a" stroke="#5a3a1e" stroke-width="5" stroke-linejoin="round"/>${ripas}
+    <path d="M100 60 V118 M100 64 L300 96" stroke="#5a3a1e" stroke-width="6" stroke-linecap="round"/>
+    <path d="M60 20 V120" stroke="#9aa3ad" stroke-width="5"/><path d="M60 22 L22 34 L60 48Z" fill="#ff8a2a" stroke="#c05a10" stroke-width="2"/>`, '', 1.5);
+
+  // Asa-delta vista de lado (bem estilizada): 520x240. Ponto onde a criança se pendura:
+  // (260, 96). Barra de controle de (196,236) a (316,236).
+  const stripes = ['#e63946', '#ffd166', '#2f8fd6', '#3fae6a', '#ff7a59'];
+  out('td_asa', 520, 240, `
+    <path d="M260 100 L196 236 M260 100 L316 236" stroke="#5a6070" stroke-width="7" stroke-linecap="round"/>
+    <path d="M190 236 H322" stroke="#3a3f4c" stroke-width="9" stroke-linecap="round"/>
+    <path d="M8 78 Q260 -10 512 64 L500 80 Q260 26 20 96Z" fill="#000" opacity=".12"/>
+    <clipPath id="wing"><path d="M6 70 Q250 -40 514 56 Q470 70 420 66 Q260 30 60 92 Q30 92 6 70Z"/></clipPath>
+    <g clip-path="url(#wing)">${stripes.map((c, i) => `<rect x="${i * 104}" y="-40" width="104" height="160" fill="${c}"/>`).join('')}
+      <path d="M0 70 Q250 -30 520 56" stroke="#fff" stroke-width="10" fill="none" opacity=".35"/></g>
+    <path d="M6 70 Q250 -40 514 56 Q470 70 420 66 Q260 30 60 92 Q30 92 6 70Z" fill="none" stroke="#3a3350" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M40 80 Q260 20 500 60" stroke="#3a3350" stroke-width="4" fill="none" opacity=".6"/>
+    <circle cx="260" cy="98" r="7" fill="#3a3f4c"/>`, '', 2);
+
+  // ---- minijogo da asa-delta (obstáculos e o ar quente) ----
+  // Coluna de ar quente (esticada no jogo): laranja transparente que some nas bordas
+  out('td_termica', 120, 400, `<rect width="120" height="400" fill="url(#t)"/><rect width="120" height="400" fill="url(#v)"/>`,
+    lin('t', [[0, '#ffa62b', 0], [0.3, '#ffb84d', 0.45], [0.5, '#ffd27a', 0.6], [0.7, '#ffb84d', 0.45], [1, '#ffa62b', 0]], 1, 0) + lin('v', [[0, '#ffffff', 0.25], [1, '#ffffff', 0]]), 1);
+  // Urubu planando (2 quadros: asa em cima e embaixo). 170x90, virado para a esquerda.
+  const urubu = (up) => `<path d="M60 52 Q30 ${up ? 8 : 70} 4 ${up ? 14 : 76} Q40 ${up ? 30 : 60} 70 56Z" fill="#2b2b33" stroke="#111" stroke-width="2"/>
+    <path d="M100 52 Q140 ${up ? 8 : 70} 166 ${up ? 14 : 76} Q130 ${up ? 30 : 60} 96 56Z" fill="#2b2b33" stroke="#111" stroke-width="2"/>
+    ${up ? '<path d="M8 16 l10 6 M18 12 l8 8" stroke="#555" stroke-width="3"/>' : ''}
+    <ellipse cx="84" cy="56" rx="38" ry="14" fill="#33333d" stroke="#111" stroke-width="2"/>
+    <path d="M118 52 L140 46 L136 60Z" fill="#2b2b33"/>
+    <circle cx="44" cy="50" r="12" fill="#8a8a96" stroke="#111" stroke-width="2"/><path d="M33 52 L22 58 L34 58Z" fill="#e8d9b0" stroke="#111" stroke-width="1.5"/>
+    <circle cx="41" cy="47" r="2.6" fill="#111"/>`;
+  out('td_urubu1', 170, 90, urubu(true), '', 2);
+  out('td_urubu2', 170, 90, urubu(false), '', 2);
+  // Drone (as hélices giram desenhadas no jogo): 160x70
+  out('td_drone', 160, 70, `<path d="M30 20 H130" stroke="#3a3f4c" stroke-width="7" stroke-linecap="round"/>
+    <path d="M30 20 V12 M130 20 V12" stroke="#3a3f4c" stroke-width="5"/>
+    <rect x="52" y="20" width="56" height="28" rx="10" fill="#e9edf2" stroke="#3a3f4c" stroke-width="4"/>
+    <circle cx="80" cy="52" r="10" fill="#3a3f4c"/><circle cx="80" cy="52" r="4" fill="#7fd3ff"/>
+    <circle cx="66" cy="32" r="3" fill="#e63946"/><path d="M60 48 L50 66 M100 48 L110 66" stroke="#3a3f4c" stroke-width="4" stroke-linecap="round"/>`, '', 2);
+  // Pipa (losango com rabiola). 120x200, ponto da linha em (60, 70)
+  out('td_pipa', 120, 200, `<path d="M60 4 L112 60 L60 124 L8 60Z" fill="#ffd166" stroke="#3a3350" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M60 4 L60 124 M8 60 H112" stroke="#3a3350" stroke-width="3"/>
+    <path d="M60 4 L112 60 L60 60Z" fill="#e63946"/><path d="M60 60 L8 60 L60 124Z" fill="#2f8fd6"/>
+    <path d="M60 124 Q40 150 64 166 Q86 182 58 198" stroke="#3a3350" stroke-width="2.5" fill="none"/>
+    ${[[50, 142], [66, 162], [62, 186]].map(([x, y], i) => `<path d="M${x - 8} ${y - 5} L${x + 8} ${y + 5} M${x + 8} ${y - 5} L${x - 8} ${y + 5}" stroke="${['#e63946', '#3fae6a', '#ff7a59'][i]}" stroke-width="5" stroke-linecap="round"/>`).join('')}`, '', 2);
+  // Nuvem de chuva (escura). 420x210; a chuva cai de y≈170 para baixo (desenhada no jogo)
+  out('td_chuva', 420, 210, `<g fill="url(#c)" stroke="#5b6378" stroke-width="3"><ellipse cx="210" cy="140" rx="196" ry="56"/><ellipse cx="130" cy="100" rx="96" ry="72"/><ellipse cx="250" cy="76" rx="110" ry="70"/><ellipse cx="340" cy="120" rx="70" ry="50"/></g>
+    <ellipse cx="210" cy="150" rx="180" ry="40" fill="#6b738a"/>
+    <path d="M196 120 L174 160 L200 160 L184 200 L232 146 L204 146 L222 120Z" fill="#ffe14d" stroke="#c9a21c" stroke-width="2"/>`,
+    lin('c', [[0, '#9aa3b8'], [1, '#717a91']]), 2);
+  // Casinhas do Lago Norte e a pista de pouso (gramado com a biruta) para o caminho
+  out('td_casa', 220, 150, `<rect x="20" y="62" width="180" height="88" fill="#f6efe0" stroke="#a99a80" stroke-width="3"/>
+    <path d="M6 66 L110 10 L214 66Z" fill="#d0664a" stroke="#8a3a22" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="44" y="86" width="40" height="32" fill="#8fd3ff" stroke="#a99a80" stroke-width="3"/><rect x="132" y="96" width="34" height="54" fill="#8a5a32"/>`, '', 1.5);
+  out('td_ipe', 220, 260, `<path d="M110 260 Q104 190 112 130 M110 170 Q80 150 70 120 M112 150 Q140 130 150 104" stroke="#6b4a2e" stroke-width="14" fill="none" stroke-linecap="round"/>
+    ${[[110, 90, 70], [60, 110, 46], [160, 96, 50], [96, 50, 46], [140, 50, 40]].map(([x, y, rr]) => `<circle cx="${x}" cy="${y}" r="${rr}" fill="#f7c815" stroke="#c99a0a" stroke-width="3"/>`).join('')}`, '', 1.5);
+}
+
 writeFileSync(new URL('manifest.json', OUT), `${JSON.stringify(manifest, null, 1)}\n`);
 console.log(`${Object.keys(manifest).length} arquivos gerados em jogo/assets/`);

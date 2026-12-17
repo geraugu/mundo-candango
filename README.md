@@ -164,6 +164,7 @@ O motor fica em `jogo/js/engine.js` e cada cena é um módulo em `jogo/js/scenes
 - `jogo/?cena=arvense`: Colégio Arvense (Asa Norte). A porta leva para `jogo/?cena=arvense-sala`.
 - `jogo/?cena=planetario`: Planetário de Brasília. A porta leva para `jogo/?cena=planetario-cupula`.
 - `jogo/?cena=torre`: Torre de TV e a Feira da Torre. A pastelaria tem porta e leva para `jogo/?cena=pastelaria` (por dentro).
+- `jogo/?cena=torre-digital`: Torre de TV Digital (a "Flor do Cerrado", no Colorado). A asa-delta da rampa abre o minijogo `jogo/?cena=asadelta`.
 
 **Para criar uma cena nova:**
 
@@ -232,6 +233,11 @@ O caiaque é criado com `ctx.addBoat(x, y, cor, área)` e funciona como a bicicl
 - **Elevador:** solte uma criança no elevador amarelo e ela sobe até o mirante. A câmera sobe junto.
 - **Fonte Luminosa:** os jatos dançam. Tocar muda a cor e o jeito dos jatos, e dá para nadar na bacia.
 - **Barracas da feira:** a de artesanato solta sempre-vivas 💐 e a de caldo de cana solta um copo de caldo 🥤.
+
+**Na Torre Digital:**
+
+- **A torre:** o fuste branco com as duas cúpulas de vidro. Tocar nas cúpulas faz a torre brilhar e soltar estrelinhas.
+- **Voo de asa-delta (toque em "🪂 Voar"):** a criança sai da rampa e voa uns 15 km até a Esplanada, passando pelo cerrado, pelo Lago Norte e pelo Lago Paranoá. A asa desce devagarinho o tempo todo; os **bolsões de ar quente** (colunas laranja com bolhinhas e uma nuvem em cima) fazem subir. Dedo **acima** da asa = planar (desce mais devagar), dedo **abaixo** = mergulhar (desce rápido e acelera). Urubus, passarinhos, drones, pipas e nuvens de chuva atrapalham: batida faz a asa rodopiar e perder altura, e embaixo da chuva o vento puxa para baixo. Pousar no gramado da Esplanada ganha estrelas (menos sustos, mais estrelas; tem um alvo 🎯 em frente ao Congresso). Cair antes, ou no lago, é só tentar de novo.
 
 **Dentro da Pastelaria:**
 
