@@ -3,7 +3,10 @@
 import { Assets, Sprite } from 'pixi.js';
 
 let manifest = {};
+let prontas = {}; // arte já desenhada em WebP (tools/gen-raster.mjs): nome → { res }
 const textures = {};
+// WebP com transparência: todo Android/Chrome atual tem; se não tiver, fica no SVG.
+const WEBP = (() => { try { return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp'); } catch { return false; } })();
 
 // `maxSize`: maior imagem que a placa de vídeo aceita. Tablets costumam aceitar só 4096 px;
 // acima disso a imagem fica PRETA. Os fundos largos (3400 de largura) são rasterizados
@@ -17,7 +20,12 @@ const SCENE_ART = ['ap', 'pq', 'pa', 'es', 'tv', 'as', 'lg', 'am', 'ct', 'ar', '
 export async function loadAll(base, onProgress, maxSize = 4096, opts = {}) {
   if (typeof opts === 'function') opts = { only: opts };
   const { art = [], maxRes = 3, only = null } = opts;
-  manifest = await (await fetch(`${base}manifest.json`)).json();
+  const [man, idx] = await Promise.all([
+    fetch(`${base}manifest.json`).then((r) => r.json()),
+    WEBP && !/[?&]svg\b/.test(location.search) ? fetch(`${base}r/index.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : {},
+  ]);
+  manifest = man;
+  prontas = idx;
   const queue = Object.keys(manifest).filter((k) => {
     if (only) return only(k);
     const pre = k.split('_')[0];
@@ -26,13 +34,20 @@ export async function loadAll(base, onProgress, maxSize = 4096, opts = {}) {
   const total = queue.length;
   let done = 0;
   // Poucos downloads simultâneos e novas tentativas: servidores simples (e redes ruins) agradecem.
+  // Prefere a WebP pronta: desenhar SVG é o que mais pesa no tablet; a WebP só é
+  // descompactada (e fora da tela principal). Se a WebP falhar, usa o SVG.
   const loadOne = async (name) => {
+    const m = manifest[name];
+    const r = prontas[name];
+    let webp = !!r && Math.max(m.w, m.h) * r.res <= maxSize;
     for (let attempt = 1; ; attempt++) {
       try {
-        return await Assets.load({ src: `${base}${name}.svg`, data: { resolution: Math.min(manifest[name].res || 2, maxRes, (maxSize - 2) / Math.max(manifest[name].w, manifest[name].h)) } });
+        if (webp) return await Assets.load({ src: `${base}r/${name}.webp`, data: { resolution: r.res } });
+        return await Assets.load({ src: `${base}${name}.svg`, data: { resolution: Math.min(m.res || 2, maxRes, (maxSize - 2) / Math.max(m.w, m.h)) } });
       } catch (err) {
+        if (webp) { webp = false; continue; }
         if (attempt >= 4) throw err;
-        await new Promise((r) => setTimeout(r, 250 * attempt));
+        await new Promise((res) => setTimeout(res, 250 * attempt));
       }
     }
   };
