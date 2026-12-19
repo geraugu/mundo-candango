@@ -38,6 +38,11 @@ v0.1/               primeiro protótipo, em SVG puro (com criador de personagem)
 
 Para gerar de novo a arte em SVG, rode `node tools/gen-poc-assets.mjs`.
 
+Depois de mudar ou acrescentar arte, rode `node tools/gen-raster.mjs` (precisa do Playwright com Chromium):
+ele transforma cada SVG numa WebP já desenhada em `jogo/assets/r/`. O jogo carrega essas WebP, que abrem
+bem mais rápido em tablet antigo (desenhar ~150 SVGs a cada cena era o que fazia a entrada demorar).
+Arte sem WebP cai de volta no SVG, e `?svg` no endereço força os SVGs. Por último, `node tools/gen-sw.mjs`.
+
 ## Versão 0.1 (pasta `v0.1/`)
 
 - **Mapa do Plano Piloto** em formato de avião: Asa Norte, Asa Sul, Eixo Monumental e Lago Paranoá.
