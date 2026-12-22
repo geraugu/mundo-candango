@@ -2379,16 +2379,50 @@ out('bag_mochila_alca', 90, 84, `<path d="M22 8 L20 50 M68 8 L70 50" stroke="#1a
   // Coluna de ar quente (esticada no jogo): laranja transparente que some nas bordas
   out('td_termica', 120, 400, `<rect width="120" height="400" fill="url(#t)"/><rect width="120" height="400" fill="url(#v)"/>`,
     lin('t', [[0, '#ffa62b', 0], [0.3, '#ffb84d', 0.45], [0.5, '#ffd27a', 0.6], [0.7, '#ffb84d', 0.45], [1, '#ffa62b', 0]], 1, 0) + lin('v', [[0, '#ffffff', 0.25], [1, '#ffffff', 0]]), 1);
-  // Urubu planando (2 quadros: asa em cima e embaixo). 170x90, virado para a esquerda.
-  const urubu = (up) => `<path d="M60 52 Q30 ${up ? 8 : 70} 4 ${up ? 14 : 76} Q40 ${up ? 30 : 60} 70 56Z" fill="#2b2b33" stroke="#111" stroke-width="2"/>
-    <path d="M100 52 Q140 ${up ? 8 : 70} 166 ${up ? 14 : 76} Q130 ${up ? 30 : 60} 96 56Z" fill="#2b2b33" stroke="#111" stroke-width="2"/>
-    ${up ? '<path d="M8 16 l10 6 M18 12 l8 8" stroke="#555" stroke-width="3"/>' : ''}
-    <ellipse cx="84" cy="56" rx="38" ry="14" fill="#33333d" stroke="#111" stroke-width="2"/>
-    <path d="M118 52 L140 46 L136 60Z" fill="#2b2b33"/>
-    <circle cx="44" cy="50" r="12" fill="#8a8a96" stroke="#111" stroke-width="2"/><path d="M33 52 L22 58 L34 58Z" fill="#e8d9b0" stroke="#111" stroke-width="1.5"/>
-    <circle cx="41" cy="47" r="2.6" fill="#111"/>`;
-  out('td_urubu1', 170, 90, urubu(true), '', 2);
-  out('td_urubu2', 170, 90, urubu(false), '', 2);
+  // Urubu voando (2 quadros: asa em cima e embaixo). 200x220, virado para a esquerda,
+  // corpo em volta de (100, 130). Cada pena é desenhada uma a uma (haste + barbas).
+  // Pena que sai de (x,y) na direção `ang` (graus), com comprimento `l` e largura `w`
+  const pena = (x, y, ang, l, w, fill, haste = '#8d8ba3') => {
+    let barbas = '';
+    for (let i = 1; i <= 5; i++) { const t = l * (0.3 + i * 0.11); barbas += `M${t.toFixed(1)} 0 l${(-w * 0.35).toFixed(1)} ${(-w * 0.34).toFixed(1)} M${t.toFixed(1)} 0 l${(-w * 0.35).toFixed(1)} ${(w * 0.34).toFixed(1)} `; }
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})"><path d="M0 ${-w * 0.3} Q${l * 0.6} ${-w * 0.72} ${l} 0 Q${l * 0.6} ${w * 0.72} 0 ${w * 0.3}Z" fill="${fill}" stroke="#14131b" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="${barbas}" stroke="${haste}" stroke-width=".7" opacity=".5" fill="none"/><path d="M2 0 H${(l * 0.9).toFixed(1)}" stroke="${haste}" stroke-width="1" opacity=".85"/></g>`;
+  };
+  // Asa de pé (ombro em 0,0, ponta para cima); as penas saem para trás (direita)
+  const asaUrubu = (longe) => {
+    const c = longe ? ['#24232d', '#2b2a36', '#33323f'] : ['url(#p)', '#3d3b4c', '#4d4b60'];
+    const osso = (t) => t < 0.55 ? [-10 * t / 0.55, -40 * t / 0.55] : [-10 + 14 * (t - 0.55) / 0.45, -40 - 24 * (t - 0.55) / 0.45];
+    const fila = (n, t0, t1, a0, a1, l0, l1, w, f) => Array.from({ length: n }, (_, i) => {
+      const k = i / (n - 1), [x, y] = osso(t0 + (t1 - t0) * k);
+      return pena(x, y, a0 + (a1 - a0) * k, l0 + (l1 - l0) * k, w, typeof f === 'function' ? f(i) : f);
+    }).join('');
+    return fila(11, 0.02, 1, 16, -78, 52, 40, 14, (i) => (i > 6 ? (longe ? '#4a4957' : 'url(#pp)') : c[0])) // penas grandes; as da ponta são claras
+      + fila(8, 0.04, 0.9, 12, -64, 32, 22, 11, c[1])
+      + fila(7, 0.06, 0.84, 8, -56, 17, 12, 9, c[2])
+      + `<path d="M2 5 Q-13 -18 -14 -38 Q-10 -56 5 -67 Q2 -52 -4 -40 Q-3 -18 11 -2 Q8 6 2 5Z" fill="${c[2]}" stroke="#14131b" stroke-width="1.6" stroke-linejoin="round"/>`
+      + (longe ? '' : '<path d="M-8 -18 Q-12 -32 -10 -42 Q-6 -52 0 -58" stroke="#8583a0" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/>');
+  };
+  // Peninhas do corpo, em fileiras desencontradas como telhas
+  const peninhas = () => {
+    let d = '';
+    for (let r = 0; r < 6; r++) for (let i = 0; i < 12; i++) { const x = 136 - i * 7.5 - (r % 2) * 3.7, y = 76 + r * 6; d += `M${x} ${y - 3.4} q7 .4 7 3.4 q0 3 -7 3.4 `; }
+    return d;
+  };
+  const urubu = (up) => `<g transform="translate(0 40)">${up ? `<g transform="translate(84 80) rotate(-14)">${asaUrubu(true)}</g>` : ''}
+    ${[16, 8, 0, -8].map((a, i) => pena(130, 90 + i * -1.5, a, 42, 11, '#2b2a36')).join('')}
+    <path d="M54 84 Q66 70 96 72 Q126 74 142 88 Q122 108 94 108 Q66 106 54 84Z" fill="url(#u)" stroke="#14131b" stroke-width="2.4" stroke-linejoin="round"/>
+    <g clip-path="url(#corpo)"><path d="${peninhas()}" stroke="#77758f" stroke-width="1.1" fill="none" opacity=".75"/></g>
+    <path d="M62 74 Q54 64 40 64 Q28 66 28 78 Q30 90 44 90 Q54 92 62 98 Q70 86 62 74Z" fill="url(#h)" stroke="#14131b" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M46 67 q5 4 4 9 M52 69 q5 5 3 11 M46 88 q5 -2 6 -6 M53 91 q4 -3 5 -7 M36 67 q4 -1 7 1" stroke="#5c5a69" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    ${[[60, 73, 200], [63, 80, 185], [64, 87, 170], [62, 94, 155]].map(([x, y, a]) => pena(x + 6, y, a, 15, 9, '#3d3b4c')).join('')}
+    <path d="M30 74 Q20 73 13 79 Q11 83 13 87 Q17 83 22 83 L31 84Z" fill="#e8d9b0" stroke="#14131b" stroke-width="2" stroke-linejoin="round"/><path d="M15 81.5 Q22 79 31 80" stroke="#a8936a" stroke-width="1.3" fill="none"/>
+    <circle cx="38" cy="75" r="5" fill="#fff" stroke="#14131b" stroke-width="1.5"/><circle cx="37" cy="75.5" r="3" fill="#1b1a22"/><circle cx="36" cy="74.3" r="1" fill="#fff"/>
+    <g transform="translate(92 ${up ? 82 : 86}) ${up ? 'rotate(6)' : 'rotate(6) scale(1 -.78)'}">${asaUrubu(false)}</g></g>`;
+  const urubuDefs = lin('p', [[0, '#3a3849'], [1, '#22212b']], 1, 0) + lin('pp', [[0, '#3a3849'], [0.45, '#77758a'], [1, '#d5d3de']], 1, 0)
+    + lin('u', [[0, '#55536a'], [0.5, '#343240'], [1, '#22212b']]) + lin('h', [[0, '#a5a3b0'], [1, '#747282']])
+    + '<clipPath id="corpo"><path d="M54 84 Q66 70 96 72 Q126 74 142 88 Q122 108 94 108 Q66 106 54 84Z"/></clipPath>';
+  out('td_urubu1', 200, 220, urubu(true), urubuDefs, 2);
+  out('td_urubu2', 200, 220, urubu(false), urubuDefs, 2);
   // Drone (as hélices giram desenhadas no jogo): 160x70
   out('td_drone', 160, 70, `<path d="M30 20 H130" stroke="#3a3f4c" stroke-width="7" stroke-linecap="round"/>
     <path d="M30 20 V12 M130 20 V12" stroke="#3a3f4c" stroke-width="5"/>
