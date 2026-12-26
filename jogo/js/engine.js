@@ -3,11 +3,12 @@
 // Cada cena (js/scenes/*.js) só descreve o cenário e chama as funções deste contexto.
 import { Application, Container, Graphics, Sprite, Text, Texture, ColorMatrixFilter, Rectangle } from 'pixi.js';
 import { loadAll, sprite } from './assets.js';
-import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS, JOBS, PAPEIS, ROSTOS, rostoPadrao } from './rig.js';
+import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS, JOBS, PAPEIS, ROSTOS, rostoPadrao, topDe } from './rig.js';
 import { Animal, loadFrames } from './animal.js';
 import { sfx } from './sound.js';
 import { savedLooks, saveLook, novos, lookOf, criar, remover, MAX_NOVOS, sobrenome, salvarSobrenome, turma } from './turma.js';
 import { DEFAULT_JOB_ACTIONS, jobOf, speak } from './profissoes.js';
+import { abreAtelie, atualizaTurma, botoesRoupas } from './atelie.js';
 import { NATAL, prepararNatal, decorarNatal } from './natal.js';
 
 const CREW_KEY = 'mundo-candango-na-cena'; // quem passa pela porta (sessionStorage)
@@ -1089,7 +1090,7 @@ export async function startScene(scene) {
   // Ocupa a tela toda: o personagem grande à esquerda (prévia ao vivo) e as
   // opções separadas em grupos à direita.
   const opts = (o) => Object.entries(o).map(([k, v]) => [k, v.label]);
-  const noBottom = (L) => !TOPS[L.top]?.skirt && !TOPS[L.top]?.leg && !TOPS[L.top]?.noBottom;
+  const noBottom = (L) => { const t = topDe(L.top); return !t.skirt && !t.leg && !t.noBottom; };
   const EDIT_GROUPS = [
     { label: '💼 Profissão e família', rows: [
       { label: 'Profissão (escolha e ganha o uniforme)', key: 'job', options: opts(JOBS) },
@@ -1107,8 +1108,9 @@ export async function startScene(scene) {
       { label: 'Cor do cabelo', key: 'hairColor', colors: HAIR_COLORS },
     ] },
     { label: '👕 Roupa', rows: [
+      { label: 'Roupas que eu criei', html: botoesRoupas },
       { label: 'Camisa, vestido ou roupa de banho', key: 'top', options: opts(TOPS) },
-      { label: (L) => ({ vestido: 'Cor do vestido', maio: 'Cor do maiô', sunga: 'Cor da sunga' }[L.top] || 'Cor da camisa'), key: 'topColor', colors: CLOTH_COLORS, show: (L) => !TOPS[L.top]?.fixed },
+      { label: (L) => ({ vestido: 'Cor do vestido', maio: 'Cor do maiô', sunga: 'Cor da sunga' }[L.top] || 'Cor da camisa'), key: 'topColor', colors: CLOTH_COLORS, show: (L) => !topDe(L.top).fixed },
       { label: 'Parte de baixo', key: 'bottom', options: opts(BOTTOMS), show: noBottom },
       { label: 'Cor da parte de baixo', key: 'bottomColor', colors: CLOTH_COLORS, show: noBottom },
     ] },
@@ -1174,7 +1176,7 @@ export async function startScene(scene) {
     edEl.querySelector('.ed-tabs').innerHTML = EDIT_GROUPS.map((g, i) => `<button class="tab ${i === editor.tab ? 'on' : ''}" data-tab="${i}">${g.label}</button>`).join('');
     edEl.querySelector('.ed-rows').innerHTML = EDIT_GROUPS[editor.tab].rows.filter((r) => !r.show || r.show(L)).map((r) => {
       const label = typeof r.label === 'function' ? r.label(L) : r.label;
-      const body = r.colors
+      const body = r.html ? r.html(L) : r.colors
         ? r.colors.map((c) => `<button class="sw ${L[r.key] === c ? 'on' : ''}" style="background:${c}" data-k="${r.key}" data-v="${c}" aria-label="${c}"></button>`).join('')
         : r.options.map(([v, l]) => `<button class="chip ${L[r.key] === v ? 'on' : ''}" data-k="${r.key}" data-v="${v}">${l}</button>`).join('');
       return `<div class="ed-row"><b>${label}</b><div class="ed-opts">${body}</div></div>`;
@@ -1213,6 +1215,17 @@ export async function startScene(scene) {
         shoes: pick(keys(SHOES)), shoeColor: pick(CLOTH_COLORS),
         accessory: pick(keys(ACCESSORIES)), glasses: Math.random() < 0.4 ? pick(keys(GLASSES)) : 'nenhum', bag: Math.random() < 0.4 ? pick(keys(BAGS)) : 'nenhum',
       });
+      return;
+    }
+    if (e.target.closest('[data-atelie]')) {
+      const c = editor.who;
+      sfx.magic();
+      editor.prev?.ticker.stop();
+      abreAtelie({ quem: c.name, aoFechar: () => {
+        atualizaTurma([...chars, ...fora].filter((x) => !x.figurante));
+        fotos.clear();
+        openEditor(c);
+      } });
       return;
     }
     const b = e.target.closest('[data-k]');
