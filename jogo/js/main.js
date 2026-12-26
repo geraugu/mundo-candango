@@ -25,8 +25,9 @@ import aeroportoEmbarque from './scenes/aeroporto-embarque.js';
 import aeroportoPista from './scenes/aeroporto-pista.js';
 import torreDigital from './scenes/torre-digital.js';
 import asadelta from './scenes/asadelta.js';
+import atelie from './scenes/atelie.js';
 
-const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, arvenseAula, planetario, planetarioCupula, apartamento, gramado, trilha, aeroporto, aeroportoSaguao, aeroportoElevador, aeroportoRaiox, aeroportoEmbarque, aeroportoPista, torreDigital, asadelta];
+const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, arvenseAula, planetario, planetarioCupula, apartamento, gramado, trilha, aeroporto, aeroportoSaguao, aeroportoElevador, aeroportoRaiox, aeroportoEmbarque, aeroportoPista, torreDigital, asadelta, atelie];
 const id = new URLSearchParams(location.search).get('cena') || SCENES[0].id;
 const scene = SCENES.find((s) => s.id === id) || SCENES[0];
 

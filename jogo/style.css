@@ -251,3 +251,57 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #quem .pessoa b { font-size: 17px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #quem .btn.big { font-size: 22px; min-height: 60px; padding: 6px 22px; }
 #quem .btn.ok { background: var(--green); color: #fff; }
+
+/* ---------- 🧵 ateliê de roupas ---------- */
+#atelie-btn { position: fixed; z-index: 10; left: max(9vw, 84px); bottom: max(12px, env(safe-area-inset-bottom)); background: #f3c6ea; }
+#atelie {
+  position: fixed; inset: 0; z-index: 50; background: radial-gradient(circle at 25% 40%, #fdeefb, #f3c6ea 60%, #c9a4ea);
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+#atelie[hidden], #atelie [hidden] { display: none !important; }
+#atelie .btn.ok { background: var(--green); color: #fff; }
+#atelie .btn.del { background: #ffd6d6; }
+#atelie .btn.del.sure { background: #ff6b5e; color: #fff; }
+#atelie .btn:disabled { opacity: .45; }
+.at-guarda { height: 100%; display: flex; flex-direction: column; gap: 12px; }
+.at-guarda header { display: flex; align-items: center; justify-content: space-between; }
+.at-guarda h2 { margin: 0; font-size: clamp(26px, 4vw, 38px); }
+.at-grade { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: 176px; gap: 14px; padding: 4px 4px 12px; }
+.at-card { font: inherit; color: inherit; border: 0; border-radius: 24px; background: rgba(255, 255, 255, .85); box-shadow: var(--shadow); cursor: pointer; display: grid; place-items: center; padding: 10px; }
+.at-card img { height: 152px; max-width: 100%; object-fit: contain; }
+.at-card.nova { background: #e3f6e9; border: 4px dashed var(--green); align-content: center; font-size: 20px; }
+.at-card.nova i { font-style: normal; font-size: 48px; }
+.at-editor { height: 100%; display: flex; gap: 16px; }
+.at-esq { flex: 0 0 auto; width: min(44vw, 520px); display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.at-palco { position: relative; flex: 1; min-height: 0; background: rgba(255, 255, 255, .6); border-radius: 26px; overflow: hidden; }
+.at-tela, .at-boneco canvas { position: absolute; inset: 8px; margin: auto; max-width: calc(100% - 16px); max-height: calc(100% - 16px); }
+.at-tela { touch-action: none; cursor: crosshair; }
+.at-boneco canvas { height: calc(100% - 16px) !important; width: auto !important; object-fit: contain; }
+.at-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.at-dir { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.at-abas { display: flex; flex-wrap: wrap; gap: 8px; }
+#atelie .tab { font: inherit; color: inherit; font-weight: 800; font-size: 17px; border: 0; border-radius: 16px; padding: 8px 14px; background: rgba(255, 255, 255, .7); cursor: pointer; box-shadow: var(--shadow); }
+#atelie .tab.on { background: #fff; outline: 4px solid var(--ink); }
+.at-linhas { flex: 1; min-height: 0; overflow-y: auto; background: rgba(255, 255, 255, .92); border-radius: 24px; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+#atelie .ed-row b { display: block; font-size: 17px; margin-bottom: 6px; }
+#atelie .ed-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+#atelie .chip { color: inherit; font-size: 18px; padding: 8px 14px; border-radius: 16px; }
+#atelie .sw { width: 46px; height: 46px; }
+.at-foto { font: inherit; color: inherit; border: 0; border-radius: 18px; background: #f1ece0; cursor: pointer; padding: 6px; width: 104px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.at-foto img { height: 78px; }
+.at-foto small { font-size: 13px; font-weight: 700; line-height: 1.1; }
+.at-foto.on, .at-carimbo.on, .at-pessoa.on { background: var(--yellow); outline: 3px solid var(--ink); }
+.at-carimbo { border: 0; border-radius: 16px; background: #f1ece0; cursor: pointer; width: 62px; height: 62px; padding: 6px; }
+.at-carimbo img { width: 100%; height: 100%; }
+.at-texto { font: inherit; font-weight: 800; font-size: 22px; text-align: center; width: 220px; padding: 6px 12px; border: 4px solid var(--ink); border-radius: 16px; }
+.at-turma { display: flex; flex-wrap: wrap; gap: 10px; }
+.at-pessoa { font: inherit; color: inherit; border: 0; border-radius: 20px; background: #f1ece0; cursor: pointer; width: 112px; padding: 8px 6px; }
+.at-pessoa i { display: grid; place-items: center; height: 104px; font-size: 44px; font-style: normal; }
+.at-pessoa img { max-height: 104px; max-width: 96px; }
+#atelie .at-pessoa b { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.at-aviso { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: 90vw; background: var(--ink); color: #fff; font-weight: 800; font-size: 19px; padding: 10px 22px; border-radius: 24px; text-align: center; pointer-events: none; }
+#editor .at-abrir { background: #f3c6ea; }
+@media (orientation: portrait) {
+  .at-editor { flex-direction: column; }
+  .at-esq { width: 100%; height: 48%; }
+}

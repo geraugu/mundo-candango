@@ -1,7 +1,8 @@
 // Personagem articulado ("boneco de papel"): partes separadas com pivôs,
 // animadas por rotação/escala. Origem do personagem = entre os pés.
-import { Container, Graphics, Rectangle } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite } from 'pixi.js';
 import { spriteAt } from './assets.js';
+import { topMinha } from './roupas.js';
 
 export const SKINS = ['#ffe1c8', '#f5c49c', '#e0a070', '#c07f52', '#8d5a36', '#5e3a22'];
 export const HAIR_COLORS = ['#3a2a24', '#6b3f1f', '#b06a2e', '#f2cc66', '#e0602f', '#8a96ff', '#d9d9d9', '#f4f1ea'];
@@ -43,6 +44,8 @@ export const TOPS = {
   dolma: { label: '👨‍🍳 Pasteleiro', torso: 'top_camiseta', det: 'top_dolma_det', sleeve: 'sleeve_longa', fixed: true, tint: '#ffffff' },
   guarda: { label: '👮 Guarda', torso: 'top_camiseta', det: 'top_guarda_det', sleeve: 'sleeve_curta', fixed: true, tint: '#2f56c4' },
 };
+/** Peça de cima do visual: do guarda-roupa ou criada no ateliê ('minha:<id>'). */
+export const topDe = (top) => TOPS[top] || topMinha(top) || TOPS.camiseta;
 export const JACKETS = {
   nenhum: { label: 'Sem casaco' },
   jaqueta: { label: '🧥 Jaqueta', torso: 'casaco_jaqueta', det: 'casaco_jaqueta_det', sleeve: 'sleeve_longa' },
@@ -205,7 +208,9 @@ export class Character {
     this.hipY = HIP[1] - legLift;
     this.tall = up;
     this.hit.hitArea = new Rectangle(-64, -245 - up, 128, 258 + up);
-    const top = TOPS[L.top] || TOPS.camiseta;
+    const top = topDe(L.top);
+    const minha = top.minha;                      // texturas da roupa criada no ateliê
+    this.estampas = [];
     const jacket = JACKETS[L.jacket] || JACKETS.nenhum;
     const bottom = top.skirt || top.leg || top.noBottom ? null : (BOTTOMS[L.bottom] || BOTTOMS.short);
     const shoe = SHOES[L.shoes] || SHOES.tenis;
@@ -220,6 +225,18 @@ export class Character {
       const s = spriteAt(name, px, py);
       s.eventMode = 'none'; // o toque é tratado pela camada `hit`; partes passivas "engoliriam" o toque no item
       if (tint !== undefined) s.tint = tint;
+      return s;
+    };
+
+    // Peça do ateliê. `lado` diz qual textura usar em cada direção: quando a pessoa vira,
+    // o corpo é espelhado, e a estampa precisa "desvirar" para letras e números ficarem certos.
+    const pecaMinha = ([px, py], w, h, direita, esquerda = direita) => {
+      const s = new Sprite(direita);
+      s.anchor.set(px / w, py / h);
+      s.width = w;
+      s.height = h;
+      s.eventMode = 'none';
+      this.estampas.push({ s, k: s.scale.x, direita, esquerda });
       return s;
     };
 
@@ -246,12 +263,17 @@ export class Character {
     lower.y = -legLift;
     if (bottom?.waist) { const w = part(bottom.waist, TORSO, bottomTint); w.y = -48; lower.addChild(w); }
     const skirtFile = top.skirt || bottom?.skirt;
-    if (skirtFile) { const sk = part(skirtFile, [60, 4], top.skirt ? topTint : bottomTint); sk.y = -54; lower.addChild(sk); }
+    if (minha?.saia) { const sk = pecaMinha([60, 4], 120, 64, minha.saia); sk.y = -54; lower.addChild(sk); }
+    else if (skirtFile) { const sk = part(skirtFile, [60, 4], top.skirt ? topTint : bottomTint); sk.y = -54; lower.addChild(sk); }
 
     this.torso = new Container();
     this.torso.y = TORSO_Y - legLift;
     this.torso.scale.y = B.torso;
-    this.torso.addChild(part(top.torso, TORSO, top.skinTorso ? skin : topTint));
+    const tronco = part(top.torso, TORSO, top.skinTorso ? skin : topTint);
+    // a pele aparece só no decote: encolhe para não sobrar embaixo da barra da roupa
+    if (minha) { tronco.scale.y *= 0.8; tronco.y = -TORSO[1] * 0.2; }
+    this.torso.addChild(tronco);
+    if (minha) this.torso.addChild(pecaMinha(TORSO, 90, 84, minha.torso));
     if (top.over) this.torso.addChild(part(top.over, TORSO, topTint));
     if (top.det) this.torso.addChild(part(top.det, TORSO));
     if (jacket.torso) this.torso.addChild(part(jacket.torso, TORSO, jacketTint));
@@ -264,6 +286,7 @@ export class Character {
       c.scale.y = B.arm;
       c.addChild(part('arm_skin', ARM, skin));
       if (top.sleeve) c.addChild(part(top.sleeve, ARM, topTint));
+      if (minha?.mangaE) c.addChild(side < 0 ? pecaMinha(ARM, 40, 80, minha.mangaE, minha.mangaD) : pecaMinha(ARM, 40, 80, minha.mangaD, minha.mangaE));
       if (jacket.sleeve) c.addChild(part(jacket.sleeve, ARM, jacketTint));
       c.hand = new Container();
       c.hand.y = 51;
@@ -288,6 +311,16 @@ export class Character {
 
     this.body.addChild(backpack, this.headBack, this.legs[0], this.legs[1], lower, this.torso, this.arms[0], this.arms[1], this.head);
     if (held) this.arms[1].hand.addChild(held);
+    this.viraEstampas();
+  }
+
+  /** Mantém as estampas do ateliê legíveis para o lado em que a pessoa está virada. */
+  viraEstampas() {
+    this.ladoEstampa = this.facing;
+    for (const e of this.estampas) {
+      e.s.texture = this.facing < 0 ? e.esquerda : e.direita;
+      e.s.scale.x = e.k * this.facing;
+    }
   }
 
   /** Ponto do quadril no mundo (usado para sentar). */
@@ -533,6 +566,7 @@ export class Character {
     this.shadow.visible = !airborne && !sitting && !lying && !swimming;
     this.ring.visible = this.selected && !airborne && !sitting && !lying && !swimming;
     this.shadow.scale.set(1 + bob / 160);
+    if (this.facing !== this.ladoEstampa) this.viraEstampas();
     let giro = 1;
     if (this.giro > 0) { this.giro = Math.max(0, this.giro - dt); giro = Math.cos((0.7 - this.giro) / 0.7 * Math.PI * 4); }
     this.root.scale.set(this.facing * this.size * giro, this.size);

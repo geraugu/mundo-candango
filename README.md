@@ -117,6 +117,14 @@ Há três jeitos de fazer cesta:
 Cada cesta soma no placar 🏀 do topo, mostra "CESTA!" com confete, faz a rede balançar e todo mundo comemora,
 inclusive o tamanduá. A bola bate no aro, quica e rola no chão.
 
+### Ateliê de roupas
+
+O 🧵 **Ateliê** (`js/atelie.js`) abre pelo mapa (`?cena=atelie`) ou pela aba 👕 Roupa do editor. A criança escolhe o
+modelo, as cores e o tecido, desenha a estampa com o dedo (ou usa carimbos, nome e número) e veste na turma.
+As roupas ficam em `localStorage` e valem em todas as cenas (`look.top = 'minha:<id>'`). Não há arquivo de arte:
+`js/roupas.js` pinta cada peça em canvas. Para criar modelos, tecidos ou carimbos, acrescente em `MODELOS`,
+`TECIDOS` ou `CARIMBOS`.
+
 ### Trocar a arte provisória pela de um ilustrador
 
 A arte em `jogo/assets/` é **provisória**, gerada por `node tools/gen-poc-assets.mjs`. Para usar arte
