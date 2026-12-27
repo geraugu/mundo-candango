@@ -305,3 +305,32 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
   .at-editor { flex-direction: column; }
   .at-esq { width: 100%; height: 48%; }
 }
+
+/* Microscópio do laboratório: o visor redondo de um lado, os controles do outro */
+#micro {
+  position: fixed; inset: 0; z-index: 40; background: #14182b; display: flex; align-items: center; justify-content: center; gap: clamp(12px, 3vw, 36px);
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.mi-visor { position: relative; flex: none; width: min(94vh, 56vw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #000; touch-action: none; cursor: grab; }
+.mi-visor canvas { width: 100%; height: 100%; display: block; }
+.mi-borda { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; box-shadow: inset 0 0 40px 18px rgba(0, 0, 0, .55); border: 10px solid #2b2f4a; transition: border-color .3s; }
+.nitido .mi-borda { border-color: #3fae6a; }
+.mi-nome {
+  position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); max-width: 74%; padding: 2px 16px; border-radius: 16px; pointer-events: none;
+  background: rgba(255, 255, 255, .94); font-weight: 800; font-size: clamp(14px, 2vw, 21px); text-align: center; line-height: 1.25;
+}
+.mi-lado { flex: 0 1 340px; min-width: 0; display: flex; flex-direction: column; gap: clamp(5px, 1.3vh, 12px); color: #fff; }
+.mi-lado > b { font-size: clamp(14px, 2.4vh, 20px); line-height: 1.1; }
+.mi-laminas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mi-laminas .btn { justify-content: center; font-size: 28px; padding: 0; min-height: clamp(44px, 10vh, 64px); }
+.mi-zoom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mi-zoom .btn { justify-content: center; padding: 0; }
+.mi-lado .btn.on { background: var(--yellow); }
+.mi-lado .btn.ok { background: var(--green); color: #fff; justify-content: center; }
+.mi-foco { display: flex; align-items: center; gap: 8px; font-size: 22px; }
+.mi-foco input { flex: 1; min-width: 0; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; touch-action: none; }
+.mi-foco input::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: #4a5078; }
+.mi-foco input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 44px; margin-top: -15px; border-radius: 50%; border: 5px solid #fff; background: repeating-conic-gradient(#fcbd1e 0 20deg, #d99a10 20deg 40deg); }
+.mi-foco input::-moz-range-track { height: 14px; border-radius: 7px; background: #4a5078; }
+.mi-foco input::-moz-range-thumb { width: 36px; height: 36px; border-radius: 50%; border: 5px solid #fff; background: #fcbd1e; }
+@media (orientation: portrait) { #micro { flex-direction: column; } .mi-visor { width: min(92vw, 56vh); } .mi-lado { flex: none; width: min(92vw, 420px); } }

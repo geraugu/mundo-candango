@@ -1,12 +1,13 @@
 // Cena (por dentro): sala de aula da Arvense. Lousa verde onde se escreve com o dedo
 // (giz de 5 cores e apagador), QVL (Quadro Valor de Lugar) com material dourado,
 // carteiras que "falam" letras e números, mesa da professora com globo e sino,
-// armário de materiais e relógio de parede que marca a hora de verdade.
+// armário de materiais, cantinho dos materiais (arvense-materiais.js) e relógio de parede que marca a hora de verdade.
 import { Container, Graphics, Rectangle, Sprite, Text, Texture } from 'pixi.js';
 import { SKINS, HAIR_COLORS } from '../rig.js';
 import { ARVENSE_AULA_DOOR } from './arvense.js';
+import { materiais } from './arvense-materiais.js';
 
-const WALK = { top: 790, bottom: 985, left: 60, right: 2540 };
+const WALK = { top: 790, bottom: 985, left: 60, right: 3880 };
 const FONT = 'Baloo 2, ui-rounded, system-ui, sans-serif';
 const CFONT = '"Baloo 2", ui-rounded, system-ui, sans-serif'; // para o <canvas>
 
@@ -15,16 +16,18 @@ export default {
   title: 'Sala de Aula',
   emoji: '✏️',
   hidden: true,
-  art: ['au', 'pa'], // prefixos da arte própria desta cena (o resto não é carregado)
-  worldW: 2600,
+  art: ['au', 'eo', 'pa'], // prefixos da arte própria desta cena (o resto não é carregado)
+  worldW: 3940,
   walk: WALK,
   camX: 0,
-  items: ['livro', 'bola', 'balao', 'camera'],
-  tip: 'Escreva na lousa com o dedo (toque no giz para trocar a cor) · monte números no QVL com o material dourado · toque nas carteiras, no globo e no sino',
+  items: ['livro', 'mochila', 'lancheira', 'papel', 'lapis', 'bola', 'balao', 'camera'],
+  tip: 'Escreva na lousa com o dedo (toque no giz para trocar a cor) · monte números no QVL com o material dourado · toque nas carteiras, no globo e no sino · arraste a tela: lá no fundo tem caixas de materiais, xilofone e pintura',
 
   async build(ctx) {
-    const { sprite, place, backdrop, actors, burst, sfx, rand, world } = ctx;
+    const { sprite, place, backdrop, actors, burst, sfx, rand } = ctx;
     backdrop.addChild(sprite('au_fundo'));
+
+    const K = materiais(ctx);
 
     place('pa_porta', 160, 790, 600);
     ctx.addDoor({ x: 160, y: 790, w: 190, h: 310, to: 'arvense', arriveX: ARVENSE_AULA_DOOR, label: 'Sair' });
@@ -56,8 +59,7 @@ export default {
     // Armário de materiais: cai um livro ou saem lápis coloridos
     const armario = place('au_armario', 2390, 800, 700);
     tap(ctx, armario, () => {
-      const livros = ctx.items.filter((i) => i.type === 'livro' && !i.holder).length;
-      if (Math.random() < 0.5 && livros < 5) { sfx.pop(); ctx.spawnItem('livro', 2390 + rand(-100, 100), 500, rand(880, 970)); }
+      if (Math.random() < 0.7) { sfx.pop(); K.pula(K.pick(['livro', 'papel', 'lapis', 'tesoura', 'pincel', 'regua']), 2390, 500); }
       else { sfx.magic(); burst(2390, 500, { n: 18, shape: 'rect', size: [12, 3], colors: [0xe63946, 0xfcbd1e, 0x3fae6a, 0x2f8fd6, 0x8888c2, 0xf28c28], spread: [100, 30], vy: [-420, -220], gravity: 900, z: 2000 }); }
     });
 
@@ -65,6 +67,8 @@ export default {
     const MP = { x: 1385, y: 840 };
     place('au_mesa_prof', MP.x, MP.y, 820);
     const top = MP.y - 230 + 40; // tampo
+    const mesaProf = K.tampo(MP.x - 195, MP.x + 195, top + 4, 826);
+    K.poe('calculadora', MP.x + 160, mesaProf);
     // Globo: mapa que gira por trás de uma máscara redonda
     const G = { x: MP.x - 140, y: top - 170 + 62 };
     const pe = place('au_globo_pe', MP.x - 140, top, 821);
@@ -137,6 +141,8 @@ export default {
       const y = 972;
       const cart = place('au_carteira', x, y, y);
       ctx.seats.push({ kind: 'bench', x: x - 130 + 54, hipY: y - 210 + 140, z: y + 1, standY: Math.min(985, y + 8), who: null, facing: 1 });
+      const tampo = K.tampo(x - 24, x + 126, y - 142, y + 3);
+      [['lancheira', 60], ['papel', 30], ['lupa', 40]].forEach(([tipo, dx], i) => { if (i === k) K.poe(tipo, x + dx, tampo); });
       let n = 0;
       const hit = new Container();
       hit.hitArea = new Rectangle(x - 30, y - 160, 160, 110);
@@ -144,30 +150,15 @@ export default {
       actors.addChild(hit);
       tap(ctx, hit, () => {
         const s = LISTAS[k][n++ % LISTAS[k].length];
-        const t = new Text({ text: s, style: { fontFamily: FONT, fontSize: 64, fontWeight: '800', fill: CORES[n % CORES.length], stroke: { color: 0xffffff, width: 8 } } });
-        t.anchor.set(0.5);
-        t.position.set(x + 50, y - 170);
-        t.zIndex = 99000;
-        t.life = 1.4;
-        actors.addChild(t);
-        floating.push(t);
+        K.flutua(s, x + 50, y - 170, { size: 64, cor: CORES[n % CORES.length] });
         sfx.note(440 + (n % 8) * 55, 0.25);
         speak(s.length === 1 && /[A-Z]/.test(s) ? s.toLowerCase() : s);
       });
       void cart;
     });
-    const floating = [];
-    ctx.updaters.push((dt) => {
-      for (let i = floating.length - 1; i >= 0; i--) {
-        const t = floating[i];
-        t.life -= dt;
-        t.y -= dt * 70;
-        t.alpha = Math.min(1, t.life * 2);
-        if (t.life <= 0) { t.destroy(); floating.splice(i, 1); }
-      }
-    });
+    ctx.spawnItem('mochila', 400, 950);
+    ctx.spawnItem('aviaozinho', 1290, 975);
 
-    void world;
     ctx.addChar('Isabela', { skin: SKINS[2], hairStyle: 'chiquinhas', hairColor: HAIR_COLORS[0], outfit: 'brasil', accessory: 'laco' }, 720, 930);
     ctx.addChar('Theo', { skin: SKINS[4], hairStyle: 'cachos', hairColor: HAIR_COLORS[0], outfit: 'candango', accessory: 'bone' }, 1640, 955);
   },

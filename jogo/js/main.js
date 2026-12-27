@@ -12,6 +12,8 @@ import pastelaria from './scenes/pastelaria.js';
 import arvense from './scenes/arvense.js';
 import arvenseSala from './scenes/arvense-sala.js';
 import arvenseAula from './scenes/arvense-aula.js';
+import arvenseLab from './scenes/arvense-lab.js';
+import arvenseHorta from './scenes/arvense-horta.js';
 import planetario from './scenes/planetario.js';
 import planetarioCupula from './scenes/planetario-cupula.js';
 import apartamento from './scenes/apartamento.js';
@@ -27,7 +29,7 @@ import torreDigital from './scenes/torre-digital.js';
 import asadelta from './scenes/asadelta.js';
 import atelie from './scenes/atelie.js';
 
-const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, arvenseAula, planetario, planetarioCupula, apartamento, gramado, trilha, aeroporto, aeroportoSaguao, aeroportoElevador, aeroportoRaiox, aeroportoEmbarque, aeroportoPista, torreDigital, asadelta, atelie];
+const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, arvenseAula, arvenseLab, arvenseHorta, planetario, planetarioCupula, apartamento, gramado, trilha, aeroporto, aeroportoSaguao, aeroportoElevador, aeroportoRaiox, aeroportoEmbarque, aeroportoPista, torreDigital, asadelta, atelie];
 const id = new URLSearchParams(location.search).get('cena') || SCENES[0].id;
 const scene = SCENES.find((s) => s.id === id) || SCENES[0];
 

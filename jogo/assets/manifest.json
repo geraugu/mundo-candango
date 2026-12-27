@@ -979,6 +979,351 @@
   "h": 140,
   "res": 2
  },
+ "au_fundo2": {
+  "w": 1340,
+  "h": 1000,
+  "res": 1
+ },
+ "au_bancada": {
+  "w": 680,
+  "h": 190,
+  "res": 1.5
+ },
+ "au_prateleira": {
+  "w": 620,
+  "h": 50,
+  "res": 1.5
+ },
+ "au_caixa_tras": {
+  "w": 120,
+  "h": 70,
+  "res": 2
+ },
+ "au_caixa": {
+  "w": 124,
+  "h": 92,
+  "res": 2
+ },
+ "au_banquinho": {
+  "w": 260,
+  "h": 110,
+  "res": 1.5
+ },
+ "au_pufe": {
+  "w": 150,
+  "h": 84,
+  "res": 2
+ },
+ "au_xilofone": {
+  "w": 300,
+  "h": 120,
+  "res": 2
+ },
+ "au_cesto": {
+  "w": 124,
+  "h": 140,
+  "res": 2
+ },
+ "au_cavalete": {
+  "w": 260,
+  "h": 360,
+  "res": 2
+ },
+ "au_tela1": {
+  "w": 200,
+  "h": 150,
+  "res": 2
+ },
+ "au_tela2": {
+  "w": 200,
+  "h": 150,
+  "res": 2
+ },
+ "au_tela3": {
+  "w": 200,
+  "h": 150,
+  "res": 2
+ },
+ "au_tela4": {
+  "w": 200,
+  "h": 150,
+  "res": 2
+ },
+ "eo_lapis": {
+  "w": 50,
+  "h": 108,
+  "res": 3
+ },
+ "eo_pincel": {
+  "w": 50,
+  "h": 116,
+  "res": 3
+ },
+ "eo_tesoura": {
+  "w": 72,
+  "h": 96,
+  "res": 3
+ },
+ "eo_regua": {
+  "w": 48,
+  "h": 130,
+  "res": 3
+ },
+ "eo_papel": {
+  "w": 70,
+  "h": 86,
+  "res": 3
+ },
+ "eo_desenho": {
+  "w": 70,
+  "h": 86,
+  "res": 3
+ },
+ "eo_aviaozinho": {
+  "w": 92,
+  "h": 56,
+  "res": 3
+ },
+ "eo_bolinha": {
+  "w": 48,
+  "h": 46,
+  "res": 3
+ },
+ "eo_bandeirinha": {
+  "w": 130,
+  "h": 60,
+  "res": 3
+ },
+ "eo_tinta": {
+  "w": 56,
+  "h": 66,
+  "res": 3
+ },
+ "eo_lupa": {
+  "w": 74,
+  "h": 104,
+  "res": 3
+ },
+ "eo_calculadora": {
+  "w": 66,
+  "h": 90,
+  "res": 3
+ },
+ "eo_maca": {
+  "w": 56,
+  "h": 62,
+  "res": 3
+ },
+ "eo_lancheira": {
+  "w": 104,
+  "h": 86,
+  "res": 3
+ },
+ "eo_mochila": {
+  "w": 112,
+  "h": 128,
+  "res": 3
+ },
+ "eo_flauta": {
+  "w": 46,
+  "h": 126,
+  "res": 3
+ },
+ "eo_pandeiro": {
+  "w": 92,
+  "h": 92,
+  "res": 3
+ },
+ "eo_regador": {
+  "w": 112,
+  "h": 84,
+  "res": 3
+ },
+ "lb_fundo": {
+  "w": 2900,
+  "h": 1000,
+  "res": 1
+ },
+ "lb_mesa": {
+  "w": 520,
+  "h": 170,
+  "res": 1.5
+ },
+ "lb_banco": {
+  "w": 100,
+  "h": 110,
+  "res": 2
+ },
+ "lb_cabideiro": {
+  "w": 190,
+  "h": 330,
+  "res": 2
+ },
+ "lb_frasco": {
+  "w": 64,
+  "h": 104,
+  "res": 2
+ },
+ "lb_bequer": {
+  "w": 170,
+  "h": 180,
+  "res": 2
+ },
+ "lb_vulcao": {
+  "w": 280,
+  "h": 180,
+  "res": 2
+ },
+ "lb_microscopio": {
+  "w": 110,
+  "h": 150,
+  "res": 4
+ },
+ "lb_vaso": {
+  "w": 70,
+  "h": 64,
+  "res": 3
+ },
+ "lb_esqueleto": {
+  "w": 170,
+  "h": 350,
+  "res": 2
+ },
+ "lb_circuito": {
+  "w": 360,
+  "h": 210,
+  "res": 2
+ },
+ "eo_ima": {
+  "w": 78,
+  "h": 84,
+  "res": 3
+ },
+ "hp_portao": {
+  "w": 230,
+  "h": 300,
+  "res": 2
+ },
+ "ho_cerca": {
+  "w": 520,
+  "h": 120,
+  "res": 1.5
+ },
+ "ho_canteiro": {
+  "w": 500,
+  "h": 130,
+  "res": 1.5
+ },
+ "ho_broto1": {
+  "w": 60,
+  "h": 50,
+  "res": 3
+ },
+ "ho_broto2": {
+  "w": 90,
+  "h": 90,
+  "res": 3
+ },
+ "ho_cenoura": {
+  "w": 60,
+  "h": 112,
+  "res": 3
+ },
+ "ho_semente_cenoura": {
+  "w": 72,
+  "h": 92,
+  "res": 3
+ },
+ "ho_alface": {
+  "w": 92,
+  "h": 78,
+  "res": 3
+ },
+ "ho_semente_alface": {
+  "w": 72,
+  "h": 92,
+  "res": 3
+ },
+ "ho_tomate": {
+  "w": 66,
+  "h": 64,
+  "res": 3
+ },
+ "ho_semente_tomate": {
+  "w": 72,
+  "h": 92,
+  "res": 3
+ },
+ "ho_morango": {
+  "w": 60,
+  "h": 66,
+  "res": 3
+ },
+ "ho_semente_morango": {
+  "w": 72,
+  "h": 92,
+  "res": 3
+ },
+ "ho_milho": {
+  "w": 58,
+  "h": 108,
+  "res": 3
+ },
+ "ho_semente_milho": {
+  "w": 72,
+  "h": 92,
+  "res": 3
+ },
+ "ho_pe_cenoura": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ho_pe_alface": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ho_pe_tomate": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ho_pe_morango": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ho_pe_milho": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ho_espantalho": {
+  "w": 220,
+  "h": 340,
+  "res": 2
+ },
+ "ho_composteira": {
+  "w": 190,
+  "h": 190,
+  "res": 2
+ },
+ "ho_minhoca": {
+  "w": 70,
+  "h": 80,
+  "res": 2
+ },
+ "ho_banca": {
+  "w": 560,
+  "h": 150,
+  "res": 1.5
+ },
+ "eo_cesta": {
+  "w": 120,
+  "h": 100,
+  "res": 3
+ },
  "pl_predio": {
   "w": 1000,
   "h": 560,
