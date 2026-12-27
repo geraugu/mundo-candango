@@ -143,6 +143,18 @@ export async function startScene(scene) {
     WORLD_W, WALK, seats: [], pools: [], bikes: [], chars: [], items: [], animals: [], updaters: [],
     hoop: null,
     dropZones: [],
+    itemDefs: ITEM_DEFS,          // as cenas podem acrescentar objetos próprios
+    surfaces: [],                 // tampos onde dá para pôr objetos: { x1, x2, y, z }
+    itemTaps: {},                 // toque num objeto solto: (it) => true se já cuidou do toque
+    onItemDrop: [],               // soltar um objeto: (it, wp) => true se já cuidou dele
+    get dragItem() { return drag?.type === 'item' && drag.moved ? drag.item : null; },
+    // "fonte" de objetos (caixa, saquinho de sementes…): arrastou, sai um objeto novo no dedo.
+    // cria(wp) devolve o objeto (ou null, se não há nada para tirar).
+    addSource(target, cria, aoTocar) {
+      target.eventMode = 'static';
+      target.cursor = 'grab';
+      target.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'fonte', cria, onTap: aoTocar }, e); });
+    },
     onTap(target, fn) {
       target.eventMode = 'static';
       target.cursor = 'pointer';
@@ -278,11 +290,11 @@ export async function startScene(scene) {
     return a;
   }
 
-  function spawnItem(type, x, y, landY = y) {
+  function spawnItem(type, x, y, landY = y, z = null) {
     const def = ITEM_DEFS[type];
-    const it = { type, def, holder: null, vx: 0, vy: 0, falling: y < landY, landY, sprite: sprite(def.file, 0.5, 1) };
+    const it = { type, def, holder: null, vx: 0, vy: 0, falling: y < landY, landY, z, sprite: sprite(def.file, 0.5, 1) };
     it.sprite.position.set(x, y);
-    it.sprite.zIndex = y;
+    it.sprite.zIndex = z ?? y;
     it.sprite.eventMode = 'static';
     it.sprite.cursor = 'grab';
     it.sprite.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'item', item: it }, e); });
@@ -294,6 +306,8 @@ export async function startScene(scene) {
     if (it.holder && it.holder !== holder) it.holder.releaseItem?.();
     it.flying = false;
     it.falling = false;
+    it.z = null;
+    it.plana = null;
     holder.hold(it);
   };
 
@@ -670,6 +684,10 @@ export async function startScene(scene) {
     const wp = toWorld(e.global);
     if (!drag.moved) {
       drag.moved = true;
+      if (drag.type === 'fonte') {
+        drag.item = drag.cria(wp);
+        drag.type = drag.item ? 'item' : 'pan';
+      }
       if (drag.type === 'char') { stopSwim(drag.char); drag.char.pickUp(); sfx.pick(); }
       if (drag.type === 'animal') { drag.animal.pickUp(); sfx.pick(); }
       if (drag.type === 'custom') drag.h.start?.(wp);
@@ -680,7 +698,7 @@ export async function startScene(scene) {
         it.thrower = it.holder || chars.filter((c) => !c.item && Math.abs(c.root.x - it.sprite.x) < 450)
           .sort((a, b) => Math.abs(a.root.x - it.sprite.x) - Math.abs(b.root.x - it.sprite.x))[0] || null;
         if (it.holder) it.holder.releaseItem();
-        it.vx = 0; it.vy = 0; it.flying = false; it.floating = null;
+        it.vx = 0; it.vy = 0; it.flying = false; it.floating = null; it.z = null;
         actors.addChild(it.sprite);
         it.sprite.anchor.set(0.5, 0.6);
         it.sprite.rotation = 0;
@@ -733,7 +751,9 @@ export async function startScene(scene) {
     it.falling = true;
     it.flying = true;
     it.floating = null;
+    it.z = null;
   }
+  ctx.launch = launch;
 
   // Ajudinha para criança pequena: se a bola vai descer perto do aro, corrige a mira.
   function aimAssist(it) {
@@ -801,7 +821,8 @@ export async function startScene(scene) {
           c.releaseItem();
           if (c.root) dropItemAt(it, c.root.x + (c.facing || 1) * 60, c.root.y - 120, c.seat ? c.seat.standY : clamp(c.root.y, WALK.top, WALK.bottom));
           sfx.drop();
-        } else if (!it.falling && !it.floating) {
+        } else if (!it.falling && !it.floating && !it.plana) {
+          if (ctx.itemTaps[it.type]?.(it)) return;
           it.vy = -650;
           it.falling = true;
           sfx.pop();
@@ -859,6 +880,7 @@ export async function startScene(scene) {
         sfx.whoosh();
         return;
       }
+      if (ctx.onItemDrop.some((fn) => fn(it, wp))) return;
       // soltou dentro de uma "zona" (lixeira etc.)
       const zone = ctx.dropZones.find((z) => wp.x > z.x1 && wp.x < z.x2 && wp.y > z.y1 && wp.y < z.y2);
       if (zone) { zone.onDrop(it); return; }
@@ -873,6 +895,10 @@ export async function startScene(scene) {
         }
         target.hold(it);
         sfx.grab();
+      } else if (tampoEm(wp)) {
+        const t = tampoEm(wp);
+        dropItemAt(it, clamp(wp.x, t.x1 + 20, t.x2 - 20), wp.y, t.y, t.z);
+        sfx.drop();
       } else if (it.def.ball) {
         launch(it, wp.x, wp.y, 0, 0, it.ground ?? wp.y); // bola solta quica (e vale enterrada!)
         sfx.drop();
@@ -885,8 +911,14 @@ export async function startScene(scene) {
   app.stage.on('pointerup', end);
   app.stage.on('pointerupoutside', end);
 
-  function dropItemAt(it, x, y, landY) {
+  // tampo de mesa, prateleira ou carteira logo abaixo do dedo
+  function tampoEm(wp) {
+    return ctx.surfaces.filter((t) => wp.x > t.x1 && wp.x < t.x2 && wp.y > t.y - 170 && wp.y < t.y + 45)
+      .sort((a, b) => Math.abs(a.y - 30 - wp.y) - Math.abs(b.y - 30 - wp.y))[0];
+  }
+  function dropItemAt(it, x, y, landY, z = null) {
     it.flying = false;
+    it.z = z;
     actors.addChild(it.sprite);
     it.sprite.anchor.set(0.5, 1);
     it.sprite.rotation = 0;
@@ -894,7 +926,7 @@ export async function startScene(scene) {
     it.landY = landY;
     it.vy = 0;
     it.falling = it.sprite.y < landY;
-    it.sprite.zIndex = landY;
+    it.sprite.zIndex = z ?? landY;
   }
   ctx.dropItemAt = dropItemAt;
 
@@ -1641,7 +1673,7 @@ export async function startScene(scene) {
         if (it.vy > 380) it.vy *= -0.38;
         else { it.vy = 0; it.falling = false; }
       }
-      it.sprite.zIndex = it.landY;
+      it.sprite.zIndex = it.z ?? it.landY;
     }
 
     if (ctx.hoop) {
