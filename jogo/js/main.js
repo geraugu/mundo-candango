@@ -28,14 +28,20 @@ import aeroportoPista from './scenes/aeroporto-pista.js';
 import torreDigital from './scenes/torre-digital.js';
 import asadelta from './scenes/asadelta.js';
 import atelie from './scenes/atelie.js';
+import estrada from './scenes/estrada.js';
+import cachoeira from './scenes/cachoeira.js';
+import naves from './scenes/naves.js';
+import saoJorge from './scenes/sao-jorge.js';
 
-const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, arvenseAula, arvenseLab, arvenseHorta, planetario, planetarioCupula, apartamento, gramado, trilha, aeroporto, aeroportoSaguao, aeroportoElevador, aeroportoRaiox, aeroportoEmbarque, aeroportoPista, torreDigital, asadelta, atelie];
+const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, arvenseAula, arvenseLab, arvenseHorta, planetario, planetarioCupula, apartamento, gramado, trilha, aeroporto, aeroportoSaguao, aeroportoElevador, aeroportoRaiox, aeroportoEmbarque, aeroportoPista, torreDigital, asadelta, atelie, estrada, cachoeira, naves, saoJorge];
 const id = new URLSearchParams(location.search).get('cena') || SCENES[0].id;
 const scene = SCENES.find((s) => s.id === id) || SCENES[0];
 
 document.title = `${scene.title} · Mundo Candango`;
 document.querySelector('.hud h1').innerHTML = `${scene.emoji} ${scene.title} <small>Mundo Candango</small>`;
 document.querySelector('#loading strong').textContent = `Indo para ${scene.title}…`;
+// lugares de Alto Paraíso: o botão Mapa volta para o mapa de lá
+if (scene.mapa) document.querySelector('.hud a.btn').href = `../?mapa=${scene.mapa}`;
 if (scene.tip) document.querySelector('.tip').textContent = scene.tip;
 
 // Minijogos (ex.: descer o gramado) têm o próprio motor.

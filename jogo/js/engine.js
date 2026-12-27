@@ -166,6 +166,23 @@ export async function startScene(scene) {
       target.cursor = 'grab';
       target.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'custom', h }, e); });
     },
+    // botão amarelo que flutua na cena ("Pular!", "Voar!")
+    addBadge(x, y, texto, fn) {
+      const b = new Container();
+      const t = new Text({ text: texto, style: { fontFamily: 'Baloo 2, ui-rounded, system-ui, sans-serif', fontSize: 38, fontWeight: '800', fill: 0x2b2340 } });
+      t.anchor.set(0.5);
+      const bw = t.width + 48;
+      b.addChild(new Graphics().roundRect(-bw / 2, -34, bw, 68, 34).fill(0xffd23f).stroke({ width: 5, color: 0x2b2340 }), t);
+      b.position.set(x, y);
+      b.zIndex = 99990;
+      b.base = y;
+      actors.addChild(b);
+      ctx.onTap(b, fn);
+      ctx.updaters.push((dt, time) => { b.y = b.base + Math.sin(time * 3) * 8; });
+      return b;
+    },
+    entraNaAgua(c, x, y) { const p = inPool(x, y); if (p) startSwim(c, p, y); },
+    saiDaAgua(c) { stopSwim(c, c.swim?.pool.exitY); },
     addChar, spawnItem, addAnimal, loadFrames, addBike, addBoat, addPool, addHoop, addDoor, goTo,
     clouds,
     // ação ao tocar numa criança segurando o item (as cenas podem acrescentar outras)

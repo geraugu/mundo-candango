@@ -45,7 +45,13 @@
   <script type="module">
     import { showMap } from './jogo/js/mapa.js';
     import './jogo/js/music.js';
-    showMap(document.getElementById('map'), (id) => `jogo/?cena=${id}`);
+    const qual = new URLSearchParams(location.search).get('mapa') === 'alto-paraiso' ? 'alto-paraiso' : 'brasilia';
+    if (qual === 'alto-paraiso') {
+      document.title = 'Alto Paraíso · Mundo Candango';
+      document.querySelector('.hud h1').innerHTML = '⛰️ Alto Paraíso <small>Chapada dos Veadeiros</small>';
+      document.getElementById('atelie-btn').hidden = true;
+    }
+    showMap(document.getElementById('map'), (id) => `jogo/?cena=${id}`, qual);
   </script>
   <script>if ('serviceWorker' in navigator && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});</script>
 </body>
