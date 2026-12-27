@@ -2814,5 +2814,231 @@ out('item_biscoito', 70, 84, `<path d="M35 4 A15 15 0 1 1 34.9 4Z M24 30 H46 L64
     ${[['#f28c28', 'Caju'], ['#8a4fb8', 'Uva'], ['#ffc12e', 'Manga']].map(([c, n], i) => `<rect x="${11 + i * 65}" y="14" width="58" height="106" rx="10" fill="#e9f6fb" stroke="#5b6b7a" stroke-width="4"/><path d="M${14 + i * 65} 40 h52 v70 q0 7 -7 7 h-38 q-7 0 -7 -7Z" fill="${c}"/><rect x="${15 + i * 65}" y="4" width="50" height="14" rx="5" fill="#5b6b7a"/><text x="${40 + i * 65}" y="84" font-size="${n.length > 4 ? 14 : 17}" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">${n}</text><path d="M${40 + i * 65} 126 v18" stroke="#2b2b2b" stroke-width="12" stroke-linecap="round"/>`).join('')}`, '', 2);
 }
 
+// =================================================================== ALTO PARAÍSO
+// Chapada dos Veadeiros: cv_ (comum), cc_ (cachoeira), nv_ (aeroporto de naves),
+// sj_ (vila de São Jorge) e ed_ (minijogo da estrada).
+{
+  const OL = '#4a3a30';
+  const ol = (w = 4) => `stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const letra = 'font-weight="900" text-anchor="middle" font-family="Arial, sans-serif"';
+
+  // ---- ao longe: chapadas de pedra, Morro da Baleia e a vereda de buritis (3000x420)
+  {
+    const r = rng(501);
+    const mesa = (x, base, w, h, c, topo = '#a9bb6c') => `<path d="M${x} ${base} L${f(x + w * 0.09)} ${f(base - h * 0.75)} Q${f(x + w * 0.12)} ${base - h} ${f(x + w * 0.2)} ${base - h} L${f(x + w * 0.8)} ${f(base - h * 0.95)} Q${f(x + w * 0.89)} ${f(base - h * 0.95)} ${f(x + w * 0.92)} ${f(base - h * 0.6)} L${x + w} ${base}Z" fill="${c}"/>
+      <path d="M${f(x + w * 0.11)} ${f(base - h * 0.86)} Q${f(x + w * 0.5)} ${f(base - h * 0.8)} ${f(x + w * 0.9)} ${f(base - h * 0.82)} L${f(x + w * 0.8)} ${f(base - h * 0.95)} L${f(x + w * 0.2)} ${base - h}Z" fill="${topo}"/>
+      ${[...Array(9)].map((_, i) => { const px = x + w * (0.16 + i * 0.085); return `<path d="M${f(px)} ${f(base - h * 0.76)} l${f(4 + r() * 8)} ${f(h * (0.25 + r() * 0.3))}" stroke="#7a5442" stroke-width="5" opacity=".35" stroke-linecap="round"/>`; }).join('')}`;
+    let verde = '';
+    for (let i = 0; i < 90; i++) verde += `<ellipse cx="${f(r() * 3000)}" cy="${f(312 + r() * 26)}" rx="${f(18 + r() * 22)}" ry="${f(11 + r() * 9)}" fill="${['#7f9f45', '#6f9440', '#92ae52'][i % 3]}"/>`;
+    let buritis = '';
+    for (let i = 0; i < 16; i++) {
+      const x = 1180 + i * 42 + r() * 20, h = 44 + r() * 30;
+      buritis += `<g transform="translate(${f(x)} 306)"><path d="M0 0 V${f(-h)}" stroke="#7d705a" stroke-width="5"/>${[-70, -35, 0, 35, 70].map((a) => `<path d="M0 ${f(-h)} v-20" stroke="#4a8a3c" stroke-width="8" stroke-linecap="round" transform="rotate(${a} 0 ${f(-h)})"/>`).join('')}</g>`;
+    }
+    out('cv_far', 3000, 420, `
+      ${mesa(-80, 250, 900, 150, '#b9a7a8', '#a9b79a')}${mesa(2050, 250, 1050, 170, '#b9a7a8', '#a9b79a')}
+      <path d="M900 262 Q960 150 1120 128 Q1330 96 1500 150 Q1600 180 1660 200 Q1700 170 1740 176 Q1730 200 1712 216 Q1760 240 1800 262Z" fill="#a98f8a"/>
+      <path d="M1000 178 Q1130 122 1330 124 Q1480 130 1600 184 Q1440 150 1300 150 Q1130 152 1000 178Z" fill="#a3b07c"/>
+      ${mesa(300, 285, 620, 130, '#b98a6e')}${mesa(2330, 285, 560, 120, '#b98a6e')}
+      <path d="M0 270 Q600 246 1200 272 T2300 266 T3000 272 L3000 420 L0 420Z" fill="url(#a)"/>
+      <path d="M1080 300 Q1500 288 1960 300 Q1980 314 1500 318 Q1080 314 1080 300Z" fill="#8fca5e"/>${buritis}
+      ${verde}<path d="M0 334 Q700 322 1500 336 T3000 332 L3000 420 L0 420Z" fill="url(#b)"/>`,
+      lin('a', [[0, '#d2c978'], [1, '#b9be62']]) + lin('b', [[0, '#b5c05c'], [1, '#a3b850']]), 1.35);
+  }
+  const chao = (name, seed, corpo, defs) => {
+    const r = rng(seed);
+    let t = '';
+    for (let i = 0; i < 210; i++) {
+      const x = f(r() * 3000), y = f(16 + r() * 310);
+      t += `<path d="M${x} ${y} l-6 -14 M${x} ${y} l1 -18 M${x} ${y} l7 -13" stroke="${['#8a9a3c', '#d1b24c', '#7a9a3a'][i % 3]}" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>`;
+    }
+    for (let i = 0; i < 46; i++) { const x = f(r() * 3000), y = f(14 + r() * 300); t += `<circle cx="${x}" cy="${y}" r="${f(3 + r() * 3)}" fill="${['#fff', '#c77dff', '#ff9ab0', '#ffd23f'][i % 4]}"/>`; }
+    out(name, 3000, 330, `<rect width="3000" height="330" fill="url(#g)"/><rect width="3000" height="10" fill="#dfe08a" opacity=".6"/>${t}${corpo(r)}`,
+      lin('g', [[0, '#b5c05c'], [1, '#8dac48']]) + (defs || ''), 1.35);
+  };
+  // rede (atrás de quem deita e na frente): 460x170; ganchos em (6,14) e (454,14)
+  const listras = (d, id) => `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><rect width="460" height="170" fill="#ff8a5c"/>${[...Array(12)].map((_, i) => `<rect x="${i * 40}" y="0" width="${i % 2 ? 12 : 18}" height="170" fill="${['#ffd23f', '#fff6e0', '#2fb5a5'][i % 3]}"/>`).join('')}</g><path d="${d}" fill="none" ${ol()}/>`;
+  out('cv_rede_tras', 460, 170, `<path d="M6 14 L70 56 M6 14 L64 80 M454 14 L390 56 M454 14 L396 80" stroke="#fff6e0" stroke-width="5"/>${listras('M60 50 Q230 118 400 50 L404 92 Q230 170 56 92Z', 'l')}`, '', 2);
+  out('cv_rede_frente', 460, 170, `${listras('M56 82 Q230 140 404 82 Q380 162 230 166 Q80 162 56 82Z', 'l')}${[...Array(13)].map((_, i) => { const x = 84 + i * 24.4; const y = 158 - Math.abs(i - 6) ** 2 * 1.1; return `<path d="M${f(x)} ${f(y)} v12" stroke="#fff6e0" stroke-width="4" stroke-linecap="round"/>`; }).join('')}`, '', 2);
+  // cristal de quartzo (lembrança da Chapada)
+  out('item_cristal', 60, 82, `<path d="M14 78 L8 34 L22 12 L34 36 L32 78Z" fill="#e9d5ff" ${ol()}/><path d="M30 78 L32 26 L42 6 L54 28 L50 78Z" fill="#c59bff" ${ol()}/><path d="M22 14 L22 76 M42 10 L41 76" stroke="#fff" stroke-width="3" opacity=".8"/><path d="M6 80 Q30 66 56 80Z" fill="#9a7bd0" ${ol(3)}/>`);
+
+  // ================= cachoeira
+  chao('cc_ground', 511, (r) => {
+    let lajes = '';
+    for (let i = 0; i < 34; i++) { const x = r() * 3000, y = 150 + r() * 160, w = 50 + r() * 70; lajes += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w)}" ry="${f(w * 0.22)}" fill="${['#cbbba4', '#bda98f', '#d8cab4'][i % 3]}" stroke="#96846c" stroke-width="3"/><path d="M${f(x - w * 0.5)} ${f(y - 3)} q${f(w * 0.3)} -6 ${f(w * 0.6)} 0" stroke="#fff" stroke-width="3" fill="none" opacity=".4"/>`; }
+    return lajes;
+  });
+  // paredão 1180x660, base em y=660; a água cai do vão entre x=480 e x=700
+  {
+    const r = rng(512);
+    const forma = 'M10 660 Q-6 560 40 470 Q24 380 78 300 Q76 210 150 170 Q190 90 290 96 Q360 44 440 66 L486 60 L486 660Z M694 660 L694 62 L760 70 Q850 40 910 100 Q1010 100 1050 190 Q1120 230 1112 330 Q1160 400 1144 500 Q1186 590 1172 660Z';
+    let blocos = '';
+    for (let i = 0; i < 64; i++) {
+      const esq = i % 2 === 0;
+      const y = 130 + r() * 490;
+      const x = esq ? 60 + r() * 380 : 720 + r() * 380;
+      const w = 50 + r() * 80, h = 26 + r() * 30;
+      blocos += `<path d="M${f(x)} ${f(y)} l${f(w)} ${f(-6 + r() * 12)} l${f(-4 + r() * 8)} ${f(h)} l${f(-w)} ${f(-4 + r() * 8)}Z" fill="${['#b99b84', '#a5876f', '#c9ad94', '#96796a'][i % 4]}" opacity=".42"/>`;
+    }
+    const mato = [[100, 300], [220, 120], [400, 76], [330, 330], [830, 60], [980, 130], [1080, 330], [790, 380], [60, 480], [1130, 520]]
+      .map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M-40 12 Q-34 -16 -10 -10 Q0 -30 18 -12 Q42 -16 42 12Z" fill="#6f9f45" stroke="#456b28" stroke-width="3"/><path d="M-22 10 q-6 24 -2 40 M10 12 q6 30 0 52 M28 10 q6 18 2 32" stroke="#5a8a3a" stroke-width="5" fill="none" stroke-linecap="round"/></g>`).join('');
+    out('cc_paredao', 1180, 660, `
+      <rect x="470" y="70" width="240" height="590" fill="#7f6a5e"/>${[...Array(7)].map((_, i) => `<path d="M480 ${120 + i * 80} q110 ${14 + (i % 3) * 8} 222 0" stroke="#5f4d44" stroke-width="7" fill="none" opacity=".6"/>`).join('')}
+      <clipPath id="c"><path d="${forma}"/></clipPath><path d="${forma}" fill="url(#p)"/><g clip-path="url(#c)">${blocos}</g><path d="${forma}" fill="none" ${ol(5)}/>
+      <path d="M440 66 Q590 44 760 70 L700 88 Q590 72 486 86Z" fill="#7fc8e8"/>${mato}`,
+      lin('p', [[0, '#c4a68e'], [1, '#957868']]), 1.6);
+  }
+  {
+    const W = 1240, H = 190;
+    const r = rng(513);
+    const pedra = (x, y, a, b, c) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(a)}" ry="${f(b)}" fill="${c}" stroke="#7a6a5a" stroke-width="3"/><path d="M${f(x - a * 0.5)} ${f(y - b * 0.4)} q${f(a * 0.4)} ${f(-b * 0.3)} ${f(a * 0.8)} 0" stroke="#fff" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>`;
+    const cores = ['#c9bba6', '#b5a48d', '#d8ccb8'];
+    let tras = '', brilho = '', frente = '';
+    for (let x = 14; x < W - 10; x += 46 + r() * 20) if (x < 470 || x > 770) tras += pedra(x, 26 + r() * 8, 32 + r() * 12, 17 + r() * 6, cores[Math.floor(r() * 3)]);
+    for (let i = 0; i < 34; i++) brilho += `<path d="M${f(60 + r() * (W - 140))} ${f(54 + r() * 100)} q13 -5 26 0" stroke="#fff" stroke-width="3.5" fill="none" opacity=".55" stroke-linecap="round"/>`;
+    for (let x = 16; x < W; x += 44 + r() * 18) frente += pedra(x, H - 22 + r() * 6, 32 + r() * 12, 16 + r() * 5, cores[Math.floor(r() * 3)]);
+    out('cc_poco', W, H, `<path d="M26 28 H${W - 26} Q${W} 100 ${W - 10} ${H - 24} H10 Q0 100 26 28Z" fill="url(#w)"/><ellipse cx="620" cy="50" rx="210" ry="24" fill="#fff" opacity=".45"/>${brilho}${tras}`,
+      lin('w', [[0, '#2f9fb0'], [1, '#7fdccf']]), 1.6);
+    out('cc_poco_frente', W, H, frente, '', 1.6);
+  }
+  // pedra do pulo: 380x340, base em y=340, topo em y≈24 (a ponta fica à esquerda)
+  out('cc_pedra', 380, 340, `<path d="M100 338 Q74 250 104 170 Q60 110 14 62 Q4 30 40 26 L250 20 Q330 26 344 110 Q374 210 366 338Z" fill="url(#p)" ${ol(5)}/>
+    <path d="M22 46 Q140 30 316 52" stroke="#fff" stroke-width="7" fill="none" opacity=".4" stroke-linecap="round"/><path d="M130 180 q60 -14 110 6 M150 250 q80 -10 150 6 M250 90 q40 20 50 60" stroke="#7a5f50" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>
+    <path d="M300 338 q-6 -60 20 -70 q34 -4 40 70Z" fill="#6f9f45" stroke="#456b28" stroke-width="3"/>`, lin('p', [[0, '#cdb49c'], [1, '#96796a']]), 1.8);
+  out('cc_pedrinha', 200, 90, `<path d="M8 88 Q2 40 50 26 Q100 0 152 22 Q200 40 194 88Z" fill="#b5a48d" ${ol()}/><path d="M50 40 q40 -20 84 -6" stroke="#fff" stroke-width="6" fill="none" opacity=".45" stroke-linecap="round"/>`, '', 2);
+  const sapo = (canta) => `<ellipse cx="24" cy="62" rx="18" ry="10" fill="#4f9a45" ${ol()}/><ellipse cx="86" cy="62" rx="18" ry="10" fill="#4f9a45" ${ol()}/>
+    <path d="M18 60 Q14 26 55 24 Q96 26 92 60 Q74 74 55 74 Q36 74 18 60Z" fill="#6cbf4f" ${ol()}/>${canta ? `<ellipse cx="55" cy="64" rx="28" ry="17" fill="#f3f0b0" ${ol(3)}/>` : '<path d="M34 58 Q55 68 76 58" stroke="#2f5a2a" stroke-width="4" fill="none" stroke-linecap="round"/>'}
+    <circle cx="36" cy="22" r="13" fill="#6cbf4f" ${ol()}/><circle cx="74" cy="22" r="13" fill="#6cbf4f" ${ol()}/><circle cx="36" cy="21" r="7" fill="#fff"/><circle cx="74" cy="21" r="7" fill="#fff"/><circle cx="37" cy="21" r="4" fill="#222"/><circle cx="73" cy="21" r="4" fill="#222"/>`;
+  out('cc_sapo1', 110, 80, sapo(false), '', 2);
+  out('cc_sapo2', 110, 80, sapo(true), '', 2);
+  out('cc_placa', 300, 220, `<rect x="44" y="110" width="16" height="110" fill="#7f5530" ${ol(3)}/><rect x="240" y="110" width="16" height="110" fill="#7f5530" ${ol(3)}/><rect x="8" y="8" width="284" height="118" rx="14" fill="#f4e6c4" ${ol(5)}/>
+    <text x="150" y="56" font-size="34" ${letra} fill="#0e6f9f">CACHOEIRA</text><text x="150" y="94" font-size="20" ${letra} fill="#5b7a2a">Chapada dos Veadeiros</text>`, '', 2);
+  out('cc_toalha', 330, 90, `<path d="M46 10 H284 L326 82 H4Z" fill="#fff" ${ol()}/><clipPath id="t"><path d="M46 10 H284 L326 82 H4Z"/></clipPath><g clip-path="url(#t)" fill="#e63946" opacity=".75">${[0, 1, 2, 3, 4].map((i) => `<path d="M${50 + i * 52} 0 h24 l${f((i - 2) * 9)} 90 h-32Z"/>`).join('')}<rect y="26" width="330" height="14"/><rect y="56" width="330" height="16"/></g>
+    <g transform="translate(232 -2)"><path d="M4 26 H84 L76 66 H12Z" fill="#c98a52" ${ol()}/><path d="M14 26 Q44 -14 74 26" fill="none" ${ol(6)}/><path d="M12 40 H76 M14 52 H74" stroke="#8a5a32" stroke-width="3"/></g>`, '', 2);
+
+  // ================= aeroporto de naves
+  chao('nv_ground', 521, () => `
+    <path d="M0 176 H3000 V262 H0Z" fill="#c9ccd6"/><path d="M0 176 H3000 M0 262 H3000" stroke="#9aa0b0" stroke-width="5"/>
+    <ellipse cx="1650" cy="206" rx="600" ry="104" fill="#b9bdca" stroke="#8a90a2" stroke-width="7"/><ellipse cx="1650" cy="206" rx="540" ry="88" fill="none" stroke="#ffd23f" stroke-width="9" stroke-dasharray="40 24"/>
+    <ellipse cx="1650" cy="206" rx="330" ry="52" fill="#cfd3de" stroke="#6a4fc4" stroke-width="8"/>
+    <g transform="translate(1650 212) scale(1 .42)"><path d="M-70 40 Q-70 -60 0 -60 Q70 -60 70 40Z" fill="none" stroke="#6a4fc4" stroke-width="16"/><ellipse cx="0" cy="40" rx="140" ry="34" fill="none" stroke="#6a4fc4" stroke-width="16"/></g>`);
+  // prédio em forma de disco voador: 820x560, base em y=560, porta em x=410
+  out('nv_terminal', 820, 560, `
+    <path d="M190 560 L250 330 M630 560 L570 330" ${ol(34)}/><path d="M190 560 L250 330 M630 560 L570 330" stroke="#aab2cc" stroke-width="24" stroke-linecap="round"/>
+    <path d="M300 556 L320 320 H500 L520 556Z" fill="#dfe3ee" ${ol(5)}/><rect x="352" y="404" width="116" height="152" rx="50" fill="#5a4a9a" ${ol(5)}/><rect x="366" y="420" width="88" height="136" rx="40" fill="#9be8ff"/><path d="M410 420 V556" stroke="#5a4a9a" stroke-width="5"/>
+    <path d="M250 190 Q256 40 410 36 Q564 40 570 190Z" fill="url(#v)" ${ol(5)}/><path d="M300 170 Q306 80 380 62" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M410 36 V12" ${ol(6)}/><circle cx="410" cy="12" r="10" fill="#ff4d6a" ${ol(3)}/>
+    <path d="M14 262 Q60 180 410 176 Q760 180 806 262 Q760 346 410 350 Q60 346 14 262Z" fill="url(#d)" ${ol(5)}/>
+    <path d="M40 244 Q200 200 410 198 Q620 200 780 244" stroke="#fff" stroke-width="8" fill="none" opacity=".6"/>
+    <rect x="156" y="232" width="508" height="66" rx="33" fill="#2b2360" ${ol()}/><text x="410" y="277" font-size="34" ${letra} fill="#b9ff8a">AEROPORTO DE NAVES</text>
+    ${[80, 120, 700, 740].map((x, i) => `<circle cx="${x}" cy="266" r="13" fill="${['#ffd23f', '#ff6b8a', '#7ed957', '#6cc6ee'][i]}" ${ol(3)}/>`).join('')}`,
+    lin('v', [[0, '#d9f4ff'], [1, '#8fd0ee']]) + lin('d', [[0, '#d3d9ea'], [1, '#939cbd']]), 1.7);
+  out('nv_antena', 160, 380, `<path d="M20 376 L74 60 H86 L140 376" fill="none" ${ol(16)}/><path d="M20 376 L74 60 H86 L140 376 M40 260 H120 M54 180 H106 M34 300 L112 220 M126 300 L52 220" fill="none" stroke="#c9ccd6" stroke-width="8"/><rect x="60" y="40" width="40" height="36" rx="8" fill="#6a4fc4" ${ol()}/>`, '', 1.8);
+  out('nv_prato', 230, 210, `<path d="M30 20 Q10 160 150 196 Z" fill="#eef1f8" ${ol(5)}/><path d="M30 20 L150 196 Q110 80 30 20Z" fill="#b9c2da" ${ol(5)}/><path d="M92 106 L186 50" ${ol(9)}/><circle cx="190" cy="46" r="14" fill="#ff4d6a" ${ol()}/>`, '', 1.8);
+  out('nv_painel', 400, 330, `<rect x="60" y="180" width="18" height="150" fill="#8a90a2" ${ol(3)}/><rect x="322" y="180" width="18" height="150" fill="#8a90a2" ${ol(3)}/><rect x="6" y="6" width="388" height="206" rx="20" fill="#2b2360" ${ol(6)}/><rect x="24" y="58" width="352" height="136" rx="12" fill="#120d33"/>
+    <text x="200" y="44" font-size="26" ${letra} fill="#ffd23f">PRÓXIMO VOO</text>`, '', 2);
+  out('nv_placa', 180, 260, `<rect x="82" y="130" width="16" height="130" fill="#9aa0b0" ${ol(3)}/><rect x="28" y="28" width="124" height="124" rx="14" fill="#ffd23f" ${ol(6)} transform="rotate(45 90 90)"/>
+    <path d="M56 104 Q58 88 90 88 Q122 88 124 104 Q90 122 56 104Z" fill="#2b2340"/><path d="M70 88 Q72 60 90 60 Q108 60 110 88Z" fill="#2b2340"/><path d="M76 118 L66 142 M104 118 L114 142 M90 120 V144" stroke="#2b2340" stroke-width="6" stroke-linecap="round"/>`, '', 2);
+  // disco voador: 1040x540, pés no chão em y=530. Fundo (bancos) + frente (vidro e casco)
+  const CUPULA = 'M160 340 Q150 22 520 18 Q890 22 880 340Z';
+  out('nv_nave_fundo', 1040, 540, `<path d="${CUPULA}" fill="#d5efff" ${ol(6)}/><path d="M176 330 Q200 230 520 226 Q840 230 864 330Z" fill="#8a7fd0"/>
+    ${[290, 410, 530, 650].map((x) => `<rect x="${x - 50}" y="196" width="100" height="140" rx="30" fill="#ff8fb1" ${ol()}/>`).join('')}<path d="M810 330 V270 L850 250" fill="none" ${ol(12)}/><circle cx="850" cy="248" r="13" fill="#e63946" ${ol()}/>`, '', 1.7);
+  out('nv_nave', 1040, 540, `
+    <path d="M250 440 L210 524 M790 440 L830 524 M520 450 V520" ${ol(26)}/><path d="M250 440 L210 524 M790 440 L830 524 M520 450 V520" stroke="#c9ccd6" stroke-width="16" stroke-linecap="round"/>
+    ${[[210, 526], [830, 526], [520, 526]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="40" ry="12" fill="#8a90a2" ${ol()}/>`).join('')}
+    <path d="${CUPULA}" fill="#8fd8ff" opacity=".2"/><path d="${CUPULA}" fill="none" ${ol(6)}/><path d="M206 270 Q224 110 380 60" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round" opacity=".75"/><path d="M212 310 v2" stroke="#fff" stroke-width="16" stroke-linecap="round" opacity=".75"/>
+    <path d="M14 388 Q70 312 520 308 Q970 312 1026 388 Q970 470 520 476 Q70 470 14 388Z" fill="url(#d)" ${ol(6)}/>
+    <path d="M56 372 Q220 332 520 330 Q820 332 984 372" stroke="#fff" stroke-width="10" fill="none" opacity=".65"/><path d="M250 460 Q520 506 790 460 Q700 500 520 502 Q340 500 250 460Z" fill="#5a4a9a" ${ol()}/>`,
+    lin('d', [[0, '#dfe4f4'], [0.5, '#aab3d4'], [1, '#7f88b4']]), 1.7);
+  // ETs: 130x180, dois quadros de andar
+  const et = (k, corpo = '#7ed957', roupa = '#ff8fb1') => `<path d="M50 140 L${k ? 40 : 56} 174 M80 140 L${k ? 90 : 74} 174" ${ol(16)}/><path d="M50 140 L${k ? 40 : 56} 174 M80 140 L${k ? 90 : 74} 174" stroke="${corpo}" stroke-width="9" stroke-linecap="round"/>
+    <path d="M42 112 L${k ? 14 : 20} ${k ? 104 : 136} M88 112 L${k ? 118 : 110} ${k ? 136 : 104}" ${ol(15)}/><path d="M42 112 L${k ? 14 : 20} ${k ? 104 : 136} M88 112 L${k ? 118 : 110} ${k ? 136 : 104}" stroke="${corpo}" stroke-width="8" stroke-linecap="round"/>
+    <path d="M40 100 Q65 90 90 100 L94 146 Q65 158 36 146Z" fill="${roupa}" ${ol()}/><circle cx="65" cy="124" r="9" fill="#ffd23f" ${ol(3)}/>
+    <path d="M46 26 Q38 8 26 10 M84 26 Q92 8 104 10" fill="none" ${ol(5)}/><circle cx="24" cy="10" r="8" fill="#ffd23f" ${ol(3)}/><circle cx="106" cy="10" r="8" fill="#ffd23f" ${ol(3)}/>
+    <path d="M10 56 Q10 20 65 18 Q120 20 120 56 Q118 98 65 104 Q12 98 10 56Z" fill="${corpo}" ${ol()}/>
+    <ellipse cx="42" cy="60" rx="15" ry="19" fill="#2b2340" transform="rotate(-14 42 60)"/><ellipse cx="88" cy="60" rx="15" ry="19" fill="#2b2340" transform="rotate(14 88 60)"/><circle cx="47" cy="53" r="5" fill="#fff"/><circle cx="93" cy="53" r="5" fill="#fff"/><path d="M54 86 Q65 95 76 86" stroke="#2f5a2a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  out('nv_et1', 130, 180, et(0), '', 2);
+  out('nv_et2', 130, 180, et(1), '', 2);
+  out('nv_etb1', 130, 180, et(0, '#7bdcff', '#ff9f43'), '', 2);
+  out('nv_etb2', 130, 180, et(1, '#7bdcff', '#ff9f43'), '', 2);
+  out('nv_vaca', 260, 180, `<path d="M66 110 V172 M96 116 V172 M176 116 V172 M204 110 V172" ${ol(20)}/><path d="M66 110 V170 M96 116 V170 M176 116 V170 M204 110 V170" stroke="#fff" stroke-width="12"/>
+    <path d="M44 66 Q50 44 90 44 H196 Q226 46 224 86 Q222 126 190 126 H80 Q44 124 44 66Z" fill="#fff" ${ol(5)}/><path d="M96 46 Q92 82 122 78 Q146 74 140 46Z M184 124 Q176 96 200 90 Q222 88 222 100 Q216 126 184 124Z" fill="#4a3a30"/><ellipse cx="150" cy="126" rx="22" ry="12" fill="#ffb3c1" ${ol(3)}/>
+    <path d="M46 70 Q24 90 30 122" fill="none" ${ol(6)}/><path d="M196 30 Q190 10 200 6 M236 30 Q246 12 238 6" fill="none" ${ol(6)}/><path d="M182 44 Q188 22 216 22 Q246 22 250 46 L244 78 Q216 98 190 78Z" fill="#fff" ${ol(5)}/><ellipse cx="218" cy="78" rx="28" ry="17" fill="#ffb3c1" ${ol()}/><circle cx="208" cy="77" r="4" fill="${OL}"/><circle cx="228" cy="77" r="4" fill="${OL}"/><circle cx="204" cy="50" r="5" fill="#222"/><circle cx="234" cy="50" r="5" fill="#222"/>`, '', 2);
+  // astros da viagem pelo espaço
+  out('nv_lua', 320, 320, `<circle cx="160" cy="160" r="150" fill="url(#p)" ${ol(6)}/>${[[110, 100, 34], [210, 130, 24], [150, 210, 40], [230, 220, 20], [80, 180, 18]].map(([x, y, q]) => `<ellipse cx="${x}" cy="${y}" rx="${q}" ry="${q * 0.8}" fill="#c3c6d2" stroke="#a5a9b8" stroke-width="4"/>`).join('')}`, rad('p', [[0, '#ffffff'], [1, '#d9dce6']], 0.4, 0.35, 0.7), 1.5);
+  out('nv_marte', 320, 320, `<circle cx="160" cy="160" r="150" fill="url(#p)" ${ol(6)}/><path d="M30 120 Q100 90 170 116 T296 110 M20 190 Q110 160 180 196 T306 180 M60 260 Q140 230 250 256" stroke="#a8482a" stroke-width="13" fill="none" opacity=".6" stroke-linecap="round"/><path d="M110 22 Q160 44 212 22 Q160 4 110 22Z" fill="#fff"/>`, rad('p', [[0, '#ff9a6b'], [1, '#d9603a']], 0.4, 0.35, 0.7), 1.5);
+  out('nv_saturno', 520, 320, `<path d="M20 200 Q0 150 260 130 Q520 100 500 130 " fill="none" stroke="#e8c48a" stroke-width="20" opacity=".7"/><circle cx="260" cy="160" r="122" fill="url(#p)" ${ol(6)}/><path d="M146 130 Q260 160 374 122 M146 190 Q260 220 372 182" stroke="#d99a4a" stroke-width="12" fill="none" opacity=".6"/>
+    <path d="M20 200 Q40 246 262 208 Q500 168 502 126" fill="none" ${ol(30)}/><path d="M20 200 Q40 246 262 208 Q500 168 502 126" fill="none" stroke="#f3d9a4" stroke-width="20" stroke-linecap="round"/>`, rad('p', [[0, '#ffe3a8'], [1, '#f0b860']], 0.4, 0.35, 0.7), 1.5);
+
+  // ================= vila de São Jorge
+  chao('sj_ground', 531, (r) => {
+    let t = '<path d="M0 118 Q800 106 1600 120 T3000 114 V318 Q2200 330 1500 316 T0 322Z" fill="url(#t)"/><path d="M0 118 Q800 106 1600 120 T3000 114" stroke="#b5623a" stroke-width="6" fill="none" opacity=".7"/>';
+    for (let i = 0; i < 150; i++) t += `<ellipse cx="${f(r() * 3000)}" cy="${f(134 + r() * 170)}" rx="${f(3 + r() * 8)}" ry="${f(2 + r() * 3)}" fill="${['#e8b48c', '#a8552f', '#f0d0b0'][i % 3]}" opacity=".7"/>`;
+    return t;
+  }, lin('t', [[0, '#dc8a58'], [1, '#c8703f']]));
+  const telhado = (x, y, w, h, c = '#c0582f') => { let t = `<path d="M${x} ${y + h} L${x + 40} ${y} H${x + w - 40} L${x + w} ${y + h}Z" fill="${c}" ${ol(5)}/>`; for (let i = 1; i < w / 30; i++) t += `<path d="M${f(x + 40 + ((w - 80) * i) / (w / 30))} ${y + 4} L${f(x + (w * i) / (w / 30))} ${y + h - 4}" stroke="#8e3a1c" stroke-width="3" opacity=".6"/>`; return t; };
+  const janela = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffe9a8" ${ol()}/><path d="M${x + w / 2} ${y} V${y + h}" ${ol(3)}/><rect x="${x - w * 0.42}" y="${y - 3}" width="${w * 0.4}" height="${h + 6}" fill="${c}" ${ol()}/><rect x="${x + w * 1.02}" y="${y - 3}" width="${w * 0.4}" height="${h + 6}" fill="${c}" ${ol()}/><path d="M${x - 6} ${y + h + 8} h${w + 12}" ${ol(9)}/>${[0, 1, 2].map((i) => `<circle cx="${x + 8 + i * (w - 16) / 2}" cy="${y + h}" r="8" fill="${['#ff6b8a', '#ffd23f', '#fff'][i]}" ${ol(2)}/>`).join('')}`;
+  const porta = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}" ${ol(5)}/><path d="M${x + w / 2} ${y} V${y + h}" ${ol(3)}/><circle cx="${x + w / 2 + 10}" cy="${y + h * 0.55}" r="5" fill="#ffd23f"/>`;
+  const faixa = (x, y, w, c) => `<rect x="${x}" y="${y}" width="${w}" height="34" fill="${c}" ${ol(4)}/>`;
+  out('sj_casa1', 420, 350, `<rect x="24" y="110" width="372" height="236" fill="#ffd166" ${ol(5)}/>${faixa(24, 312, 372, '#2f7de1')}${telhado(2, 22, 416, 96)}${porta(170, 176, 80, 170, '#2f7de1')}${janela(72, 176, 52, 62, '#2f7de1')}${janela(304, 176, 52, 62, '#2f7de1')}`, '', 1.7);
+  out('sj_casa2', 420, 350, `<rect x="24" y="110" width="372" height="236" fill="#9fdccb" ${ol(5)}/>${faixa(24, 312, 372, '#e8746a')}${telhado(2, 22, 416, 96, '#a8482a')}${porta(52, 176, 80, 170, '#e8746a')}${janela(196, 176, 52, 62, '#e8746a')}${janela(320, 176, 46, 62, '#e8746a')}`, '', 1.7);
+  out('sj_igreja', 380, 540, `<rect x="60" y="230" width="260" height="306" fill="#fffdf4" ${ol(5)}/>${faixa(60, 502, 260, '#2f7de1')}<path d="M34 240 L190 110 L346 240Z" fill="#c0582f" ${ol(5)}/><path d="M96 232 L190 154 L284 232Z" fill="#fffdf4" ${ol(4)}/>
+    <rect x="150" y="70" width="80" height="80" fill="#fffdf4" ${ol(5)}/><path d="M136 74 L190 28 L244 74Z" fill="#c0582f" ${ol(5)}/><path d="M170 148 V112 Q190 86 210 112 V148Z" fill="#7a5a46" ${ol(4)}/><path d="M190 28 V4 M180 13 H200" ${ol(6)}/>
+    <circle cx="190" cy="204" r="19" fill="#8fd3ff" ${ol(4)}/><path d="M150 536 V390 Q190 336 230 390 V536Z" fill="#2f7de1" ${ol(5)}/><path d="M190 364 V536" ${ol(3)}/>
+    ${[92, 258].map((x) => `<path d="M${x} 400 V346 Q${x + 15} 318 ${x + 30} 346 V400Z" fill="#ffe9a8" ${ol(4)}/>`).join('')}`, '', 1.7);
+  out('sj_sino', 44, 46, `<path d="M6 36 Q12 32 12 18 Q12 5 22 5 Q32 5 32 18 Q32 32 38 36Z" fill="#fcbd1e" ${ol()}/><circle cx="22" cy="39" r="5" fill="#a36a1d"/>`, '', 2);
+  out('sj_sorveteria', 440, 390, `<rect x="30" y="120" width="380" height="266" fill="#ffc2d8" ${ol(5)}/><rect x="60" y="196" width="210" height="104" fill="#fff6e0" ${ol(5)}/><rect x="46" y="296" width="238" height="24" rx="8" fill="#c98a52" ${ol(5)}/>
+    ${[['#ffd23f', 90], ['#b07ae0', 140], ['#7ed957', 190], ['#ff8a5c', 240]].map(([c, x]) => `<path d="M${x - 12} 262 L${x} 292 L${x + 12} 262Z" fill="#e0aa6c" ${ol(3)}/><circle cx="${x}" cy="252" r="15" fill="${c}" ${ol(3)}/>`).join('')}
+    ${porta(310, 196, 72, 190, '#ff5f8f')}<path d="M14 150 L46 104 H394 L426 150Z" fill="#fff" ${ol(5)}/>${[0, 1, 2, 3].map((i) => `<path d="M${54 + i * 96} 106 h40 l-4 42 h-46Z" fill="#ff5f8f" opacity=".9"/>`).join('')}<path d="M14 150 q26 26 52 0 q26 26 52 0 q26 26 51 0 q26 26 52 0 q26 26 51 0 q26 26 52 0 q26 26 51 0 q26 26 51 0" fill="#fff" ${ol(4)}/>
+    <rect x="70" y="20" width="300" height="72" rx="20" fill="#7a3f9a" ${ol(5)}/><text x="220" y="51" font-size="27" ${letra} fill="#fff">SORVETES</text><text x="220" y="78" font-size="20" ${letra} fill="#ffe28a">DO CERRADO</text><path d="M110 92 V106 M330 92 V106" ${ol(6)}/>`, '', 1.7);
+  out('sj_banca', 380, 330, `<rect x="36" y="80" width="14" height="246" fill="#8a5a32" ${ol(3)}/><rect x="330" y="80" width="14" height="246" fill="#8a5a32" ${ol(3)}/><rect x="16" y="216" width="348" height="108" rx="6" fill="#6a4fc4" ${ol(5)}/><rect x="6" y="202" width="368" height="24" rx="8" fill="#c98a52" ${ol(5)}/>
+    ${[['#e9d5ff', 60], ['#ffb3d1', 112], ['#9be8ff', 166], ['#b9ff8a', 220], ['#ffd23f', 272], ['#e9d5ff', 322]].map(([c, x], i) => `<path d="M${x - 16} 204 L${x - 18} ${172 - (i % 2) * 14} L${x - 6} ${150 - (i % 2) * 14} L${x + 6} ${170 - (i % 2) * 14} L${x + 14} 182 L${x + 14} 204Z" fill="${c}" ${ol(4)}/>`).join('')}
+    <text x="190" y="284" font-size="36" ${letra} fill="#fff">CRISTAIS</text><path d="M4 92 L44 22 H336 L376 92Z" fill="#fff6e0" ${ol(5)}/>${[0, 1, 2].map((i) => `<path d="M${70 + i * 100} 24 h48 l${(i - 1) * 9 + 4} 66 h-58Z" fill="#8a5cd6" opacity=".85"/>`).join('')}`, '', 1.7);
+  out('sj_pousada', 760, 440, `<rect x="40" y="130" width="680" height="306" fill="#fff0cf" ${ol(5)}/>${faixa(40, 402, 680, '#3fae6a')}${porta(90, 246, 84, 190, '#3fae6a')}${janela(250, 226, 58, 66, '#3fae6a')}${janela(590, 226, 58, 66, '#3fae6a')}
+    <rect x="366" y="196" width="150" height="44" rx="8" fill="#3fae6a" ${ol(4)}/><text x="441" y="226" font-size="26" ${letra} fill="#fff">POUSADA</text>
+    ${telhado(4, 20, 752, 124)}<rect x="8" y="140" width="744" height="16" fill="#8a5a32" ${ol(4)}/>${[22, 206, 720].map((x) => `<rect x="${x}" y="150" width="18" height="288" fill="#a36a3d" ${ol(4)}/>`).join('')}`, '', 1.7);
+  out('sj_fogueira', 190, 80, `<ellipse cx="95" cy="60" rx="90" ry="18" fill="#8a5a46"/>${[14, 48, 142, 176].map((x) => `<ellipse cx="${x}" cy="62" rx="18" ry="12" fill="#b9b2a8" ${ol()}/>`).join('')}<path d="M36 60 L150 26 M154 60 L40 26" ${ol(28)}/><path d="M36 60 L150 26 M154 60 L40 26" stroke="#9b6236" stroke-width="18" stroke-linecap="round"/><ellipse cx="80" cy="68" rx="20" ry="11" fill="#cfc8bd" ${ol()}/><ellipse cx="116" cy="69" rx="19" ry="11" fill="#b9b2a8" ${ol()}/>`, '', 2);
+  const fogo = (a, b) => `<path d="M80 176 Q6 170 14 104 Q${18 + a} 84 34 ${66 + b} Q44 92 54 84 Q48 40 ${84 + a} ${10 + b} Q88 54 108 72 Q118 ${54 - b} 124 ${44 + b} Q152 90 146 118 Q144 172 80 176Z" fill="#ff7a1a" stroke="#d9480f" stroke-width="4"/><path d="M80 174 Q38 168 44 126 Q62 134 ${70 - a} 90 Q104 110 ${108 + a} 134 Q112 170 80 174Z" fill="#ffd23f"/><path d="M80 174 Q62 168 66 146 Q80 130 90 148 Q98 168 80 174Z" fill="#fff6c4"/>`;
+  out('sj_fogo1', 160, 180, fogo(0, 0), '', 2);
+  out('sj_fogo2', 160, 180, fogo(8, 14), '', 2);
+  out('sj_tronco', 250, 76, `<rect x="6" y="14" width="238" height="50" rx="25" fill="#9b6236" ${ol(5)}/><ellipse cx="30" cy="39" rx="22" ry="25" fill="#e0b98a" ${ol(5)}/><ellipse cx="30" cy="39" rx="11" ry="13" fill="none" stroke="#a36a3d" stroke-width="4"/><path d="M76 30 h60 M100 48 h90 M168 28 h44" stroke="#6b3f1e" stroke-width="5" stroke-linecap="round" opacity=".6"/>`, '', 2);
+  out('sj_telescopio', 230, 270, `<path d="M112 130 L58 266 M112 130 L166 266 M112 130 V262" ${ol(14)}/><path d="M112 130 L58 266 M112 130 L166 266 M112 130 V262" stroke="#c98a52" stroke-width="7" stroke-linecap="round"/><g transform="rotate(-32 112 118)"><rect x="24" y="94" width="150" height="46" rx="10" fill="#6a4fc4" ${ol(5)}/><rect x="164" y="84" width="40" height="66" rx="8" fill="#8f78e0" ${ol(5)}/><rect x="2" y="106" width="28" height="24" rx="5" fill="#2b2340" ${ol(4)}/></g>`, '', 2);
+  out('sj_placa', 300, 230, `<rect x="140" y="120" width="18" height="110" fill="#7f5530" ${ol(3)}/><path d="M8 14 H262 L294 68 L262 122 H8Z" fill="#c0582f" ${ol(6)}/><text x="138" y="56" font-size="25" ${letra} fill="#ffe28a">VILA DE</text><text x="138" y="96" font-size="38" ${letra} fill="#fff">SÃO JORGE</text>`, '', 2);
+  // vira-lata caramelo, 4 quadros: 220x170
+  const cao = (a, b, rabo) => `<path d="M62 100 L${62 + a} 160 M84 104 L${84 - a} 160 M146 104 L${146 + b} 160 M166 100 L${166 - b} 160" ${ol(19)}/><path d="M62 100 L${62 + a} 158 M84 104 L${84 - a} 158 M146 104 L${146 + b} 158 M166 100 L${166 - b} 158" stroke="#d99a4e" stroke-width="11" stroke-linecap="round"/>
+    <path d="M52 82 Q26 ${70 - rabo} 22 ${44 - rabo}" fill="none" ${ol(17)}/><path d="M52 82 Q26 ${70 - rabo} 22 ${44 - rabo}" fill="none" stroke="#d99a4e" stroke-width="9" stroke-linecap="round"/>
+    <path d="M44 88 Q46 66 80 66 H146 Q180 66 178 96 Q174 124 146 122 H78 Q46 122 44 88Z" fill="#d99a4e" ${ol()}/><path d="M80 120 Q112 104 146 121Z" fill="#f3d9a8"/>
+    <path d="M140 60 Q140 20 172 20 Q196 20 200 42 L214 54 Q218 70 200 74 Q190 92 164 90 Q142 86 140 60Z" fill="#d99a4e" ${ol()}/><path d="M188 58 Q206 48 214 58 Q214 72 200 74 Q188 74 188 58Z" fill="#f3d9a8"/><ellipse cx="211" cy="54" rx="7" ry="6" fill="#2b2340"/><circle cx="184" cy="44" r="5" fill="#2b2340"/><circle cx="186" cy="42" r="1.8" fill="#fff"/><path d="M150 28 Q132 34 136 66 Q150 74 160 54 Q166 36 150 28Z" fill="#a8682a" ${ol()}/><path d="M192 74 q4 12 12 4" fill="#ff6b8a" ${ol(3)}/><path d="M146 88 Q160 98 176 90" stroke="#e63946" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  [[14, -10, 0], [2, 2, 8], [-12, 12, 0], [2, -2, 8]].forEach(([a, b, q], i) => out(`sj_cao${i + 1}`, 220, 170, cao(a, b, q), '', 2));
+
+  // ================= estrada (carros vistos de trás e de frente; lataria tingível)
+  const lataria = (d) => `<path d="${d}" fill="url(#k)" stroke="#5a5a5a" stroke-width="5" stroke-linejoin="round"/>`;
+  const LAT = lin('k', [[0, '#ffffff'], [0.5, '#ededed'], [1, '#bdbdbd']]);
+  const FORMA = 'M36 228 Q20 222 20 190 L24 140 Q28 118 58 108 L88 46 Q96 28 124 26 H236 Q264 28 272 46 L302 108 Q332 118 336 140 L340 190 Q340 222 324 228Z';
+  const pneus = `<rect x="34" y="206" width="56" height="48" rx="10" fill="#2b2733" stroke="#17141d" stroke-width="4"/><rect x="270" y="206" width="56" height="48" rx="10" fill="#2b2733" stroke="#17141d" stroke-width="4"/>`;
+  out('ed_carro', 360, 256, lataria(FORMA), LAT, 2);
+  out('ed_carro_det', 360, 256, `${pneus}<path d="M88 104 L108 56 Q112 48 124 47 H236 Q248 48 252 56 L272 104Z" fill="#9fdcf5" ${ol(5)}/><path d="M118 96 L134 56 M150 96 L162 56" stroke="#fff" stroke-width="7" opacity=".7" stroke-linecap="round"/>
+    <path d="M40 136 h52 v30 h-54Z M268 136 h52 l2 30 h-54Z" fill="#ff4a4a" ${ol(4)}/><rect x="130" y="150" width="100" height="36" rx="5" fill="#fff" ${ol(4)}/><text x="180" y="177" font-size="24" ${letra} fill="#2b2340">BSB 60</text>
+    <rect x="28" y="196" width="304" height="26" rx="12" fill="#e3e6ee" ${ol(4)}/><g transform="translate(0 3)"><path d="M104 28 H256" ${ol(7)}/><rect x="118" y="-2" width="58" height="28" rx="6" fill="#ff9f43" ${ol(4)}/><rect x="184" y="2" width="56" height="24" rx="6" fill="#2fb5a5" ${ol(4)}/></g>`, '', 2);
+  out('ed_frente_det', 360, 256, `${pneus}<path d="M84 104 L106 54 Q110 46 122 45 H238 Q250 46 254 54 L276 104Z" fill="#8fcdea" ${ol(5)}/><path d="M118 96 L134 56" stroke="#fff" stroke-width="7" opacity=".7" stroke-linecap="round"/><circle cx="64" cy="152" r="21" fill="#fff6c4" ${ol(5)}/><circle cx="296" cy="152" r="21" fill="#fff6c4" ${ol(5)}/><rect x="112" y="140" width="136" height="34" rx="10" fill="#4a4a58" ${ol(4)}/><path d="M122 152 h116 M122 163 h116" stroke="#9a9aa8" stroke-width="4"/><rect x="28" y="194" width="304" height="28" rx="12" fill="#e3e6ee" ${ol(4)}/>`, '', 2);
+  out('ed_caminhao', 420, 480, `<rect x="54" y="410" width="70" height="66" rx="10" fill="#2b2733"/><rect x="296" y="410" width="70" height="66" rx="10" fill="#2b2733"/><rect x="40" y="392" width="340" height="40" rx="8" fill="#5a5f6e" ${ol(5)}/><rect x="22" y="70" width="376" height="326" rx="10" fill="#c98a52" ${ol(7)}/>
+    ${[0, 1, 2, 3].map((i) => `<rect x="34" y="${132 + i * 64}" width="352" height="52" fill="#e0aa6c" ${ol(4)}/>`).join('')}<path d="M210 126 V392" ${ol(5)}/>
+    <g>${[[60, 74], [120, 60], [190, 54], [262, 60], [330, 72], [92, 92], [160, 88], [232, 88], [300, 94], [366, 98]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="44" ry="32" fill="#5fa84f" ${ol(4)}/><path d="M${x - 22} ${y - 10} q22 -14 44 0 M${x - 26} ${y + 6} q26 -12 52 0" stroke="#2f6e2c" stroke-width="5" fill="none"/>`).join('')}</g><rect x="22" y="112" width="376" height="18" fill="#a36a3d" ${ol(4)}/>
+    <rect x="50" y="400" width="48" height="22" rx="5" fill="#ff4a4a" ${ol(3)}/><rect x="322" y="400" width="48" height="22" rx="5" fill="#ff4a4a" ${ol(3)}/><rect x="90" y="196" width="240" height="52" rx="8" fill="#fff" ${ol(4)}/><text x="210" y="232" font-size="28" ${letra} fill="#c0582f">MELANCIA</text>`, '', 1.7);
+  out('ed_buraco', 260, 64, '<path d="M10 34 Q20 8 80 12 Q130 0 180 12 Q246 10 252 34 Q240 60 170 54 Q120 66 74 54 Q14 58 10 34Z" fill="#5b5f6a"/><path d="M28 34 Q44 16 90 20 Q130 12 176 20 Q226 20 234 36 Q206 50 160 46 Q120 54 80 46 Q36 48 28 34Z" fill="#35313c"/><path d="M50 36 Q70 26 110 28" stroke="#7a7f8c" stroke-width="4" fill="none" stroke-linecap="round"/>', '', 2);
+  out('ed_soja', 420, 90, `<path d="M0 90 Q0 34 40 30 Q60 8 100 26 Q130 6 164 26 Q200 6 236 26 Q270 8 304 26 Q340 8 372 28 Q420 34 420 90Z" fill="#7cae46" stroke="#4f7a2a" stroke-width="4"/>${[...Array(11)].map((_, i) => `<path d="M${22 + i * 38} 86 q-4 -26 6 -40" stroke="#a5cf62" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}`, '', 1.5);
+  // portal de chegada: 1500x660; a estrada passa no meio (x 330 a 1170)
+  out('ed_portal', 1500, 660, `${[210, 1170].map((x) => `<path d="M${x - 30} 656 L${x} 170 H${x + 120} L${x + 150} 656Z" fill="#c9ad94" ${ol(8)}/><path d="M${x} 300 h118 M${x - 12} 430 h142 M${x - 20} 550 h160 M${x + 60} 176 v122 M${x + 30} 304 v122 M${x + 84} 434 v112" stroke="#8a6d5a" stroke-width="6"/>`).join('')}
+    <path d="M150 200 Q750 60 1350 200 V290 Q750 160 150 290Z" fill="#8a5a32" ${ol(8)}/><rect x="390" y="130" width="720" height="150" rx="26" fill="#14803f" stroke="#fff" stroke-width="12"/><text x="750" y="236" font-size="84" ${letra} fill="#fff">ALTO PARAÍSO</text>
+    <g transform="translate(750 96)"><path d="M-60 -20 Q-58 -80 0 -80 Q58 -80 60 -20Z" fill="#bfeaff" ${ol(6)}/><circle cx="0" cy="-36" r="21" fill="#7ed957" ${ol(4)}/><ellipse cx="0" cy="-4" rx="130" ry="30" fill="#aab3d4" ${ol(6)}/>${[-80, -28, 28, 80].map((x, i) => `<circle cx="${x}" cy="-2" r="10" fill="${['#ffd23f', '#ff6b8a', '#7ed957', '#6cc6ee'][i]}"/>`).join('')}</g>`, '', 1.4);
+  out('ed_portal_bsb', 1500, 660, `${[230, 1190].map((x) => `<path d="M${x - 20} 656 Q${x + 90} 400 ${x + 20} 150 H${x + 60} Q${x + 130} 400 ${x + 120} 656Z" fill="#fbf8ef" ${ol(8)}/>`).join('')}<rect x="190" y="110" width="1120" height="160" rx="26" fill="#14803f" stroke="#fff" stroke-width="12"/><text x="750" y="222" font-size="92" ${letra} fill="#fff">BRASÍLIA</text>`, '', 1.4);
+  // chapadas no horizonte (a imagem repete dos lados): 2048x300
+  {
+    const m = (x, w, h, c, t) => [x, x - 2048].map((q) => `<path d="M${q} 296 L${f(q + w * 0.1)} ${f(296 - h * 0.78)} Q${f(q + w * 0.13)} ${296 - h} ${f(q + w * 0.22)} ${296 - h} H${f(q + w * 0.78)} Q${f(q + w * 0.88)} ${296 - h} ${f(q + w * 0.91)} ${f(296 - h * 0.7)} L${q + w} 296Z" fill="${c}"/><path d="M${f(q + w * 0.12)} ${f(296 - h * 0.86)} Q${f(q + w * 0.5)} ${f(296 - h * 0.78)} ${f(q + w * 0.89)} ${f(296 - h * 0.84)} L${f(q + w * 0.78)} ${296 - h} H${f(q + w * 0.22)}Z" fill="${t}"/>${[0.24, 0.38, 0.52, 0.66, 0.78].map((k) => `<path d="M${f(q + w * k)} ${f(296 - h * 0.74)} l8 ${f(h * 0.45)}" stroke="#7a5442" stroke-width="5" opacity=".3" stroke-linecap="round"/>`).join('')}`).join('');
+    out('ed_serras', 2048, 300, `${m(200, 760, 200, '#b9a7a8', '#a9b79a')}${m(1150, 820, 230, '#b9a7a8', '#a9b79a')}${m(700, 620, 150, '#b98a6e', '#a3b06a')}${m(1780, 600, 170, '#b98a6e', '#a3b06a')}`, '', 1.3);
+  }
+}
+
 writeFileSync(new URL('manifest.json', OUT), `${JSON.stringify(manifest, null, 1)}\n`);
 console.log(`${Object.keys(manifest).length} arquivos gerados em jogo/assets/`);

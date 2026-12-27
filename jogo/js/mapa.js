@@ -5,7 +5,10 @@
 // O Aeroporto fica na ponta do braço sul do lago, do lado do Lago Sul (o aviãozinho
 // do mapa decola de lá). A Torre Digital fica no alto do Colorado, ao norte do Lago Norte
 // (de lá sai a asa-delta que voa até a Esplanada).
+// No alto do mapa, a BR-020 sai da ponta da Asa Norte pela Ponte do Bragueto: a placa
+// verde abre a viagem de carro para Alto Paraíso (o outro mapa, em mapa-alto-paraiso.js).
 import { sfx } from './sound.js';
+import { altoParaisoSVG, LUGARES_CHAPADA } from './mapa-alto-paraiso.js';
 
 // `at`: ponto no chão onde fica o desenho do lugar
 export const PLACES = [
@@ -22,7 +25,7 @@ export const PLACES = [
   { id: 'torre-digital', name: 'Torre Digital', icon: '🪂', color: '#2f7d5a', at: [1430, 165] },
 ];
 
-function rng(seed) {
+export function rng(seed) {
   let s = seed;
   return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
 }
@@ -31,8 +34,8 @@ const quad = (p0, p1, p2, t) => {
   return [u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]];
 };
 const quadTan = (p0, p1, p2, t) => [2 * (1 - t) * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0]), 2 * (1 - t) * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1])];
-const FONT = "font-family=\"'Baloo 2', sans-serif\"";
-const OL = 'stroke="#3a3350" stroke-width="2.5" stroke-linejoin="round"';
+export const FONT = "font-family=\"'Baloo 2', sans-serif\"";
+export const OL = 'stroke="#3a3350" stroke-width="2.5" stroke-linejoin="round"';
 
 // Desenhos dos lugares (ponto de apoio no chão em 0,0)
 const LANDMARK = {
@@ -91,6 +94,38 @@ const LANDMARK = {
     <rect x="28" y="-54" width="8" height="54" fill="#fbf8ef" ${OL}/><path d="M22 -54 L26 -64 H38 L42 -54Z" fill="#5fb7a6" ${OL}/>
     <circle cx="32" cy="-68" r="3" fill="#e63946"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle>`,
 };
+
+// Balões dos lugares (valem para os dois mapas). `alturas`: a que altura do chão fica o balão.
+export function marcadores(lugares, desenhos, alturas = {}) {
+  return lugares.map((p) => {
+    const [x, y] = p.at;
+    const w = p.name.length * 13 + 34;
+    const color = p.locked ? '#9aa1ad' : p.color;
+    const py = y - (alturas[p.id] || 108);
+    return `<g class="marker ${p.locked ? 'locked' : ''}" data-place="${p.id}" role="button" tabindex="0" aria-label="${p.name}${p.locked ? ' (em breve)' : ''}" style="transform-origin:${x}px ${y}px">
+      <rect x="${x - 70}" y="${py - 50}" width="140" height="${y - py + 110}" fill="transparent"/>
+      <g transform="translate(${x} ${y})">${desenhos[p.id]?.() || ''}</g>
+      <g class="pin"><path d="M${x - 12} ${py + 30} L${x} ${py + 50} L${x + 12} ${py + 30}Z" fill="${color}"/>
+        <circle cx="${x}" cy="${py}" r="38" fill="#fff" stroke="${color}" stroke-width="7"/>
+        <text x="${x}" y="${py + 14}" font-size="38" text-anchor="middle">${p.icon}</text></g>
+      <rect x="${x - w / 2}" y="${y + 14}" width="${w}" height="36" rx="18" fill="${color}" stroke="#fff" stroke-width="3"/>
+      <text x="${x}" y="${y + 40}" font-size="22" font-weight="800" fill="#fff" text-anchor="middle" ${FONT}>${p.name}</text>
+    </g>`;
+  }).join('');
+}
+export const label = (x, y, t, size = 22, fill = '#4f7a34', extra = '') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="800" fill="${fill}" text-anchor="middle" ${FONT} ${extra}>${t}</text>`;
+
+// Placa verde de estrada: tocar nela abre a escolha da viagem (dirigir ou chegar direto).
+export function placaViagem(x, y, destino, seta) {
+  return `<g class="marker" data-viagem role="button" tabindex="0" aria-label="Viajar de carro para ${destino}" style="transform-origin:${x}px ${y}px">
+    <rect x="${x - 135}" y="${y - 48}" width="270" height="112" fill="transparent"/>
+    <g class="pin"><path d="M${x - 70} ${y + 28} V${y + 56} M${x + 70} ${y + 28} V${y + 56}" stroke="#8b8f99" stroke-width="7"/>
+      <rect x="${x - 122}" y="${y - 34}" width="244" height="68" rx="13" fill="#14803f" stroke="#fff" stroke-width="5"/>
+      <text x="${x - 92}" y="${y + 13}" font-size="36" text-anchor="middle">🚗</text>
+      <text x="${x + 10}" y="${y - 3}" font-size="25" font-weight="800" fill="#fff" text-anchor="middle" ${FONT}>${destino}</text>
+      <text x="${x + 10}" y="${y + 23}" font-size="18" font-weight="800" fill="#ffe28a" text-anchor="middle" ${FONT}>230 km</text>
+      <text x="${x + 100}" y="${y + 12}" font-size="32" font-weight="800" fill="#fff" text-anchor="middle" ${FONT}>${seta}</text></g></g>`;
+}
 
 function mapSVG() {
   const r = rng(42);
@@ -152,23 +187,7 @@ function mapSVG() {
     <ellipse cx="10" cy="60" rx="70" ry="16" fill="#000" opacity=".06"/>
     <circle cx="-30" cy="0" r="26" fill="#fff"/><circle cx="0" cy="-12" r="32" fill="#fff"/><circle cx="34" cy="0" r="24" fill="#fff"/><rect x="-56" y="0" width="114" height="22" rx="11" fill="#fff"/></g>`).join('');
 
-  const markers = PLACES.map((p) => {
-    const [x, y] = p.at;
-    const w = p.name.length * 13 + 34;
-    const color = p.locked ? '#9aa1ad' : p.color;
-    const py = y - (p.id === 'torre' ? 160 : p.id === 'torre-digital' ? 122 : 108);
-    return `<g class="marker ${p.locked ? 'locked' : ''}" data-place="${p.id}" role="button" tabindex="0" aria-label="${p.name}${p.locked ? ' (em breve)' : ''}" style="transform-origin:${x}px ${y}px">
-      <rect x="${x - 70}" y="${py - 50}" width="140" height="${y - py + 110}" fill="transparent"/>
-      <g transform="translate(${x} ${y})">${LANDMARK[p.id]?.() || ''}</g>
-      <g class="pin"><path d="M${x - 12} ${py + 30} L${x} ${py + 50} L${x + 12} ${py + 30}Z" fill="${color}"/>
-        <circle cx="${x}" cy="${py}" r="38" fill="#fff" stroke="${color}" stroke-width="7"/>
-        <text x="${x}" y="${py + 14}" font-size="38" text-anchor="middle">${p.icon}</text></g>
-      <rect x="${x - w / 2}" y="${y + 14}" width="${w}" height="36" rx="18" fill="${color}" stroke="#fff" stroke-width="3"/>
-      <text x="${x}" y="${y + 40}" font-size="22" font-weight="800" fill="#fff" text-anchor="middle" ${FONT}>${p.name}</text>
-    </g>`;
-  }).join('');
-
-  const label = (x, y, t, size = 22, fill = '#4f7a34', extra = '') => `<text x="${x}" y="${y}" font-size="${size}" font-weight="800" fill="${fill}" text-anchor="middle" ${FONT} ${extra}>${t}</text>`;
+  const markers = marcadores(PLACES, LANDMARK, { torre: 160, 'torre-digital': 122 });
 
   return `<svg class="map-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -190,9 +209,13 @@ function mapSVG() {
     <path d="${LAKE}" fill="url(#agua)"/>
     <path d="${LAKE}" fill="none" stroke="#f1e3b5" stroke-width="9"/>
     <path d="M1380 330 Q1420 320 1450 336 M1360 600 Q1400 590 1430 604 M1200 230 Q1240 222 1270 236" stroke="#fff" stroke-width="3" fill="none" opacity=".55" stroke-linecap="round"/>
+    <!-- BR-020: sai da ponta da Asa Norte, passa na Ponte do Bragueto e vai para o norte -->
+    <path d="M1010 112 Q1046 96 1066 62 Q1078 38 1072 -10" stroke="#f1ead6" stroke-width="24" fill="none"/>
+    <path d="M1010 112 Q1046 96 1066 62 Q1078 38 1072 -10" stroke="#8b8f99" stroke-width="17" fill="none"/>
+    <path d="M1010 112 Q1046 96 1066 62 Q1078 38 1072 -10" stroke="#ffd23f" stroke-width="2.5" fill="none" stroke-dasharray="10 8"/>
     ${boats}
     ${jk}
-    ${label(1215, 44, '🏡 Lago Norte', 22, '#4f7a34')}
+    ${label(1262, 124, '🏡 Lago Norte', 22, '#4f7a34')}
     ${label(1420, 820, '🏡 Lago Sul', 22, '#4f7a34')}
     ${label(1450, 715, 'Ponte JK', 18, '#4f7a34')}
     ${quadras}
@@ -211,6 +234,7 @@ function mapSVG() {
     ${label(320, 505, 'Eixo Monumental', 20)}
     ${label(RODO[0], 418, 'Rodoviária', 16, '#6b5a3a')}
     ${markers}
+    ${placaViagem(1212, 48, 'Alto Paraíso', '⬆')}
     ${clouds}
     <g><animateMotion dur="24s" repeatCount="indefinite" rotate="auto" path="M1250 815 C1150 700 900 300 500 180 C250 110 0 120 -200 160"/><g transform="rotate(45)"><text font-size="52" text-anchor="middle">✈️</text></g></g>
     <g transform="translate(80 830)"><circle r="40" fill="#fff" opacity=".9" stroke="#e5dccb" stroke-width="3"/><path d="M0 -30 L11 0 L0 30 L-11 0Z" fill="#e63946"/><path d="M0 0 L11 0 L0 30 L-11 0Z" fill="#4a5060"/>
@@ -218,12 +242,19 @@ function mapSVG() {
   </svg>`;
 }
 
-export function showMap(root, sceneUrl) {
-  root.innerHTML = mapSVG();
+// Os dois mapas do jogo. `volta`: a viagem de carro no sentido Alto Paraíso → Brasília.
+const MAPAS = {
+  brasilia: { svg: mapSVG, lugares: PLACES, destino: 'alto-paraiso', nome: 'Alto Paraíso', direto: '?mapa=alto-paraiso', volta: '' },
+  'alto-paraiso': { svg: altoParaisoSVG, lugares: LUGARES_CHAPADA, destino: 'brasilia', nome: 'Brasília', direto: './', volta: '&volta=1' },
+};
+
+export function showMap(root, sceneUrl, qual = 'brasilia') {
+  const mapa = MAPAS[qual] || MAPAS.brasilia;
+  root.innerHTML = mapa.svg();
   const toast = document.getElementById('toast');
   let toastT;
   const open = (el) => {
-    const place = PLACES.find((p) => p.id === el.dataset.place);
+    const place = mapa.lugares.find((p) => p.id === el.dataset.place);
     if (place.locked) {
       sfx.drop();
       el.classList.remove('shake');
@@ -239,6 +270,29 @@ export function showMap(root, sceneUrl) {
     el.classList.add('go');
     setTimeout(() => { location.href = sceneUrl(place.id); }, 250);
   };
-  root.addEventListener('click', (e) => { const el = e.target.closest('[data-place]'); if (el) open(el); });
-  root.addEventListener('keydown', (e) => { const el = e.target.closest('[data-place]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(el); } });
+  // Placa da estrada: a criança escolhe se quer dirigir (minijogo) ou chegar direto.
+  const viagem = document.createElement('div');
+  viagem.id = 'mg-menu';
+  viagem.hidden = true;
+  viagem.innerHTML = `<div class="card viagem">
+    <h2>🚗 Viagem para ${mapa.nome}</h2>
+    <p>São 230 km de estrada. Como a turma vai?</p>
+    <div class="row">
+      <a class="btn big" href="${sceneUrl('estrada')}${mapa.volta}">🎮 Dirigir até lá</a>
+      <a class="btn big direto" href="${mapa.direto}">⏩ Chegar direto</a>
+    </div>
+    <button class="btn" data-ficar>🗺️ Ficar aqui</button>
+  </div>`;
+  document.body.appendChild(viagem);
+  viagem.addEventListener('click', (e) => {
+    if (e.target === viagem || e.target.closest('[data-ficar]')) { viagem.hidden = true; sfx.click(); } else if (e.target.closest('a')) sfx.magic();
+  });
+  const toque = (el) => {
+    if (el.dataset.place) { open(el); return; }
+    sfx.buzina();
+    viagem.hidden = false;
+  };
+  const ALVO = '[data-place], [data-viagem]';
+  root.addEventListener('click', (e) => { const el = e.target.closest(ALVO); if (el) toque(el); });
+  root.addEventListener('keydown', (e) => { const el = e.target.closest(ALVO); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toque(el); } });
 }

@@ -36,6 +36,14 @@ tools/              gerador da arte em SVG e limpador de fundo dos PNGs do Figma
 v0.1/               primeiro protótipo, em SVG puro (com criador de personagem)
 ```
 
+### Viagem a Alto Paraíso
+
+A placa verde na BR-020, no alto do mapa, leva a turma de carro para a Chapada dos Veadeiros:
+dá para **dirigir até lá** (minijogo `?cena=estrada`; `&volta=1` faz o caminho de volta) ou **chegar direto**.
+O segundo mapa abre com `?mapa=alto-paraiso` (`js/mapa-alto-paraiso.js`) e tem três lugares:
+`cachoeira`, `naves` (aeroporto de naves alienígenas) e `sao-jorge`. As partes que eles dividem
+(serra, rede, balões de fala, cristais) ficam em `js/scenes/chapada.js`.
+
 Para gerar de novo a arte em SVG, rode `node tools/gen-poc-assets.mjs`.
 
 ## Versão 0.1 (pasta `v0.1/`)

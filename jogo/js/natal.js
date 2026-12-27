@@ -321,6 +321,8 @@ const CENAS = {
   aeroporto: { arvores: [[1830, 850, 1]], quebra: [[1030, 850, 0.85, 1]] },
   'aeroporto-saguao': { arvores: [[1165, 820, 0.75]] },
   'torre-digital': { arvores: [[620, 820, 1]], quebra: [[1500, 820, 0.85, -1]] },
+  'sao-jorge': { arvores: [[660, 812, 0.8]] },
+  cachoeira: { presentes: [[470, 930, 4]] },
   pastelaria: { arvores: [[1400, 800, 0.65]], guirlandas: [[150, 470, 0.9]] },
   apartamento: { arvores: [[860, 830, 0.8]], guirlandas: [[100, 470, 0.85]] },
   'arvense-sala': { arvores: [[1890, 790, 0.75]] },
