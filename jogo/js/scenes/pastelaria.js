@@ -1,11 +1,14 @@
 // Cena (por dentro): a Pastelaria da Feira da Torre. Entra-se pela porta da pastelaria
 // na cena da Torre de TV. Fritadeira que solta pastel, moenda de caldo de cana,
-// caixa registradora, sininho do balcão, freezer de picolé, mesa e banquetas.
+// caixa registradora, sininho do balcão, freezer de picolé, mesa e banquetas. Mais para
+// dentro fica a cozinha (pastelaria-cozinha.js): montar, fritar e entregar os pedidos.
 import { Container, Rectangle } from 'pixi.js';
 import { SKINS, HAIR_COLORS } from '../rig.js';
 import { PASTELARIA_DOOR } from './torre.js';
+import { cozinhaDaPastelaria, ingredientes, COZINHA_X } from './pastelaria-cozinha.js';
 
-const WALK = { top: 790, bottom: 985, left: 60, right: 2140 };
+const W = 3540;
+const WALK = { top: 790, bottom: 985, left: 60, right: W - 60 };
 const COUNTER = { x: 1000, y: 840, s: 0.8 };   // balcão: quem fica atrás (y<840) é o pasteleiro
 const COUNTER_TOP = COUNTER.y - 250 * COUNTER.s;
 
@@ -14,12 +17,15 @@ export default {
   title: 'Pastelaria',
   emoji: '🥟',
   hidden: true,                // não aparece nos botões de cena: entra-se pela porta
-  art: ['pa'], // prefixos da arte própria desta cena (o resto não é carregado)
-  worldW: 2200,
+  // prefixos (ou nomes) da arte desta cena (o resto não é carregado)
+  art: ['pa', 'co_queijo', 'co_carne', 'co_frango', 'co_palmito', 'co_tomate', 'co_chocolate', 'co_prato', 'co_sujeira', 'co_molho',
+    'co_ketchup', 'co_mostarda', 'co_rolo', 'co_pastelcru', 'co_suco', 'co_pia'],
+  worldW: W,
   walk: WALK,
   camX: 0,
+  passeio: { right: COZINHA_X - 60 }, // os fregueses ficam no salão, sem tampar a bancada
   items: ['pastel', 'caldo', 'picole', 'balao', 'camera'],
-  tip: 'Toque na fritadeira para fazer pastel · na moenda para fazer caldo de cana · no caixa e no sininho · no freezer de picolé · fique atrás do balcão para ser o pasteleiro!',
+  tip: 'Na 👩‍🍳 Cozinha: toque nos potes para rechear, toque na massa para fechar, frite e ponha na bandeja para quem pediu · o sininho chama um pedido · no salão tem suco, caldo de cana, picolé, ketchup e mostarda',
 
   async build(ctx) {
     const { sprite, place, backdrop, actors, burst, sfx, rand } = ctx;
@@ -52,7 +58,9 @@ export default {
     // Fritadeira (atrás do balcão): toque, chia e sai um pastel
     const fry = place('pa_fritadeira', 760, 800, 790);
     let frying = 0;
+    let sabor = null;   // sabor pedido por esse freguês
     let entrega = null; // pastel feito pelo pasteleiro vai direto para a mão do freguês
+    const salao = { x: 760, y: 800 };
     tap(ctx, fry, () => {
       if (frying > 0) return;
       frying = 1.3;
@@ -61,9 +69,11 @@ export default {
     // Profissão: tocar no pasteleiro frita um pastel e ele entrega para o freguês mais perto
     ctx.jobActions.pasteleiro = (c) => {
       if (frying > 0) return;
-      const fregues = ctx.chars.filter((o) => o !== c && !o.item && !o.swim && o.pose !== 'held')
+      const pedido = cozinha.pedidoAberto();
+      const fregues = pedido && pedido.c !== c && !pedido.c.item ? pedido.c : ctx.chars.filter((o) => o !== c && !o.item && !o.swim && o.pose !== 'held')
         .sort((a, b) => Math.abs(a.root.x - c.root.x) - Math.abs(b.root.x - c.root.x))[0];
-      ctx.say(c, fregues ? `Um pastel para ${fregues.name}!` : 'Pastel saindo!');
+      sabor = pedido && fregues === pedido.c ? pedido.sabor : null;
+      ctx.say(c, fregues ? `Um pastel ${sabor ? `de ${sabor} ` : ''}para ${fregues.name}!` : 'Pastel saindo!');
       frying = 1.3;
       entrega = fregues || null;
       sfx.frita();
@@ -78,6 +88,7 @@ export default {
         entrega = null;
         if (quem && !quem.item && ctx.chars.includes(quem)) {
           const it = ctx.spawnItem('pastel', 760, 560, rand(900, 960));
+          if (sabor) cozinha.recheado(it, ingredientes(sabor));
           ctx.giveItem(quem, it);
           sfx.grab();
           burst(quem.root.x, quem.root.y - 160, { n: 10, colors: [0xffd166, 0xfff6c8], spread: [20, 20], vy: [-160, -60], gravity: 300, life: [0.4, 0.7] });
@@ -100,7 +111,7 @@ export default {
     ctx.updaters.push((dt) => { drawer = Math.max(0, drawer - dt * 0.5); gaveta.y = COUNTER_TOP + 12 + Math.min(1, drawer * 3) * 22; });
     const sino = place('pa_sino', 880, COUNTER_TOP + 4, COUNTER.y + 2);
     let ding = 0;
-    tap(ctx, sino, () => { ding = 1; sfx.bell(880); });
+    tap(ctx, sino, () => { ding = 1; sfx.bell(880); cozinha.novoPedido(); });
     ctx.updaters.push((dt, time) => { ding *= Math.exp(-dt * 3); sino.rotation = Math.sin(time * 30) * 0.15 * ding; });
 
     // Banquetas na frente do balcão (dá para sentar)
@@ -153,6 +164,37 @@ export default {
       }
     });
     ctx.updaters.push((dt) => { tampa.rotation += ((open ? -1.25 : 0) - tampa.rotation) * Math.min(1, dt * 8); });
+
+    // Tampos do balcão e da mesinha: dá para pôr pratos, sucos e pastéis em cima
+    const noBalcao = { x1: 700, x2: 1290, y: COUNTER_TOP + 4, z: COUNTER.y + 3 };
+    const mesinha = { x1: 315, x2: 585, y: 975 - 168, z: 976 };
+    ctx.surfaces.push(noBalcao, mesinha);
+    const cozinha = cozinhaDaPastelaria(ctx, { fritadeiraDaFrente: salao, balcao: noBalcao, mesinha });
+    cozinha.K.poe('ketchup', 420, mesinha);
+    cozinha.K.poe('mostarda', 480, mesinha);
+    cozinha.K.poe('prato', 1040, noBalcao);
+
+    // botões para ir do salão para a cozinha e voltar
+    const bar = document.createElement('div');
+    bar.id = 'apto-bar';
+    bar.innerHTML = '<button class="btn" data-ir="1000">🥟 Salão</button><button class="btn" data-ir="2850">👩‍🍳 Cozinha</button>';
+    document.body.appendChild(bar);
+    ctx.irPara = (x) => {
+      const P = window.__poc;
+      const viewW = P.app.screen.width / P.world.scale.x;
+      P.camX = ctx.clamp(x - viewW / 2, 0, W - viewW);
+    };
+    bar.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-ir]');
+      if (!b) return;
+      const x = Number(b.dataset.ir);
+      ctx.irPara(x);
+      // a turma solta vai junto; os fregueses ficam no salão
+      const lado = (c) => c.root.x > COZINHA_X;
+      ctx.chars.filter((c) => !c.figurante && !c.seat && c.pose !== 'held' && c !== cozinha.pedidoAberto()?.c && lado(c) !== x > COZINHA_X)
+        .forEach((c, i) => c.walkTo(x - 220 + i * 150, 970));
+      sfx.whoosh();
+    });
 
     // Mesinha com duas cadeiras
     const chairL = place('pa_cadeira', 330, 960, 940);

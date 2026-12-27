@@ -361,5 +361,5 @@ export function prepararObjetos(ctx) {
     return false;
   });
 
-  return { pos, soltos, perto, vizinho, flutua, muda, pula, limita, poe, tampo, toque, respinga, lente, pick, VERDURAS };
+  return { pos, soltos, perto, vizinho, flutua, muda, pula, limita, poe, tampo, toque, respinga, lente, toca, pick, VERDURAS, BAIAO };
 }

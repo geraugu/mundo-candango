@@ -583,6 +583,8 @@ export async function startScene(scene) {
     return look;
   }
   const figurantes = [];
+  // até onde eles passeiam (a pastelaria deixa os fregueses só no salão)
+  const PASSEIO = { left: WALK.left, right: WALK.right, ...scene.passeio };
   const usados = new Set([...turma().map((t) => t.name), ...ctx.chars.map((c) => c.name)]);
   const nFig = scene.figurantes ?? (LOW ? 2 : 3);
   for (let i = 0; i < nFig; i++) {
@@ -594,7 +596,7 @@ export async function startScene(scene) {
     usados.add(nome);
     let x = 0, y = 0;
     for (let k = 0; k < 12; k++) {
-      x = rand(WALK.left + 120, WALK.right - 120);
+      x = rand(PASSEIO.left + 120, PASSEIO.right - 120);
       y = rand(WALK.top + 20, WALK.bottom - 10);
       if (!inPool(x, y)) break;
     }
@@ -615,7 +617,7 @@ export async function startScene(scene) {
       if (c.passeio > 0) continue;
       c.passeio = rand(3, 9);
       for (let k = 0; k < 6; k++) {
-        const x = clamp(c.root.x + rand(-500, 500), WALK.left + 60, WALK.right - 60);
+        const x = clamp(c.root.x + rand(-500, 500), PASSEIO.left + 60, PASSEIO.right - 60);
         const y = rand(WALK.top + 10, WALK.bottom - 5);
         if (inPool(x, y)) continue;
         c.walkTo(x, y);
