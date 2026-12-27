@@ -550,10 +550,11 @@ export async function startScene(scene) {
   };
   // peças de cada um (o resto do guarda-roupa serve para os dois). PALPITE:
   // menino de cabelo curto ou cachinhos, sem saia, vestido, maiô, laço, tiara,
-  // coroa, óculos de coração ou bolsa; menina com cabelo comprido e sem sunga.
+  // coroa, óculos de coração ou bolsa; menina com cabelo comprido.
+  // Ninguém sorteado aparece com roupa de banho (sunga e maiô só para a turma da criança).
   const VISUAL = {
-    f: { hair: ['cachos', 'chiquinhas', 'longo', 'rabo', 'cachoslongos'], semTop: ['sunga'], semBottom: [], semAcc: [], semGlasses: [], semBag: [] },
-    m: { hair: ['curto', 'curto', 'cachos'], semTop: ['vestido', 'maio'], semBottom: ['saia'], semAcc: ['laco', 'tiara', 'coroa'], semGlasses: ['coracao'], semBag: ['bolsa'] },
+    f: { hair: ['cachos', 'chiquinhas', 'longo', 'rabo', 'cachoslongos'], semTop: ['sunga', 'maio'], semBottom: [], semAcc: [], semGlasses: [], semBag: [] },
+    m: { hair: ['curto', 'curto', 'cachos'], semTop: ['vestido', 'sunga', 'maio'], semBottom: ['saia'], semAcc: ['laco', 'tiara', 'coroa'], semGlasses: ['coracao'], semBag: ['bolsa'] },
   };
   const FALAS_FIG = ['Vamos brincar?', 'Que dia bonito!', 'Eu adoro Brasília!', 'Oba, amigos novos!', 'Você viu o ipê florido?', 'Tô passeando!', 'Quer ser meu amigo?', 'Tchau, até mais!'];
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
