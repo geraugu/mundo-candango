@@ -367,7 +367,7 @@ export default {
     function make(kind) {
       const c = new Container();
       switch (kind) {
-        case 'urubu': { const s = sprite('td_urubu1', 0.5, 0.6); s.label = 'b'; c.addChild(s); break; }
+        case 'urubu': { const s = sprite('td_urubu1', 0.5, 130 / 220); s.label = 'b'; c.addChild(s); break; }
         case 'passaros':
           for (const [x, y] of [[-50, -10], [30, 14], [10, -40], [70, -20]]) {
             const p = sprite('pombo_voo1', 0.5, 0.5);
