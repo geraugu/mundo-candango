@@ -979,6 +979,351 @@
   "h": 140,
   "res": 2
  },
+ "au_fundo2": {
+  "w": 1340,
+  "h": 1000,
+  "res": 1
+ },
+ "au_bancada": {
+  "w": 680,
+  "h": 190,
+  "res": 1.5
+ },
+ "au_prateleira": {
+  "w": 620,
+  "h": 50,
+  "res": 1.5
+ },
+ "au_caixa_tras": {
+  "w": 120,
+  "h": 70,
+  "res": 2
+ },
+ "au_caixa": {
+  "w": 124,
+  "h": 92,
+  "res": 2
+ },
+ "au_banquinho": {
+  "w": 260,
+  "h": 110,
+  "res": 1.5
+ },
+ "au_pufe": {
+  "w": 150,
+  "h": 84,
+  "res": 2
+ },
+ "au_xilofone": {
+  "w": 300,
+  "h": 120,
+  "res": 2
+ },
+ "au_cesto": {
+  "w": 124,
+  "h": 140,
+  "res": 2
+ },
+ "au_cavalete": {
+  "w": 260,
+  "h": 360,
+  "res": 2
+ },
+ "au_tela1": {
+  "w": 200,
+  "h": 150,
+  "res": 2
+ },
+ "au_tela2": {
+  "w": 200,
+  "h": 150,
+  "res": 2
+ },
+ "au_tela3": {
+  "w": 200,
+  "h": 150,
+  "res": 2
+ },
+ "au_tela4": {
+  "w": 200,
+  "h": 150,
+  "res": 2
+ },
+ "eo_lapis": {
+  "w": 50,
+  "h": 108,
+  "res": 3
+ },
+ "eo_pincel": {
+  "w": 50,
+  "h": 116,
+  "res": 3
+ },
+ "eo_tesoura": {
+  "w": 72,
+  "h": 96,
+  "res": 3
+ },
+ "eo_regua": {
+  "w": 48,
+  "h": 130,
+  "res": 3
+ },
+ "eo_papel": {
+  "w": 70,
+  "h": 86,
+  "res": 3
+ },
+ "eo_desenho": {
+  "w": 70,
+  "h": 86,
+  "res": 3
+ },
+ "eo_aviaozinho": {
+  "w": 92,
+  "h": 56,
+  "res": 3
+ },
+ "eo_bolinha": {
+  "w": 48,
+  "h": 46,
+  "res": 3
+ },
+ "eo_bandeirinha": {
+  "w": 130,
+  "h": 60,
+  "res": 3
+ },
+ "eo_tinta": {
+  "w": 56,
+  "h": 66,
+  "res": 3
+ },
+ "eo_lupa": {
+  "w": 74,
+  "h": 104,
+  "res": 3
+ },
+ "eo_calculadora": {
+  "w": 66,
+  "h": 90,
+  "res": 3
+ },
+ "eo_maca": {
+  "w": 56,
+  "h": 62,
+  "res": 3
+ },
+ "eo_lancheira": {
+  "w": 104,
+  "h": 86,
+  "res": 3
+ },
+ "eo_mochila": {
+  "w": 112,
+  "h": 128,
+  "res": 3
+ },
+ "eo_flauta": {
+  "w": 46,
+  "h": 126,
+  "res": 3
+ },
+ "eo_pandeiro": {
+  "w": 92,
+  "h": 92,
+  "res": 3
+ },
+ "eo_regador": {
+  "w": 112,
+  "h": 84,
+  "res": 3
+ },
+ "lb_fundo": {
+  "w": 2900,
+  "h": 1000,
+  "res": 1
+ },
+ "lb_mesa": {
+  "w": 520,
+  "h": 170,
+  "res": 1.5
+ },
+ "lb_banco": {
+  "w": 100,
+  "h": 110,
+  "res": 2
+ },
+ "lb_cabideiro": {
+  "w": 190,
+  "h": 330,
+  "res": 2
+ },
+ "lb_frasco": {
+  "w": 64,
+  "h": 104,
+  "res": 2
+ },
+ "lb_bequer": {
+  "w": 170,
+  "h": 180,
+  "res": 2
+ },
+ "lb_vulcao": {
+  "w": 280,
+  "h": 180,
+  "res": 2
+ },
+ "lb_microscopio": {
+  "w": 110,
+  "h": 150,
+  "res": 4
+ },
+ "lb_vaso": {
+  "w": 70,
+  "h": 64,
+  "res": 3
+ },
+ "lb_esqueleto": {
+  "w": 170,
+  "h": 350,
+  "res": 2
+ },
+ "lb_circuito": {
+  "w": 360,
+  "h": 210,
+  "res": 2
+ },
+ "eo_ima": {
+  "w": 78,
+  "h": 84,
+  "res": 3
+ },
+ "hp_portao": {
+  "w": 230,
+  "h": 300,
+  "res": 2
+ },
+ "ho_cerca": {
+  "w": 520,
+  "h": 120,
+  "res": 1.5
+ },
+ "ho_canteiro": {
+  "w": 500,
+  "h": 130,
+  "res": 1.5
+ },
+ "ho_broto1": {
+  "w": 60,
+  "h": 50,
+  "res": 3
+ },
+ "ho_broto2": {
+  "w": 90,
+  "h": 90,
+  "res": 3
+ },
+ "ho_cenoura": {
+  "w": 60,
+  "h": 112,
+  "res": 3
+ },
+ "ho_semente_cenoura": {
+  "w": 72,
+  "h": 92,
+  "res": 3
+ },
+ "ho_alface": {
+  "w": 92,
+  "h": 78,
+  "res": 3
+ },
+ "ho_semente_alface": {
+  "w": 72,
+  "h": 92,
+  "res": 3
+ },
+ "ho_tomate": {
+  "w": 66,
+  "h": 64,
+  "res": 3
+ },
+ "ho_semente_tomate": {
+  "w": 72,
+  "h": 92,
+  "res": 3
+ },
+ "ho_morango": {
+  "w": 60,
+  "h": 66,
+  "res": 3
+ },
+ "ho_semente_morango": {
+  "w": 72,
+  "h": 92,
+  "res": 3
+ },
+ "ho_milho": {
+  "w": 58,
+  "h": 108,
+  "res": 3
+ },
+ "ho_semente_milho": {
+  "w": 72,
+  "h": 92,
+  "res": 3
+ },
+ "ho_pe_cenoura": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ho_pe_alface": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ho_pe_tomate": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ho_pe_morango": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ho_pe_milho": {
+  "w": 130,
+  "h": 190,
+  "res": 2
+ },
+ "ho_espantalho": {
+  "w": 220,
+  "h": 340,
+  "res": 2
+ },
+ "ho_composteira": {
+  "w": 190,
+  "h": 190,
+  "res": 2
+ },
+ "ho_minhoca": {
+  "w": 70,
+  "h": 80,
+  "res": 2
+ },
+ "ho_banca": {
+  "w": 560,
+  "h": 150,
+  "res": 1.5
+ },
+ "eo_cesta": {
+  "w": 120,
+  "h": 100,
+  "res": 3
+ },
  "pl_predio": {
   "w": 1000,
   "h": 560,
@@ -1783,5 +2128,570 @@
   "w": 360,
   "h": 330,
   "res": 2
+ },
+ "co_ovo": {
+  "w": 44,
+  "h": 54,
+  "res": 3
+ },
+ "co_leite": {
+  "w": 58,
+  "h": 96,
+  "res": 3
+ },
+ "co_queijo": {
+  "w": 84,
+  "h": 60,
+  "res": 3
+ },
+ "co_banana": {
+  "w": 80,
+  "h": 62,
+  "res": 3
+ },
+ "co_morango": {
+  "w": 52,
+  "h": 60,
+  "res": 3
+ },
+ "co_cenoura": {
+  "w": 46,
+  "h": 96,
+  "res": 3
+ },
+ "co_tomate": {
+  "w": 58,
+  "h": 56,
+  "res": 3
+ },
+ "co_milho": {
+  "w": 50,
+  "h": 100,
+  "res": 3
+ },
+ "co_chocolate": {
+  "w": 66,
+  "h": 84,
+  "res": 3
+ },
+ "co_carne": {
+  "w": 84,
+  "h": 58,
+  "res": 3
+ },
+ "co_frango": {
+  "w": 86,
+  "h": 66,
+  "res": 3
+ },
+ "co_palmito": {
+  "w": 84,
+  "h": 48,
+  "res": 3
+ },
+ "co_sopa": {
+  "w": 92,
+  "h": 66,
+  "res": 3
+ },
+ "co_ovofrito": {
+  "w": 88,
+  "h": 46,
+  "res": 3
+ },
+ "co_tapioca": {
+  "w": 88,
+  "h": 54,
+  "res": 3
+ },
+ "co_brigadeiro": {
+  "w": 54,
+  "h": 52,
+  "res": 3
+ },
+ "co_torrada": {
+  "w": 66,
+  "h": 64,
+  "res": 3
+ },
+ "co_suco": {
+  "w": 54,
+  "h": 92,
+  "res": 3
+ },
+ "co_prato": {
+  "w": 104,
+  "h": 40,
+  "res": 3
+ },
+ "co_sujeira": {
+  "w": 60,
+  "h": 18,
+  "res": 3
+ },
+ "co_panela": {
+  "w": 100,
+  "h": 68,
+  "res": 3
+ },
+ "co_frigideira": {
+  "w": 118,
+  "h": 40,
+  "res": 3
+ },
+ "co_liquidificador": {
+  "w": 84,
+  "h": 146,
+  "res": 3
+ },
+ "co_vitamina": {
+  "w": 52,
+  "h": 52,
+  "res": 3
+ },
+ "co_torradeira": {
+  "w": 112,
+  "h": 82,
+  "res": 3
+ },
+ "co_ketchup": {
+  "w": 52,
+  "h": 98,
+  "res": 3
+ },
+ "co_mostarda": {
+  "w": 52,
+  "h": 98,
+  "res": 3
+ },
+ "co_rolo": {
+  "w": 132,
+  "h": 40,
+  "res": 3
+ },
+ "co_pastelcru": {
+  "w": 100,
+  "h": 66,
+  "res": 3
+ },
+ "co_molho": {
+  "w": 60,
+  "h": 20,
+  "res": 3
+ },
+ "co_ursinho": {
+  "w": 92,
+  "h": 106,
+  "res": 3
+ },
+ "co_travesseiro": {
+  "w": 116,
+  "h": 70,
+  "res": 3
+ },
+ "co_violao": {
+  "w": 72,
+  "h": 156,
+  "res": 3
+ },
+ "co_telefone": {
+  "w": 96,
+  "h": 72,
+  "res": 3
+ },
+ "co_controle": {
+  "w": 42,
+  "h": 92,
+  "res": 3
+ },
+ "co_despertador": {
+  "w": 78,
+  "h": 88,
+  "res": 3
+ },
+ "co_vassoura": {
+  "w": 66,
+  "h": 168,
+  "res": 3
+ },
+ "co_escova": {
+  "w": 38,
+  "h": 108,
+  "res": 3
+ },
+ "ap_mesinha": {
+  "w": 220,
+  "h": 96,
+  "res": 2
+ },
+ "ap_comoda": {
+  "w": 240,
+  "h": 170,
+  "res": 2
+ },
+ "ap_escrivaninha": {
+  "w": 230,
+  "h": 160,
+  "res": 2
+ },
+ "ap_balcao": {
+  "w": 200,
+  "h": 176,
+  "res": 2
+ },
+ "ap_som": {
+  "w": 210,
+  "h": 176,
+  "res": 2
+ },
+ "ap_disco": {
+  "w": 116,
+  "h": 26,
+  "res": 2
+ },
+ "ap_tv_tela2": {
+  "w": 216,
+  "h": 120,
+  "res": 2
+ },
+ "ap_tv_tela3": {
+  "w": 216,
+  "h": 120,
+  "res": 2
+ },
+ "co_pia": {
+  "w": 236,
+  "h": 240,
+  "res": 2
+ },
+ "pa_fundo2": {
+  "w": 1340,
+  "h": 1000,
+  "res": 1
+ },
+ "pa_bancada": {
+  "w": 760,
+  "h": 200,
+  "res": 2
+ },
+ "pa_tabua": {
+  "w": 270,
+  "h": 50,
+  "res": 2
+ },
+ "pa_massa": {
+  "w": 200,
+  "h": 42,
+  "res": 2
+ },
+ "pa_suporte": {
+  "w": 760,
+  "h": 40,
+  "res": 2
+ },
+ "pa_pote": {
+  "w": 104,
+  "h": 64,
+  "res": 2
+ },
+ "pa_bandeja": {
+  "w": 150,
+  "h": 34,
+  "res": 2
+ },
+ "pa_comanda": {
+  "w": 190,
+  "h": 170,
+  "res": 2
+ },
+ "pa_refresqueira": {
+  "w": 210,
+  "h": 330,
+  "res": 2
+ },
+ "cv_far": {
+  "w": 3000,
+  "h": 420,
+  "res": 1.35
+ },
+ "cv_rede_tras": {
+  "w": 460,
+  "h": 170,
+  "res": 2
+ },
+ "cv_rede_frente": {
+  "w": 460,
+  "h": 170,
+  "res": 2
+ },
+ "item_cristal": {
+  "w": 60,
+  "h": 82,
+  "res": 3
+ },
+ "cc_ground": {
+  "w": 3000,
+  "h": 330,
+  "res": 1.35
+ },
+ "cc_paredao": {
+  "w": 1180,
+  "h": 660,
+  "res": 1.6
+ },
+ "cc_poco": {
+  "w": 1240,
+  "h": 190,
+  "res": 1.6
+ },
+ "cc_poco_frente": {
+  "w": 1240,
+  "h": 190,
+  "res": 1.6
+ },
+ "cc_pedra": {
+  "w": 380,
+  "h": 340,
+  "res": 1.8
+ },
+ "cc_pedrinha": {
+  "w": 200,
+  "h": 90,
+  "res": 2
+ },
+ "cc_sapo1": {
+  "w": 110,
+  "h": 80,
+  "res": 2
+ },
+ "cc_sapo2": {
+  "w": 110,
+  "h": 80,
+  "res": 2
+ },
+ "cc_placa": {
+  "w": 300,
+  "h": 220,
+  "res": 2
+ },
+ "cc_toalha": {
+  "w": 330,
+  "h": 90,
+  "res": 2
+ },
+ "nv_ground": {
+  "w": 3000,
+  "h": 330,
+  "res": 1.35
+ },
+ "nv_terminal": {
+  "w": 820,
+  "h": 560,
+  "res": 1.7
+ },
+ "nv_antena": {
+  "w": 160,
+  "h": 380,
+  "res": 1.8
+ },
+ "nv_prato": {
+  "w": 230,
+  "h": 210,
+  "res": 1.8
+ },
+ "nv_painel": {
+  "w": 400,
+  "h": 330,
+  "res": 2
+ },
+ "nv_placa": {
+  "w": 180,
+  "h": 260,
+  "res": 2
+ },
+ "nv_nave_fundo": {
+  "w": 1040,
+  "h": 540,
+  "res": 1.7
+ },
+ "nv_nave": {
+  "w": 1040,
+  "h": 540,
+  "res": 1.7
+ },
+ "nv_et1": {
+  "w": 130,
+  "h": 180,
+  "res": 2
+ },
+ "nv_et2": {
+  "w": 130,
+  "h": 180,
+  "res": 2
+ },
+ "nv_etb1": {
+  "w": 130,
+  "h": 180,
+  "res": 2
+ },
+ "nv_etb2": {
+  "w": 130,
+  "h": 180,
+  "res": 2
+ },
+ "nv_vaca": {
+  "w": 260,
+  "h": 180,
+  "res": 2
+ },
+ "nv_lua": {
+  "w": 320,
+  "h": 320,
+  "res": 1.5
+ },
+ "nv_marte": {
+  "w": 320,
+  "h": 320,
+  "res": 1.5
+ },
+ "nv_saturno": {
+  "w": 520,
+  "h": 320,
+  "res": 1.5
+ },
+ "sj_ground": {
+  "w": 3000,
+  "h": 330,
+  "res": 1.35
+ },
+ "sj_casa1": {
+  "w": 420,
+  "h": 350,
+  "res": 1.7
+ },
+ "sj_casa2": {
+  "w": 420,
+  "h": 350,
+  "res": 1.7
+ },
+ "sj_igreja": {
+  "w": 380,
+  "h": 540,
+  "res": 1.7
+ },
+ "sj_sino": {
+  "w": 44,
+  "h": 46,
+  "res": 2
+ },
+ "sj_sorveteria": {
+  "w": 440,
+  "h": 390,
+  "res": 1.7
+ },
+ "sj_banca": {
+  "w": 380,
+  "h": 330,
+  "res": 1.7
+ },
+ "sj_pousada": {
+  "w": 760,
+  "h": 440,
+  "res": 1.7
+ },
+ "sj_fogueira": {
+  "w": 190,
+  "h": 80,
+  "res": 2
+ },
+ "sj_fogo1": {
+  "w": 160,
+  "h": 180,
+  "res": 2
+ },
+ "sj_fogo2": {
+  "w": 160,
+  "h": 180,
+  "res": 2
+ },
+ "sj_tronco": {
+  "w": 250,
+  "h": 76,
+  "res": 2
+ },
+ "sj_telescopio": {
+  "w": 230,
+  "h": 270,
+  "res": 2
+ },
+ "sj_placa": {
+  "w": 300,
+  "h": 230,
+  "res": 2
+ },
+ "sj_cao1": {
+  "w": 220,
+  "h": 170,
+  "res": 2
+ },
+ "sj_cao2": {
+  "w": 220,
+  "h": 170,
+  "res": 2
+ },
+ "sj_cao3": {
+  "w": 220,
+  "h": 170,
+  "res": 2
+ },
+ "sj_cao4": {
+  "w": 220,
+  "h": 170,
+  "res": 2
+ },
+ "ed_carro": {
+  "w": 360,
+  "h": 256,
+  "res": 2
+ },
+ "ed_carro_det": {
+  "w": 360,
+  "h": 256,
+  "res": 2
+ },
+ "ed_frente_det": {
+  "w": 360,
+  "h": 256,
+  "res": 2
+ },
+ "ed_caminhao": {
+  "w": 420,
+  "h": 480,
+  "res": 1.7
+ },
+ "ed_buraco": {
+  "w": 260,
+  "h": 64,
+  "res": 2
+ },
+ "ed_soja": {
+  "w": 420,
+  "h": 90,
+  "res": 1.5
+ },
+ "ed_portal": {
+  "w": 1500,
+  "h": 660,
+  "res": 1.4
+ },
+ "ed_portal_bsb": {
+  "w": 1500,
+  "h": 660,
+  "res": 1.4
+ },
+ "ed_serras": {
+  "w": 2048,
+  "h": 300,
+  "res": 1.3
  }
 }

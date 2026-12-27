@@ -36,6 +36,14 @@ tools/              gerador da arte em SVG e limpador de fundo dos PNGs do Figma
 v0.1/               primeiro protótipo, em SVG puro (com criador de personagem)
 ```
 
+### Viagem a Alto Paraíso
+
+A placa verde na BR-020, no alto do mapa, leva a turma de carro para a Chapada dos Veadeiros:
+dá para **dirigir até lá** (minijogo `?cena=estrada`; `&volta=1` faz o caminho de volta) ou **chegar direto**.
+O segundo mapa abre com `?mapa=alto-paraiso` (`js/mapa-alto-paraiso.js`) e tem três lugares:
+`cachoeira`, `naves` (aeroporto de naves alienígenas) e `sao-jorge`. As partes que eles dividem
+(serra, rede, balões de fala, cristais) ficam em `js/scenes/chapada.js`.
+
 Para gerar de novo a arte em SVG, rode `node tools/gen-poc-assets.mjs`.
 
 ## Versão 0.1 (pasta `v0.1/`)
@@ -116,6 +124,14 @@ Há três jeitos de fazer cesta:
 
 Cada cesta soma no placar 🏀 do topo, mostra "CESTA!" com confete, faz a rede balançar e todo mundo comemora,
 inclusive o tamanduá. A bola bate no aro, quica e rola no chão.
+
+### Ateliê de roupas
+
+O 🧵 **Ateliê** (`js/atelie.js`) abre pelo mapa (`?cena=atelie`) ou pela aba 👕 Roupa do editor. A criança escolhe o
+modelo, as cores e o tecido, desenha a estampa com o dedo (ou usa carimbos, nome e número) e veste na turma.
+As roupas ficam em `localStorage` e valem em todas as cenas (`look.top = 'minha:<id>'`). Não há arquivo de arte:
+`js/roupas.js` pinta cada peça em canvas. Para criar modelos, tecidos ou carimbos, acrescente em `MODELOS`,
+`TECIDOS` ou `CARIMBOS`.
 
 ### Trocar a arte provisória pela de um ilustrador
 
@@ -247,6 +263,10 @@ O caiaque é criado com `ctx.addBoat(x, y, cor, área)` e funciona como a bicicl
 - **Balcão:** tem caixa registradora (a gaveta abre com moedinhas) e sininho. Quem fica atrás do balcão é o pasteleiro.
 - **Também tem:** banquetas e mesinha para sentar, ventilador de teto e luminárias que balançam.
 
+- **Cozinha (botão 👩‍🍳):** toque nos potes (ou arraste) para rechear a massa, toque na massa para fechar, toque no pastel cru para fritar e ponha na bandeja para entregar a quem pediu. Queijo com tomate vira pastel de pizza.
+- **Pedidos:** um freguês pede um sabor (o sininho também chama). O pedido aparece na comanda da cozinha.
+- **Salão:** máquina de suco (caju, uva e manga), ketchup, mostarda e pratos que sujam e se lavam na pia.
+
 **Portas (para fazer outras lojas):** use `ctx.addDoor({ x, y, w, h, to, arriveX, label })`. `to` é a cena de destino e `arriveX` é onde as crianças aparecem lá. Cenas de "dentro" levam `hidden: true` para não aparecer nos botões do topo. O visual de cada criança fica salvo no navegador e vale em todas as cenas.
 
 **Basquete:** quando a bola entra na cesta, ela volta sozinha para a mão de quem jogou.
@@ -284,7 +304,9 @@ O botão 🎲 Sortear monta um visual surpresa. As peças tingíveis são desenh
 - o botão 🎨 **Cores** troca a cor da parede e do piso;
 - as crianças sentam no sofá, na poltrona, na cama, na beliche e na cadeira.
 
-Alguns móveis fazem coisas quando tocados: a TV liga, a geladeira abre e dá um lanche, o fogão faz pastel, o baú solta brinquedos, o abajur acende e os peixes do aquário nadam rápido. A decoração fica salva no aparelho.
+Alguns móveis fazem coisas quando tocados: a TV liga, a geladeira abre e dá ingredientes, o toca-discos faz a turma dançar, o baú solta brinquedos, o abajur acende e os peixes do aquário nadam rápido. A decoração fica salva no aparelho.
+
+**Objetos de usar no apartamento** (`cozinha.js` e `casa.js`): solte ingredientes na panela, na frigideira ou no liquidificador e toque para fazer pipoca, sopa, brigadeiro, ovo frito, tapioca e vitamina. A comida vai no prato, quem segura come, e o prato sujo se lava na pia. O telefone, o violão, o controle da TV, o despertador, o ursinho, o travesseiro, a vassoura e a escova de dentes funcionam ao tocar em quem está segurando. O que está em cima de um móvel vai junto quando ele é arrastado.
 
 ## Instalar como app (tela cheia)
 

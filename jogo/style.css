@@ -93,6 +93,7 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #map .marker { cursor: pointer; transition: transform .15s ease; }
 #map .marker:not(.locked):hover, #map .marker:not(.locked):focus-visible { transform: scale(1.08); outline: none; }
 #map .marker:not(.locked) .pin { animation: bob 2.4s ease-in-out infinite; }
+#map .marker:focus { outline: none; }
 #map .marker.go { transform: scale(1.25); }
 #map .marker.shake { animation: shake .45s ease; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
@@ -166,7 +167,7 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #instalar .x { border: 0; background: #f1ece0; border-radius: 12px; width: 40px; height: 40px; font-size: 16px; cursor: pointer; }
 
 /* ------------------------------------------- minijogos (gramado, trilha) */
-#mg-menu { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(43, 35, 64, .25); padding: 16px; }
+#mg-menu { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(43, 35, 64, .25); padding: 16px; overflow-y: auto; }
 #mg-menu[hidden] { display: none; }
 #mg-menu .card {
   background: #fff; border-radius: 26px; box-shadow: 0 8px 0 rgba(0, 0, 0, .18); padding: 18px 24px 22px;
@@ -178,6 +179,15 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #mg-menu .who:empty { display: none; }
 #mg-menu .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 6px 0 8px; }
 #mg-menu .btn.big { font-size: 24px; min-height: 64px; padding: 6px 22px; background: var(--yellow); }
+
+#mg-acts .btn[data-a="buzina"] { background: #ffd23f; animation: none; }
+#mg-acts .btn[data-a="buzina"].freando { background: #ff6b5e; color: #fff; animation: pulse .5s ease-in-out infinite alternate; }
+#mg-menu .btn.big.direto { background: #bfe8ff; }
+#mg-menu a.btn { text-decoration: none; }
+#atelie-btn[hidden] { display: none; }
+/* viagem de carro: cor do carro */
+#mg-menu .cor { width: 56px; height: 56px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 0 0 3px #d9cfb4; cursor: pointer; padding: 0; }
+#mg-menu .cor.on { box-shadow: 0 0 0 6px #2b2340; }
 
 /* trilha do cerrado: botões Parar / Foto e o álbum de bichos */
 #mg-acts { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 12px; z-index: 20; }
@@ -251,3 +261,86 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #quem .pessoa b { font-size: 17px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #quem .btn.big { font-size: 22px; min-height: 60px; padding: 6px 22px; }
 #quem .btn.ok { background: var(--green); color: #fff; }
+
+/* ---------- 🧵 ateliê de roupas ---------- */
+#atelie-btn { position: fixed; z-index: 10; left: max(9vw, 84px); bottom: max(12px, env(safe-area-inset-bottom)); background: #f3c6ea; }
+#atelie {
+  position: fixed; inset: 0; z-index: 50; background: radial-gradient(circle at 25% 40%, #fdeefb, #f3c6ea 60%, #c9a4ea);
+  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+#atelie[hidden], #atelie [hidden] { display: none !important; }
+#atelie .btn.ok { background: var(--green); color: #fff; }
+#atelie .btn.del { background: #ffd6d6; }
+#atelie .btn.del.sure { background: #ff6b5e; color: #fff; }
+#atelie .btn:disabled { opacity: .45; }
+.at-guarda { height: 100%; display: flex; flex-direction: column; gap: 12px; }
+.at-guarda header { display: flex; align-items: center; justify-content: space-between; }
+.at-guarda h2 { margin: 0; font-size: clamp(26px, 4vw, 38px); }
+.at-grade { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); grid-auto-rows: 176px; gap: 14px; padding: 4px 4px 12px; }
+.at-card { font: inherit; color: inherit; border: 0; border-radius: 24px; background: rgba(255, 255, 255, .85); box-shadow: var(--shadow); cursor: pointer; display: grid; place-items: center; padding: 10px; }
+.at-card img { height: 152px; max-width: 100%; object-fit: contain; }
+.at-card.nova { background: #e3f6e9; border: 4px dashed var(--green); align-content: center; font-size: 20px; }
+.at-card.nova i { font-style: normal; font-size: 48px; }
+.at-editor { height: 100%; display: flex; gap: 16px; }
+.at-esq { flex: 0 0 auto; width: min(44vw, 520px); display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.at-palco { position: relative; flex: 1; min-height: 0; background: rgba(255, 255, 255, .6); border-radius: 26px; overflow: hidden; }
+.at-tela, .at-boneco canvas { position: absolute; inset: 8px; margin: auto; max-width: calc(100% - 16px); max-height: calc(100% - 16px); }
+.at-tela { touch-action: none; cursor: crosshair; }
+.at-boneco canvas { height: calc(100% - 16px) !important; width: auto !important; object-fit: contain; }
+.at-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.at-dir { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.at-abas { display: flex; flex-wrap: wrap; gap: 8px; }
+#atelie .tab { font: inherit; color: inherit; font-weight: 800; font-size: 17px; border: 0; border-radius: 16px; padding: 8px 14px; background: rgba(255, 255, 255, .7); cursor: pointer; box-shadow: var(--shadow); }
+#atelie .tab.on { background: #fff; outline: 4px solid var(--ink); }
+.at-linhas { flex: 1; min-height: 0; overflow-y: auto; background: rgba(255, 255, 255, .92); border-radius: 24px; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+#atelie .ed-row b { display: block; font-size: 17px; margin-bottom: 6px; }
+#atelie .ed-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+#atelie .chip { color: inherit; font-size: 18px; padding: 8px 14px; border-radius: 16px; }
+#atelie .sw { width: 46px; height: 46px; }
+.at-foto { font: inherit; color: inherit; border: 0; border-radius: 18px; background: #f1ece0; cursor: pointer; padding: 6px; width: 104px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.at-foto img { height: 78px; }
+.at-foto small { font-size: 13px; font-weight: 700; line-height: 1.1; }
+.at-foto.on, .at-carimbo.on, .at-pessoa.on { background: var(--yellow); outline: 3px solid var(--ink); }
+.at-carimbo { border: 0; border-radius: 16px; background: #f1ece0; cursor: pointer; width: 62px; height: 62px; padding: 6px; }
+.at-carimbo img { width: 100%; height: 100%; }
+.at-texto { font: inherit; font-weight: 800; font-size: 22px; text-align: center; width: 220px; padding: 6px 12px; border: 4px solid var(--ink); border-radius: 16px; }
+.at-turma { display: flex; flex-wrap: wrap; gap: 10px; }
+.at-pessoa { font: inherit; color: inherit; border: 0; border-radius: 20px; background: #f1ece0; cursor: pointer; width: 112px; padding: 8px 6px; }
+.at-pessoa i { display: grid; place-items: center; height: 104px; font-size: 44px; font-style: normal; }
+.at-pessoa img { max-height: 104px; max-width: 96px; }
+#atelie .at-pessoa b { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.at-aviso { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: 90vw; background: var(--ink); color: #fff; font-weight: 800; font-size: 19px; padding: 10px 22px; border-radius: 24px; text-align: center; pointer-events: none; }
+#editor .at-abrir { background: #f3c6ea; }
+@media (orientation: portrait) {
+  .at-editor { flex-direction: column; }
+  .at-esq { width: 100%; height: 48%; }
+}
+
+/* Microscópio do laboratório: o visor redondo de um lado, os controles do outro */
+#micro {
+  position: fixed; inset: 0; z-index: 40; background: #14182b; display: flex; align-items: center; justify-content: center; gap: clamp(12px, 3vw, 36px);
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.mi-visor { position: relative; flex: none; width: min(94vh, 56vw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #000; touch-action: none; cursor: grab; }
+.mi-visor canvas { width: 100%; height: 100%; display: block; }
+.mi-borda { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; box-shadow: inset 0 0 40px 18px rgba(0, 0, 0, .55); border: 10px solid #2b2f4a; transition: border-color .3s; }
+.nitido .mi-borda { border-color: #3fae6a; }
+.mi-nome {
+  position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); max-width: 74%; padding: 2px 16px; border-radius: 16px; pointer-events: none;
+  background: rgba(255, 255, 255, .94); font-weight: 800; font-size: clamp(14px, 2vw, 21px); text-align: center; line-height: 1.25;
+}
+.mi-lado { flex: 0 1 340px; min-width: 0; display: flex; flex-direction: column; gap: clamp(5px, 1.3vh, 12px); color: #fff; }
+.mi-lado > b { font-size: clamp(14px, 2.4vh, 20px); line-height: 1.1; }
+.mi-laminas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mi-laminas .btn { justify-content: center; font-size: 28px; padding: 0; min-height: clamp(44px, 10vh, 64px); }
+.mi-zoom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mi-zoom .btn { justify-content: center; padding: 0; }
+.mi-lado .btn.on { background: var(--yellow); }
+.mi-lado .btn.ok { background: var(--green); color: #fff; justify-content: center; }
+.mi-foco { display: flex; align-items: center; gap: 8px; font-size: 22px; }
+.mi-foco input { flex: 1; min-width: 0; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; touch-action: none; }
+.mi-foco input::-webkit-slider-runnable-track { height: 14px; border-radius: 7px; background: #4a5078; }
+.mi-foco input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 44px; margin-top: -15px; border-radius: 50%; border: 5px solid #fff; background: repeating-conic-gradient(#fcbd1e 0 20deg, #d99a10 20deg 40deg); }
+.mi-foco input::-moz-range-track { height: 14px; border-radius: 7px; background: #4a5078; }
+.mi-foco input::-moz-range-thumb { width: 36px; height: 36px; border-radius: 50%; border: 5px solid #fff; background: #fcbd1e; }
+@media (orientation: portrait) { #micro { flex-direction: column; } .mi-visor { width: min(92vw, 56vh); } .mi-lado { flex: none; width: min(92vw, 420px); } }

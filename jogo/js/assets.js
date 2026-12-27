@@ -9,8 +9,8 @@ const textures = {};
 // acima disso a imagem fica PRETA. Os fundos largos (3400 de largura) são rasterizados
 // numa resolução menor para caber.
 // Prefixos de arte que pertencem a uma cena só (tv_ = Torre, pa_ = Pastelaria...).
-const SCENE_ART = ['ap', 'pq', 'pa', 'es', 'tv', 'as', 'lg', 'am', 'ct', 'ar', 'pl', 'pc', 'ae', 'ai', 'au', 'af', 'el', 'ax', 'ag', 'td'];
-// `art`: prefixos que a cena atual usa; a arte das outras cenas não é carregada
+const SCENE_ART = ['ap', 'pq', 'pa', 'es', 'tv', 'as', 'lg', 'am', 'ct', 'ar', 'pl', 'pc', 'ae', 'ai', 'au', 'af', 'el', 'ax', 'ag', 'td', 'eo', 'lb', 'ho', 'hp', 'co', 'cv', 'cc', 'nv', 'sj', 'ed'];
+// `art`: prefixos (ou nomes completos, como 'eo_maca') que a cena atual usa; a arte das outras cenas não é carregada
 // (abre bem mais rápido em tablet antigo). `maxRes`: limite de nitidez.
 // `only` (opcional): função que diz exatamente quais artes carregar (os minijogos
 // não precisam de tudo); também pode ser passada no lugar das opções.
@@ -21,7 +21,7 @@ export async function loadAll(base, onProgress, maxSize = 4096, opts = {}) {
   const queue = Object.keys(manifest).filter((k) => {
     if (only) return only(k);
     const pre = k.split('_')[0];
-    return !SCENE_ART.includes(pre) || art.includes(pre);
+    return !SCENE_ART.includes(pre) || art.includes(pre) || art.includes(k);
   });
   const total = queue.length;
   let done = 0;

@@ -51,5 +51,18 @@ export const sfx = {
   aviso: () => { tone(784, 0.5, 'sine', 0.12); tone(622, 0.8, 'sine', 0.12, 0, 0.35); },
   // apito do guarda: dois trinados
   apito: () => [0, 0.32].forEach((d) => { for (let i = 0; i < 6; i++) tone(2900 + (i % 2) * 260, 0.045, 'square', 0.035, 0, d + i * 0.045); }),
+  tesoura: () => [0, 0.16, 0.32].forEach((d) => { tone(3200, 0.04, 'square', 0.03, -1200, d); tone(1900, 0.05, 'square', 0.025, -900, d + 0.05); }),
+  risca: () => { for (let i = 0; i < 6; i++) tone(1500 + Math.random() * 900, 0.06, 'sawtooth', 0.015, 500, i * 0.07); },
+  pandeiro: () => { tone(150, 0.12, 'sine', 0.16, -60); [0, 0.03, 0.06].forEach((d) => tone(5200 + Math.random() * 1500, 0.07, 'square', 0.018, -900, d)); },
+  agua: () => { for (let i = 0; i < 8; i++) tone(700 + Math.random() * 900, 0.07, 'sine', 0.05, 350, i * 0.06); },
+  bolhas: () => { for (let i = 0; i < 9; i++) tone(260 + Math.random() * 500, 0.09, 'sine', 0.08, 420, i * 0.09); },
+  estouro: () => { tone(120, 0.5, 'sawtooth', 0.07, -70); tone(90, 0.7, 'square', 0.04, -40, 0.05); },
+  ossos: () => [0, 0.09, 0.18, 0.3, 0.39, 0.48].forEach((d, i) => tone([900, 1200, 760, 1050, 1350, 840][i], 0.05, 'square', 0.05, -200, d)),
+  latido: () => [0, 0.2].forEach((d) => { tone(420, 0.1, 'sawtooth', 0.07, -200, d); tone(260, 0.08, 'square', 0.04, -90, d + 0.02); }),
+  sapo: () => [0, 0.13, 0.26].forEach((d) => tone(190, 0.1, 'sawtooth', 0.06, 90, d)),
+  mu: () => { tone(170, 0.9, 'sawtooth', 0.05, -50); tone(255, 0.8, 'sine', 0.05, -80); },
+  nave: (dur = 1.4) => { tone(260, dur, 'sine', 0.09, 700); tone(390, dur, 'triangle', 0.05, 1000, 0.05); },
+  bip: () => [880, 1320, 1100, 1560].forEach((f, i) => tone(f, 0.08, 'square', 0.035, 0, i * 0.09)),
+  freada: () => tone(1500, 0.35, 'sawtooth', 0.03, -700),
   bell: (base = 392) => [1, 2.4, 3.9].forEach((m, i) => tone(base * m, 1.6 - i * 0.4, 'sine', 0.14 / (i + 1))),
 };

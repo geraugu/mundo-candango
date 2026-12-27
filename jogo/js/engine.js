@@ -3,11 +3,12 @@
 // Cada cena (js/scenes/*.js) só descreve o cenário e chama as funções deste contexto.
 import { Application, Container, Graphics, Sprite, Text, Texture, ColorMatrixFilter, Rectangle } from 'pixi.js';
 import { loadAll, sprite } from './assets.js';
-import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS, JOBS, PAPEIS, ROSTOS, rostoPadrao } from './rig.js';
+import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS, JOBS, PAPEIS, ROSTOS, rostoPadrao, topDe } from './rig.js';
 import { Animal, loadFrames } from './animal.js';
 import { sfx } from './sound.js';
 import { savedLooks, saveLook, novos, lookOf, criar, remover, MAX_NOVOS, sobrenome, salvarSobrenome, turma } from './turma.js';
 import { DEFAULT_JOB_ACTIONS, jobOf, speak } from './profissoes.js';
+import { abreAtelie, atualizaTurma, botoesRoupas } from './atelie.js';
 import { NATAL, prepararNatal, decorarNatal } from './natal.js';
 
 const CREW_KEY = 'mundo-candango-na-cena'; // quem passa pela porta (sessionStorage)
@@ -142,6 +143,18 @@ export async function startScene(scene) {
     WORLD_W, WALK, seats: [], pools: [], bikes: [], chars: [], items: [], animals: [], updaters: [],
     hoop: null,
     dropZones: [],
+    itemDefs: ITEM_DEFS,          // as cenas podem acrescentar objetos próprios
+    surfaces: [],                 // tampos onde dá para pôr objetos: { x1, x2, y, z }
+    itemTaps: {},                 // toque num objeto solto: (it) => true se já cuidou do toque
+    onItemDrop: [],               // soltar um objeto: (it, wp) => true se já cuidou dele
+    get dragItem() { return drag?.type === 'item' && drag.moved ? drag.item : null; },
+    // "fonte" de objetos (caixa, saquinho de sementes…): arrastou, sai um objeto novo no dedo.
+    // cria(wp) devolve o objeto (ou null, se não há nada para tirar).
+    addSource(target, cria, aoTocar) {
+      target.eventMode = 'static';
+      target.cursor = 'grab';
+      target.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'fonte', cria, onTap: aoTocar }, e); });
+    },
     onTap(target, fn) {
       target.eventMode = 'static';
       target.cursor = 'pointer';
@@ -153,6 +166,23 @@ export async function startScene(scene) {
       target.cursor = 'grab';
       target.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'custom', h }, e); });
     },
+    // botão amarelo que flutua na cena ("Pular!", "Voar!")
+    addBadge(x, y, texto, fn) {
+      const b = new Container();
+      const t = new Text({ text: texto, style: { fontFamily: 'Baloo 2, ui-rounded, system-ui, sans-serif', fontSize: 38, fontWeight: '800', fill: 0x2b2340 } });
+      t.anchor.set(0.5);
+      const bw = t.width + 48;
+      b.addChild(new Graphics().roundRect(-bw / 2, -34, bw, 68, 34).fill(0xffd23f).stroke({ width: 5, color: 0x2b2340 }), t);
+      b.position.set(x, y);
+      b.zIndex = 99990;
+      b.base = y;
+      actors.addChild(b);
+      ctx.onTap(b, fn);
+      ctx.updaters.push((dt, time) => { b.y = b.base + Math.sin(time * 3) * 8; });
+      return b;
+    },
+    entraNaAgua(c, x, y) { const p = inPool(x, y); if (p) startSwim(c, p, y); },
+    saiDaAgua(c) { stopSwim(c, c.swim?.pool.exitY); },
     addChar, spawnItem, addAnimal, loadFrames, addBike, addBoat, addPool, addHoop, addDoor, goTo,
     clouds,
     // ação ao tocar numa criança segurando o item (as cenas podem acrescentar outras)
@@ -277,11 +307,11 @@ export async function startScene(scene) {
     return a;
   }
 
-  function spawnItem(type, x, y, landY = y) {
+  function spawnItem(type, x, y, landY = y, z = null) {
     const def = ITEM_DEFS[type];
-    const it = { type, def, holder: null, vx: 0, vy: 0, falling: y < landY, landY, sprite: sprite(def.file, 0.5, 1) };
+    const it = { type, def, holder: null, vx: 0, vy: 0, falling: y < landY, landY, z, sprite: sprite(def.file, 0.5, 1) };
     it.sprite.position.set(x, y);
-    it.sprite.zIndex = y;
+    it.sprite.zIndex = z ?? y;
     it.sprite.eventMode = 'static';
     it.sprite.cursor = 'grab';
     it.sprite.on('pointerdown', (e) => { e.stopPropagation(); begin({ type: 'item', item: it }, e); });
@@ -293,6 +323,8 @@ export async function startScene(scene) {
     if (it.holder && it.holder !== holder) it.holder.releaseItem?.();
     it.flying = false;
     it.falling = false;
+    it.z = null;
+    it.plana = null;
     holder.hold(it);
   };
 
@@ -535,10 +567,11 @@ export async function startScene(scene) {
   };
   // peças de cada um (o resto do guarda-roupa serve para os dois). PALPITE:
   // menino de cabelo curto ou cachinhos, sem saia, vestido, maiô, laço, tiara,
-  // coroa, óculos de coração ou bolsa; menina com cabelo comprido e sem sunga.
+  // coroa, óculos de coração ou bolsa; menina com cabelo comprido.
+  // Ninguém sorteado aparece com roupa de banho (sunga e maiô só para a turma da criança).
   const VISUAL = {
-    f: { hair: ['cachos', 'chiquinhas', 'longo', 'rabo', 'cachoslongos'], semTop: ['sunga'], semBottom: [], semAcc: [], semGlasses: [], semBag: [] },
-    m: { hair: ['curto', 'curto', 'cachos'], semTop: ['vestido', 'maio'], semBottom: ['saia'], semAcc: ['laco', 'tiara', 'coroa'], semGlasses: ['coracao'], semBag: ['bolsa'] },
+    f: { hair: ['cachos', 'chiquinhas', 'longo', 'rabo', 'cachoslongos'], semTop: ['sunga', 'maio'], semBottom: [], semAcc: [], semGlasses: [], semBag: [] },
+    m: { hair: ['curto', 'curto', 'cachos'], semTop: ['vestido', 'sunga', 'maio'], semBottom: ['saia'], semAcc: ['laco', 'tiara', 'coroa'], semGlasses: ['coracao'], semBag: ['bolsa'] },
   };
   const FALAS_FIG = ['Vamos brincar?', 'Que dia bonito!', 'Eu adoro Brasília!', 'Oba, amigos novos!', 'Você viu o ipê florido?', 'Tô passeando!', 'Quer ser meu amigo?', 'Tchau, até mais!'];
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -567,6 +600,8 @@ export async function startScene(scene) {
     return look;
   }
   const figurantes = [];
+  // até onde eles passeiam (a pastelaria deixa os fregueses só no salão)
+  const PASSEIO = { left: WALK.left, right: WALK.right, ...scene.passeio };
   const usados = new Set([...turma().map((t) => t.name), ...ctx.chars.map((c) => c.name)]);
   const nFig = scene.figurantes ?? (LOW ? 2 : 3);
   for (let i = 0; i < nFig; i++) {
@@ -578,7 +613,7 @@ export async function startScene(scene) {
     usados.add(nome);
     let x = 0, y = 0;
     for (let k = 0; k < 12; k++) {
-      x = rand(WALK.left + 120, WALK.right - 120);
+      x = rand(PASSEIO.left + 120, PASSEIO.right - 120);
       y = rand(WALK.top + 20, WALK.bottom - 10);
       if (!inPool(x, y)) break;
     }
@@ -599,7 +634,7 @@ export async function startScene(scene) {
       if (c.passeio > 0) continue;
       c.passeio = rand(3, 9);
       for (let k = 0; k < 6; k++) {
-        const x = clamp(c.root.x + rand(-500, 500), WALK.left + 60, WALK.right - 60);
+        const x = clamp(c.root.x + rand(-500, 500), PASSEIO.left + 60, PASSEIO.right - 60);
         const y = rand(WALK.top + 10, WALK.bottom - 5);
         if (inPool(x, y)) continue;
         c.walkTo(x, y);
@@ -669,6 +704,10 @@ export async function startScene(scene) {
     const wp = toWorld(e.global);
     if (!drag.moved) {
       drag.moved = true;
+      if (drag.type === 'fonte') {
+        drag.item = drag.cria(wp);
+        drag.type = drag.item ? 'item' : 'pan';
+      }
       if (drag.type === 'char') { stopSwim(drag.char); drag.char.pickUp(); sfx.pick(); }
       if (drag.type === 'animal') { drag.animal.pickUp(); sfx.pick(); }
       if (drag.type === 'custom') drag.h.start?.(wp);
@@ -679,7 +718,7 @@ export async function startScene(scene) {
         it.thrower = it.holder || chars.filter((c) => !c.item && Math.abs(c.root.x - it.sprite.x) < 450)
           .sort((a, b) => Math.abs(a.root.x - it.sprite.x) - Math.abs(b.root.x - it.sprite.x))[0] || null;
         if (it.holder) it.holder.releaseItem();
-        it.vx = 0; it.vy = 0; it.flying = false; it.floating = null;
+        it.vx = 0; it.vy = 0; it.flying = false; it.floating = null; it.z = null;
         actors.addChild(it.sprite);
         it.sprite.anchor.set(0.5, 0.6);
         it.sprite.rotation = 0;
@@ -732,7 +771,9 @@ export async function startScene(scene) {
     it.falling = true;
     it.flying = true;
     it.floating = null;
+    it.z = null;
   }
+  ctx.launch = launch;
 
   // Ajudinha para criança pequena: se a bola vai descer perto do aro, corrige a mira.
   function aimAssist(it) {
@@ -800,7 +841,8 @@ export async function startScene(scene) {
           c.releaseItem();
           if (c.root) dropItemAt(it, c.root.x + (c.facing || 1) * 60, c.root.y - 120, c.seat ? c.seat.standY : clamp(c.root.y, WALK.top, WALK.bottom));
           sfx.drop();
-        } else if (!it.falling && !it.floating) {
+        } else if (!it.falling && !it.floating && !it.plana) {
+          if (ctx.itemTaps[it.type]?.(it)) return;
           it.vy = -650;
           it.falling = true;
           sfx.pop();
@@ -858,6 +900,7 @@ export async function startScene(scene) {
         sfx.whoosh();
         return;
       }
+      if (ctx.onItemDrop.some((fn) => fn(it, wp))) return;
       // soltou dentro de uma "zona" (lixeira etc.)
       const zone = ctx.dropZones.find((z) => wp.x > z.x1 && wp.x < z.x2 && wp.y > z.y1 && wp.y < z.y2);
       if (zone) { zone.onDrop(it); return; }
@@ -872,6 +915,10 @@ export async function startScene(scene) {
         }
         target.hold(it);
         sfx.grab();
+      } else if (tampoEm(wp)) {
+        const t = tampoEm(wp);
+        dropItemAt(it, clamp(wp.x, t.x1 + 20, t.x2 - 20), wp.y, t.y, t.z);
+        sfx.drop();
       } else if (it.def.ball) {
         launch(it, wp.x, wp.y, 0, 0, it.ground ?? wp.y); // bola solta quica (e vale enterrada!)
         sfx.drop();
@@ -884,8 +931,14 @@ export async function startScene(scene) {
   app.stage.on('pointerup', end);
   app.stage.on('pointerupoutside', end);
 
-  function dropItemAt(it, x, y, landY) {
+  // tampo de mesa, prateleira ou carteira logo abaixo do dedo
+  function tampoEm(wp) {
+    return ctx.surfaces.filter((t) => wp.x > t.x1 && wp.x < t.x2 && wp.y > t.y - 170 && wp.y < t.y + 45)
+      .sort((a, b) => Math.abs(a.y - 30 - wp.y) - Math.abs(b.y - 30 - wp.y))[0];
+  }
+  function dropItemAt(it, x, y, landY, z = null) {
     it.flying = false;
+    it.z = z;
     actors.addChild(it.sprite);
     it.sprite.anchor.set(0.5, 1);
     it.sprite.rotation = 0;
@@ -893,7 +946,7 @@ export async function startScene(scene) {
     it.landY = landY;
     it.vy = 0;
     it.falling = it.sprite.y < landY;
-    it.sprite.zIndex = landY;
+    it.sprite.zIndex = z ?? landY;
   }
   ctx.dropItemAt = dropItemAt;
 
@@ -1089,7 +1142,7 @@ export async function startScene(scene) {
   // Ocupa a tela toda: o personagem grande à esquerda (prévia ao vivo) e as
   // opções separadas em grupos à direita.
   const opts = (o) => Object.entries(o).map(([k, v]) => [k, v.label]);
-  const noBottom = (L) => !TOPS[L.top]?.skirt && !TOPS[L.top]?.leg && !TOPS[L.top]?.noBottom;
+  const noBottom = (L) => { const t = topDe(L.top); return !t.skirt && !t.leg && !t.noBottom; };
   const EDIT_GROUPS = [
     { label: '💼 Profissão e família', rows: [
       { label: 'Profissão (escolha e ganha o uniforme)', key: 'job', options: opts(JOBS) },
@@ -1107,8 +1160,9 @@ export async function startScene(scene) {
       { label: 'Cor do cabelo', key: 'hairColor', colors: HAIR_COLORS },
     ] },
     { label: '👕 Roupa', rows: [
+      { label: 'Roupas que eu criei', html: botoesRoupas },
       { label: 'Camisa, vestido ou roupa de banho', key: 'top', options: opts(TOPS) },
-      { label: (L) => ({ vestido: 'Cor do vestido', maio: 'Cor do maiô', sunga: 'Cor da sunga' }[L.top] || 'Cor da camisa'), key: 'topColor', colors: CLOTH_COLORS, show: (L) => !TOPS[L.top]?.fixed },
+      { label: (L) => ({ vestido: 'Cor do vestido', maio: 'Cor do maiô', sunga: 'Cor da sunga' }[L.top] || 'Cor da camisa'), key: 'topColor', colors: CLOTH_COLORS, show: (L) => !topDe(L.top).fixed },
       { label: 'Parte de baixo', key: 'bottom', options: opts(BOTTOMS), show: noBottom },
       { label: 'Cor da parte de baixo', key: 'bottomColor', colors: CLOTH_COLORS, show: noBottom },
     ] },
@@ -1174,7 +1228,7 @@ export async function startScene(scene) {
     edEl.querySelector('.ed-tabs').innerHTML = EDIT_GROUPS.map((g, i) => `<button class="tab ${i === editor.tab ? 'on' : ''}" data-tab="${i}">${g.label}</button>`).join('');
     edEl.querySelector('.ed-rows').innerHTML = EDIT_GROUPS[editor.tab].rows.filter((r) => !r.show || r.show(L)).map((r) => {
       const label = typeof r.label === 'function' ? r.label(L) : r.label;
-      const body = r.colors
+      const body = r.html ? r.html(L) : r.colors
         ? r.colors.map((c) => `<button class="sw ${L[r.key] === c ? 'on' : ''}" style="background:${c}" data-k="${r.key}" data-v="${c}" aria-label="${c}"></button>`).join('')
         : r.options.map(([v, l]) => `<button class="chip ${L[r.key] === v ? 'on' : ''}" data-k="${r.key}" data-v="${v}">${l}</button>`).join('');
       return `<div class="ed-row"><b>${label}</b><div class="ed-opts">${body}</div></div>`;
@@ -1213,6 +1267,17 @@ export async function startScene(scene) {
         shoes: pick(keys(SHOES)), shoeColor: pick(CLOTH_COLORS),
         accessory: pick(keys(ACCESSORIES)), glasses: Math.random() < 0.4 ? pick(keys(GLASSES)) : 'nenhum', bag: Math.random() < 0.4 ? pick(keys(BAGS)) : 'nenhum',
       });
+      return;
+    }
+    if (e.target.closest('[data-atelie]')) {
+      const c = editor.who;
+      sfx.magic();
+      editor.prev?.ticker.stop();
+      abreAtelie({ quem: c.name, aoFechar: () => {
+        atualizaTurma([...chars, ...fora].filter((x) => !x.figurante));
+        fotos.clear();
+        openEditor(c);
+      } });
       return;
     }
     const b = e.target.closest('[data-k]');
@@ -1628,7 +1693,7 @@ export async function startScene(scene) {
         if (it.vy > 380) it.vy *= -0.38;
         else { it.vy = 0; it.falling = false; }
       }
-      it.sprite.zIndex = it.landY;
+      it.sprite.zIndex = it.z ?? it.landY;
     }
 
     if (ctx.hoop) {
