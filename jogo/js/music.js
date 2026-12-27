@@ -115,8 +115,12 @@ function tick() {
   }
 }
 
+// o toca-discos do apartamento pede silêncio enquanto toca (evento 'musica-pausa')
+let emprestada = false;
+addEventListener('musica-pausa', (e) => { emprestada = e.detail; if (emprestada) stop(); else start(); });
+
 function start() {
-  if (!on || timer || document.hidden || !setup()) return;
+  if (!on || emprestada || timer || document.hidden || !setup()) return;
   if (a.state === 'suspended') a.resume();
   if (a.state !== 'running') return; // ainda sem toque na tela: tenta de novo no próximo toque
   step -= step % 16; // recomeça no início do compasso

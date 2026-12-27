@@ -2128,5 +2128,285 @@
   "w": 360,
   "h": 330,
   "res": 2
+ },
+ "co_ovo": {
+  "w": 44,
+  "h": 54,
+  "res": 3
+ },
+ "co_leite": {
+  "w": 58,
+  "h": 96,
+  "res": 3
+ },
+ "co_queijo": {
+  "w": 84,
+  "h": 60,
+  "res": 3
+ },
+ "co_banana": {
+  "w": 80,
+  "h": 62,
+  "res": 3
+ },
+ "co_morango": {
+  "w": 52,
+  "h": 60,
+  "res": 3
+ },
+ "co_cenoura": {
+  "w": 46,
+  "h": 96,
+  "res": 3
+ },
+ "co_tomate": {
+  "w": 58,
+  "h": 56,
+  "res": 3
+ },
+ "co_milho": {
+  "w": 50,
+  "h": 100,
+  "res": 3
+ },
+ "co_chocolate": {
+  "w": 66,
+  "h": 84,
+  "res": 3
+ },
+ "co_carne": {
+  "w": 84,
+  "h": 58,
+  "res": 3
+ },
+ "co_frango": {
+  "w": 86,
+  "h": 66,
+  "res": 3
+ },
+ "co_palmito": {
+  "w": 84,
+  "h": 48,
+  "res": 3
+ },
+ "co_sopa": {
+  "w": 92,
+  "h": 66,
+  "res": 3
+ },
+ "co_ovofrito": {
+  "w": 88,
+  "h": 46,
+  "res": 3
+ },
+ "co_tapioca": {
+  "w": 88,
+  "h": 54,
+  "res": 3
+ },
+ "co_brigadeiro": {
+  "w": 54,
+  "h": 52,
+  "res": 3
+ },
+ "co_torrada": {
+  "w": 66,
+  "h": 64,
+  "res": 3
+ },
+ "co_suco": {
+  "w": 54,
+  "h": 92,
+  "res": 3
+ },
+ "co_prato": {
+  "w": 104,
+  "h": 40,
+  "res": 3
+ },
+ "co_sujeira": {
+  "w": 60,
+  "h": 18,
+  "res": 3
+ },
+ "co_panela": {
+  "w": 100,
+  "h": 68,
+  "res": 3
+ },
+ "co_frigideira": {
+  "w": 118,
+  "h": 40,
+  "res": 3
+ },
+ "co_liquidificador": {
+  "w": 84,
+  "h": 146,
+  "res": 3
+ },
+ "co_vitamina": {
+  "w": 52,
+  "h": 52,
+  "res": 3
+ },
+ "co_torradeira": {
+  "w": 112,
+  "h": 82,
+  "res": 3
+ },
+ "co_ketchup": {
+  "w": 52,
+  "h": 98,
+  "res": 3
+ },
+ "co_mostarda": {
+  "w": 52,
+  "h": 98,
+  "res": 3
+ },
+ "co_rolo": {
+  "w": 132,
+  "h": 40,
+  "res": 3
+ },
+ "co_pastelcru": {
+  "w": 100,
+  "h": 66,
+  "res": 3
+ },
+ "co_molho": {
+  "w": 60,
+  "h": 20,
+  "res": 3
+ },
+ "co_ursinho": {
+  "w": 92,
+  "h": 106,
+  "res": 3
+ },
+ "co_travesseiro": {
+  "w": 116,
+  "h": 70,
+  "res": 3
+ },
+ "co_violao": {
+  "w": 72,
+  "h": 156,
+  "res": 3
+ },
+ "co_telefone": {
+  "w": 96,
+  "h": 72,
+  "res": 3
+ },
+ "co_controle": {
+  "w": 42,
+  "h": 92,
+  "res": 3
+ },
+ "co_despertador": {
+  "w": 78,
+  "h": 88,
+  "res": 3
+ },
+ "co_vassoura": {
+  "w": 66,
+  "h": 168,
+  "res": 3
+ },
+ "co_escova": {
+  "w": 38,
+  "h": 108,
+  "res": 3
+ },
+ "ap_mesinha": {
+  "w": 220,
+  "h": 96,
+  "res": 2
+ },
+ "ap_comoda": {
+  "w": 240,
+  "h": 170,
+  "res": 2
+ },
+ "ap_escrivaninha": {
+  "w": 230,
+  "h": 160,
+  "res": 2
+ },
+ "ap_balcao": {
+  "w": 200,
+  "h": 176,
+  "res": 2
+ },
+ "ap_som": {
+  "w": 210,
+  "h": 176,
+  "res": 2
+ },
+ "ap_disco": {
+  "w": 116,
+  "h": 26,
+  "res": 2
+ },
+ "ap_tv_tela2": {
+  "w": 216,
+  "h": 120,
+  "res": 2
+ },
+ "ap_tv_tela3": {
+  "w": 216,
+  "h": 120,
+  "res": 2
+ },
+ "co_pia": {
+  "w": 236,
+  "h": 240,
+  "res": 2
+ },
+ "pa_fundo2": {
+  "w": 1340,
+  "h": 1000,
+  "res": 1
+ },
+ "pa_bancada": {
+  "w": 760,
+  "h": 200,
+  "res": 2
+ },
+ "pa_tabua": {
+  "w": 270,
+  "h": 50,
+  "res": 2
+ },
+ "pa_massa": {
+  "w": 200,
+  "h": 42,
+  "res": 2
+ },
+ "pa_suporte": {
+  "w": 760,
+  "h": 40,
+  "res": 2
+ },
+ "pa_pote": {
+  "w": 104,
+  "h": 64,
+  "res": 2
+ },
+ "pa_bandeja": {
+  "w": 150,
+  "h": 34,
+  "res": 2
+ },
+ "pa_comanda": {
+  "w": 190,
+  "h": 170,
+  "res": 2
+ },
+ "pa_refresqueira": {
+  "w": 210,
+  "h": 330,
+  "res": 2
  }
 }
