@@ -33,8 +33,9 @@ import cachoeira from './scenes/cachoeira.js';
 import naves from './scenes/naves.js';
 import saoJorge from './scenes/sao-jorge.js';
 import parqueNacional from './scenes/parque-nacional.js';
+import valeDaLua from './scenes/vale-da-lua.js';
 
-const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, arvenseAula, arvenseLab, arvenseHorta, planetario, planetarioCupula, apartamento, gramado, trilha, aeroporto, aeroportoSaguao, aeroportoElevador, aeroportoRaiox, aeroportoEmbarque, aeroportoPista, torreDigital, asadelta, atelie, estrada, cachoeira, naves, saoJorge, parqueNacional];
+const SCENES = [superquadra, esplanada, catedral, lago, parque, aguaMineral, torre, pastelaria, arvense, arvenseSala, arvenseAula, arvenseLab, arvenseHorta, planetario, planetarioCupula, apartamento, gramado, trilha, aeroporto, aeroportoSaguao, aeroportoElevador, aeroportoRaiox, aeroportoEmbarque, aeroportoPista, torreDigital, asadelta, atelie, estrada, cachoeira, naves, saoJorge, parqueNacional, valeDaLua];
 const id = new URLSearchParams(location.search).get('cena') || SCENES[0].id;
 const scene = SCENES.find((s) => s.id === id) || SCENES[0];
 

@@ -3170,6 +3170,61 @@ out('item_biscoito', 70, 84, `<path d="M35 4 A15 15 0 1 1 34.9 4Z M24 30 H46 L64
   out('cp_tucano1', 200, 170, `<path d="M58 130 L20 168 L40 168 L76 142Z" fill="#2f2a38" ${ol(5)}/><path d="M50 118 Q58 72 100 74 Q132 84 122 122 Q108 156 74 152 Q48 146 50 118Z" fill="#2f2a38" ${ol(5)}/><path d="M56 118 Q72 92 100 108 Q92 138 64 142Z" fill="#46405a" ${ol(3)}/><path d="M82 152 v12 M98 150 v12" ${ol(7)}/>${cabecaTucano}`, '', 2);
   [['M90 92 Q60 20 20 6 Q30 60 58 108Z', 2], ['M90 104 Q60 150 26 164 Q32 122 58 96Z', 3]].forEach(([asa, n]) => out(`cp_tucano${n}`, 200, 170, `<path d="M52 100 L4 92 L6 114 L56 118Z" fill="#2f2a38" ${ol(5)}/><path d="M42 108 Q52 80 100 78 Q130 88 116 112 Q92 132 60 126 Q44 120 42 108Z" fill="#2f2a38" ${ol(5)}/>${cabecaTucano}<path d="${asa}" fill="#46405a" ${ol(5)}/>`, '', 2));
 
+  // ================= Vale da Lua (vl_): pedras cinzentas alisadas pelo rio, cheias de buracos
+  {
+    const cinzas = ['#d9d6d0', '#c6c2bc', '#b3afaa'];
+    // buraco redondo: fundo escuro com a borda de baixo iluminada
+    const buraco = (x, y, a, b, g = 0) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${g})"><ellipse rx="${f(a)}" ry="${f(b)}" fill="#8d8884" stroke="#6f6a68" stroke-width="3"/><ellipse cy="${f(-b * 0.14)}" rx="${f(a * 0.84)}" ry="${f(b * 0.76)}" fill="#5f5a5c"/><path d="M${f(-a * 0.72)} ${f(b * 0.62)} Q0 ${f(b * 1.24)} ${f(a * 0.72)} ${f(b * 0.62)}" stroke="#f3f1ec" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/></g>`;
+    // morro liso de pedra, com as listras que a água deixou
+    const morro = (x, y, w, h, furos = []) => {
+      const p = (kx, ky) => `${f(x + w * kx)} ${f(y - h * ky)}`;
+      return `<path d="M${p(0, 0)} C${p(0.01, 0.62)} ${p(0.16, 1)} ${p(0.44, 1)} C${p(0.76, 1)} ${p(0.98, 0.66)} ${p(1, 0)}Z" fill="url(#p)" ${ol(5)}/>
+        <path d="M${p(0.12, 0.6)} Q${p(0.24, 0.9)} ${p(0.48, 0.9)}" stroke="#fff" stroke-width="9" fill="none" opacity=".55" stroke-linecap="round"/>
+        <path d="M${p(0.1, 0.3)} Q${p(0.45, 0.62)} ${p(0.88, 0.36)} M${p(0.08, 0.14)} Q${p(0.5, 0.36)} ${p(0.93, 0.14)}" stroke="#8f8a87" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/>
+        ${furos.map(([kx, ky, a, b, g]) => buraco(x + w * kx, y - h * ky, a, b, g)).join('')}`;
+    };
+    const pedraP = lin('p', [[0, '#e2dfd9'], [0.55, '#c2beb8'], [1, '#98938f']]);
+    const tufo = (x, y) => `<path d="M${x - 34} ${y + 10} Q${x - 30} ${y - 16} ${x - 8} ${y - 10} Q${x} ${y - 28} ${x + 16} ${y - 11} Q${x + 36} ${y - 14} ${x + 36} ${y + 10}Z" fill="#7f9f55" stroke="#4f6b30" stroke-width="3"/>`;
+    // chão de laje: 3000x330
+    {
+      const r = rng(551);
+      let t = '';
+      for (let i = 0; i < 40; i++) { const x = r() * 3000, y = 40 + r() * 280, w = 90 + r() * 150; t += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w)}" ry="${f(w * 0.17)}" fill="${cinzas[i % 3]}" opacity=".6"/>`; }
+      for (let i = 0; i < 44; i++) { const x = r() * 3000, y = 24 + r() * 290; t += `<path d="M${f(x)} ${f(y)} q${f(50 + r() * 50)} ${f(-14 + r() * 28)} ${f(120 + r() * 90)} 0" stroke="#918c88" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>`; }
+      for (let i = 0; i < 40; i++) { const x = r() * 3000, y = 170 + r() * 145, a = 14 + r() * 26; t += buraco(x, y, a, a * 0.36); }
+      for (let i = 0; i < 26; i++) { const x = f(r() * 3000), y = f(20 + r() * 300); t += `<path d="M${x} ${y} l-7 -15 M${x} ${y} l1 -20 M${x} ${y} l8 -14" stroke="${i % 2 ? '#8a9a3c' : '#b5a04a'}" stroke-width="3" stroke-linecap="round"/>`; }
+      out('vl_ground', 3000, 330, `<rect width="3000" height="330" fill="url(#g)"/>${t}`, lin('g', [[0, '#cfcbc4'], [1, '#aeaaa5']]), 1.35);
+    }
+    // rochas da cachoeirinha: 1500x460, base em y=460; a água cai entre x=692 e x=808, de y=212 até o poço
+    out('vl_rochas', 1500, 460, `${morro(330, 460, 440, 400, [[0.42, 0.7, 40, 26, -8]])}${morro(740, 460, 430, 370, [[0.6, 0.7, 34, 24, 10]])}
+      <path d="M676 460 V226 Q750 190 824 226 V460Z" fill="#57525a"/><path d="M664 236 Q750 186 836 236 L812 252 Q750 226 688 252Z" fill="#7fd0cf"/>
+      ${morro(6, 460, 380, 250, [[0.36, 0.62, 42, 27, -6], [0.68, 0.4, 30, 19, 8]])}${morro(300, 460, 396, 320, [[0.3, 0.66, 36, 25, -10], [0.6, 0.5, 52, 34, 4], [0.28, 0.32, 26, 16]])}
+      ${morro(806, 460, 380, 300, [[0.36, 0.64, 48, 32, 6], [0.7, 0.42, 34, 22, 12]])}${morro(1110, 460, 384, 230, [[0.36, 0.6, 44, 27], [0.68, 0.36, 28, 18, 8]])}
+      ${tufo(90, 262)}${tufo(560, 74)}${tufo(1010, 100)}${tufo(1400, 296)}`, pedraP, 1.6);
+    // rochas do lado do ateliê do rio: 1300x320
+    out('vl_rochas2', 1300, 320, `${morro(190, 320, 420, 296, [[0.42, 0.7, 46, 30, -6], [0.74, 0.5, 26, 17]])}${morro(640, 320, 440, 270, [[0.34, 0.68, 34, 23], [0.62, 0.6, 50, 31, 8]])}
+      ${morro(6, 320, 320, 190, [[0.4, 0.58, 40, 25]])}${morro(470, 320, 330, 176, [[0.44, 0.56, 44, 26]])}${morro(970, 320, 324, 210, [[0.4, 0.62, 42, 27, 6], [0.7, 0.34, 24, 15]])}${tufo(420, 34)}${tufo(900, 58)}${tufo(60, 196)}`, pedraP, 1.6);
+    // poço de água verde: 1000x190 (mesma medida de altura do poço da cachoeira)
+    {
+      const W = 1000, H = 190, r = rng(552);
+      const pedra = (x, y, a, b, c) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(a)}" ry="${f(b)}" fill="${c}" stroke="#77716f" stroke-width="3"/><path d="M${f(x - a * 0.5)} ${f(y - b * 0.4)} q${f(a * 0.4)} ${f(-b * 0.3)} ${f(a * 0.8)} 0" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>`;
+      let tras = '', brilho = '', frente = '';
+      for (let x = 16; x < W - 10; x += 50 + r() * 24) if (x < 400 || x > 600) tras += pedra(x, 27 + r() * 7, 34 + r() * 14, 16 + r() * 6, cinzas[Math.floor(r() * 3)]);
+      for (let i = 0; i < 28; i++) brilho += `<path d="M${f(60 + r() * (W - 140))} ${f(54 + r() * 100)} q13 -5 26 0" stroke="#fff" stroke-width="3.5" fill="none" opacity=".55" stroke-linecap="round"/>`;
+      for (let x = 18; x < W; x += 52 + r() * 24) frente += pedra(x, H - 21 + r() * 5, 36 + r() * 14, 16 + r() * 5, cinzas[Math.floor(r() * 3)]);
+      out('vl_poco', W, H, `<path d="M26 28 H${W - 26} Q${W} 100 ${W - 10} ${H - 24} H10 Q0 100 26 28Z" fill="url(#w)"/><ellipse cx="500" cy="50" rx="130" ry="20" fill="#fff" opacity=".4"/>${brilho}${tras}`, lin('w', [[0, '#1f8f86'], [1, '#79d9bd']]), 1.6);
+      out('vl_poco_frente', W, H, frente, '', 1.6);
+    }
+    // pedras que fecham as pontas do poço: 190x230
+    out('vl_ponta', 190, 230, `${morro(30, 196, 140, 176, [[0.46, 0.6, 24, 16, -6]])}${morro(4, 226, 104, 96)}${morro(92, 228, 94, 74)}`, pedraP, 1.8);
+    // cadeira alta do salva-vidas: 220x330; assento em y=170
+    out('vl_cadeira', 220, 330, `<path d="M52 328 L74 150 M168 328 L146 150" stroke="${OL}" stroke-width="22" stroke-linecap="round"/><path d="M52 328 L74 150 M168 328 L146 150" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+      ${[216, 256, 296].map((y) => `<rect x="${f(66 - (y - 216) * 0.12)}" y="${y}" width="${f(88 + (y - 216) * 0.24)}" height="13" rx="5" fill="#fff" ${ol(3)}/>`).join('')}
+      <rect x="54" y="60" width="112" height="104" rx="12" fill="#e63946" ${ol(5)}/><rect x="42" y="162" width="136" height="24" rx="8" fill="#ffd23f" ${ol(5)}/>`, '', 2);
+    out('vl_placa', 320, 230, `<rect x="48" y="120" width="18" height="110" fill="#7f5530" ${ol(3)}/><rect x="254" y="120" width="18" height="110" fill="#7f5530" ${ol(3)}/><rect x="8" y="8" width="304" height="126" rx="16" fill="#3d3a5c" ${ol(5)}/><circle cx="54" cy="70" r="28" fill="#ffe9a8"/><circle cx="66" cy="62" r="25" fill="#3d3a5c"/>
+      <text x="190" y="64" font-size="36" ${letra} fill="#fff">VALE DA</text><text x="190" y="108" font-size="44" ${letra} fill="#ffe28a">LUA</text>`, '', 2);
+  }
+
   // chapadas no horizonte (a imagem repete dos lados): 2048x300
   {
     const m = (x, w, h, c, t) => [x, x - 2048].map((q) => `<path d="M${q} 296 L${f(q + w * 0.1)} ${f(296 - h * 0.78)} Q${f(q + w * 0.13)} ${296 - h} ${f(q + w * 0.22)} ${296 - h} H${f(q + w * 0.78)} Q${f(q + w * 0.88)} ${296 - h} ${f(q + w * 0.91)} ${f(296 - h * 0.7)} L${q + w} 296Z" fill="${c}"/><path d="M${f(q + w * 0.12)} ${f(296 - h * 0.86)} Q${f(q + w * 0.5)} ${f(296 - h * 0.78)} ${f(q + w * 0.89)} ${f(296 - h * 0.84)} L${f(q + w * 0.78)} ${296 - h} H${f(q + w * 0.22)}Z" fill="${t}"/>${[0.24, 0.38, 0.52, 0.66, 0.78].map((k) => `<path d="M${f(q + w * k)} ${f(296 - h * 0.74)} l8 ${f(h * 0.45)}" stroke="#7a5442" stroke-width="5" opacity=".3" stroke-linecap="round"/>`).join('')}`).join('');

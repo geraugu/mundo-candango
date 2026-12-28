@@ -58,7 +58,7 @@ export async function startScene(scene) {
   const stars = new Graphics();
   for (let i = 0; i < 90; i++) stars.circle(Math.random() * 1000, Math.random() * 520, rand(0.8, 2.4)).fill({ color: 0xffffff, alpha: rand(0.5, 1) });
   const sun = sprite('sun', 0.5, 0.5);
-  const moon = sprite('moon', 0.5, 0.5);
+  const moon = sprite(scene.lua || 'moon', 0.5, 0.5);   // `scene.lua`: lua grande no lugar da comum
   sky.addChild(skyDay, skyNight, stars, sun, moon);
 
   const world = new Container();
@@ -708,8 +708,9 @@ export async function startScene(scene) {
     stars.scale.set(W / 1000, H / 1000);
     sun.position.set(W * 0.84, H * 0.16);
     moon.position.copyFrom(sun.position);
+    if (scene.lua) moon.position.set(W * 0.8, H * 0.3);
     sun.width = sun.height = H * 0.3;
-    moon.width = moon.height = H * 0.26;
+    moon.width = moon.height = H * (scene.lua ? 0.4 : 0.26);
   }
 
   // ------------------------------------------------------------------- toque

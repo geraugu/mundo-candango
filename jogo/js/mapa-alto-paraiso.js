@@ -9,11 +9,14 @@ import { rng, label, marcadores, placaViagem, OL, FONT } from './mapa.js';
 export const LUGARES_CHAPADA = [
   { id: 'sao-jorge', name: 'São Jorge', icon: '🏘️', color: '#c0582f', at: [280, 520] },
   { id: 'parque-nacional', name: 'Parque Nacional', icon: '🌳', color: '#2f7d4f', at: [520, 372] },
+  { id: 'vale-da-lua', name: 'Vale da Lua', icon: '🌙', color: '#5b5785', at: [330, 725] },
   { id: 'cachoeira', name: 'Cachoeira', icon: '💦', color: '#0e8fc9', at: [840, 690] },
   { id: 'naves', name: 'Aeroporto de Naves', icon: '🛸', color: '#6a4fc4', at: [1390, 640] },
 ];
 
 const DESENHOS = {
+  // pedras cinzentas arredondadas com poços de água
+  'vale-da-lua': () => `<ellipse cx="0" cy="8" rx="92" ry="24" fill="#c3c0ba" ${OL}/>${[[-54, -4, 26, 15], [-10, -12, 32, 18], [42, -4, 28, 15]].map(([x, y, a, b]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#d9d6cf" ${OL}/><ellipse cx="${x - 4}" cy="${y - 2}" rx="${a * 0.42}" ry="${b * 0.42}" fill="#6cc6d8" stroke="#8d8a84" stroke-width="2"/>`).join('')}`,
   'sao-jorge': () => `<ellipse cx="0" cy="2" rx="62" ry="9" fill="#000" opacity=".12"/>
     ${[[-58, '#ffd166', '#c0582f'], [18, '#8fd3c8', '#a8482a']].map(([x, c, t]) => `<rect x="${x}" y="-26" width="40" height="26" fill="${c}" ${OL}/><path d="M${x - 6} -24 L${x + 20} -44 L${x + 46} -24Z" fill="${t}" ${OL}/><rect x="${x + 15}" y="-16" width="10" height="16" fill="#6b4a2e"/>`).join('')}
     <rect x="-16" y="-40" width="32" height="40" fill="#fff" ${OL}/><path d="M-20 -38 L0 -62 L20 -38Z" fill="#2f7de1" ${OL}/><path d="M0 -62 V-76 M-5 -71 H5" stroke="#3a3350" stroke-width="3" stroke-linecap="round"/><path d="M-6 0 V-14 Q0 -22 6 -14 V0Z" fill="#2f7de1"/>`,
@@ -60,8 +63,6 @@ export function altoParaisoSVG() {
   const nuvens = [0, 1].map((i) => `<g opacity=".85"><animateMotion dur="${80 + i * 25}s" begin="-${i * 40}s" repeatCount="indefinite" path="M-200 ${170 + i * 560} H1800"/>
     <circle cx="-30" cy="0" r="24" fill="#fff"/><circle cx="0" cy="-12" r="30" fill="#fff"/><circle cx="34" cy="0" r="22" fill="#fff"/><rect x="-54" y="0" width="110" height="20" rx="10" fill="#fff"/></g>`).join('');
   const via = (d) => `<path d="${d}" stroke="#f1ead6" stroke-width="30" fill="none"/><path d="${d}" stroke="#8b8f99" stroke-width="21" fill="none"/><path d="${d}" stroke="#ffd23f" stroke-width="2.5" fill="none" stroke-dasharray="14 10"/>`;
-  // Vale da Lua: pedras cinzentas arredondadas com poços de água
-  const lua = `<g transform="translate(330 725)"><ellipse cx="0" cy="8" rx="92" ry="24" fill="#c3c0ba" ${OL}/>${[[-54, -4, 26, 15], [-10, -12, 32, 18], [42, -4, 28, 15]].map(([x, y, a, b]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#d9d6cf" ${OL}/><ellipse cx="${x - 4}" cy="${y - 2}" rx="${a * 0.42}" ry="${b * 0.42}" fill="#6cc6d8" stroke="#8d8a84" stroke-width="2"/>`).join('')}</g>`;
 
   return `<svg class="map-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
     <defs><radialGradient id="chao" cx=".5" cy=".55" r=".8"><stop offset="0" stop-color="#dfe09a"/><stop offset="1" stop-color="#b4c873"/></radialGradient></defs>
@@ -79,14 +80,13 @@ export function altoParaisoSVG() {
     <!-- Jardim de Maytrea: vereda com buritis -->
     <ellipse cx="640" cy="560" rx="86" ry="24" fill="#8fca5e" opacity=".8"/>${buriti(590, 565, 1)}${buriti(628, 556, 1.2)}${buriti(668, 566, 1)}${buriti(702, 560, 0.85)}
     ${label(640, 604, 'Jardim de Maytrea', 18, '#4f6a2a')}
-    ${lua}${label(330, 782, '🌙 Vale da Lua', 20, '#5a5a62')}
     ${solto}
     ${casinhas}
     <rect x="1156" y="506" width="196" height="38" rx="19" fill="#fff" stroke="#e5dccb" stroke-width="3"/>
     ${label(1254, 533, '🏡 Alto Paraíso', 23, '#2b2340')}
     ${label(1262, 40, '⬆ Cavalcante', 18, '#6b5a3a')}
     ${carros}
-    ${marcadores(LUGARES_CHAPADA, DESENHOS, { cachoeira: 122 })}
+    ${marcadores(LUGARES_CHAPADA, DESENHOS, { cachoeira: 122, 'vale-da-lua': 86 })}
     ${placaViagem(1175, 822, 'Brasília', '⬇')}
     ${nuvens}
     <g transform="translate(80 830)"><circle r="40" fill="#fff" opacity=".9" stroke="#e5dccb" stroke-width="3"/><path d="M0 -30 L11 0 L0 30 L-11 0Z" fill="#e63946"/><path d="M0 0 L11 0 L0 30 L-11 0Z" fill="#4a5060"/>
