@@ -8,6 +8,7 @@ import { rng, label, marcadores, placaViagem, OL, FONT } from './mapa.js';
 
 export const LUGARES_CHAPADA = [
   { id: 'sao-jorge', name: 'São Jorge', icon: '🏘️', color: '#c0582f', at: [280, 520] },
+  { id: 'parque-nacional', name: 'Parque Nacional', icon: '🌳', color: '#2f7d4f', at: [520, 372] },
   { id: 'cachoeira', name: 'Cachoeira', icon: '💦', color: '#0e8fc9', at: [840, 690] },
   { id: 'naves', name: 'Aeroporto de Naves', icon: '🛸', color: '#6a4fc4', at: [1390, 640] },
 ];
@@ -16,6 +17,10 @@ const DESENHOS = {
   'sao-jorge': () => `<ellipse cx="0" cy="2" rx="62" ry="9" fill="#000" opacity=".12"/>
     ${[[-58, '#ffd166', '#c0582f'], [18, '#8fd3c8', '#a8482a']].map(([x, c, t]) => `<rect x="${x}" y="-26" width="40" height="26" fill="${c}" ${OL}/><path d="M${x - 6} -24 L${x + 20} -44 L${x + 46} -24Z" fill="${t}" ${OL}/><rect x="${x + 15}" y="-16" width="10" height="16" fill="#6b4a2e"/>`).join('')}
     <rect x="-16" y="-40" width="32" height="40" fill="#fff" ${OL}/><path d="M-20 -38 L0 -62 L20 -38Z" fill="#2f7de1" ${OL}/><path d="M0 -62 V-76 M-5 -71 H5" stroke="#3a3350" stroke-width="3" stroke-linecap="round"/><path d="M-6 0 V-14 Q0 -22 6 -14 V0Z" fill="#2f7de1"/>`,
+  'parque-nacional': () => `<ellipse cx="0" cy="2" rx="74" ry="10" fill="#000" opacity=".12"/>
+    <path d="M-70 2 V-40 Q-62 -62 -36 -58 L-10 -62 L-8 2Z M70 2 V-42 Q60 -64 36 -58 L12 -62 L10 2Z" fill="#b98468" ${OL}/><path d="M-10 -60 H12 V2 H-10Z" fill="#e8f8ff" ${OL}/>
+    <path d="M-3 -54 V-4 M6 -56 V-6" stroke="#7cc9ea" stroke-width="3" stroke-dasharray="12 8" stroke-linecap="round"><animate attributeName="stroke-dashoffset" from="20" to="0" dur=".7s" repeatCount="indefinite"/></path>
+    <path d="M-66 -46 Q-52 -66 -34 -58 M66 -48 Q52 -68 34 -58" stroke="#6f9f45" stroke-width="9" fill="none" stroke-linecap="round"/><ellipse cx="1" cy="2" rx="22" ry="6" fill="#fff" opacity=".9"/>`,
   cachoeira: () => `<ellipse cx="0" cy="0" rx="56" ry="14" fill="#4fb8dc" ${OL}/>
     <path d="M-52 -4 L-46 -58 Q-30 -76 -12 -70 L14 -72 Q36 -76 48 -56 L54 -4 Q0 8 -52 -4Z" fill="#a98f7c" ${OL}/>
     <path d="M-14 -70 Q0 -76 16 -71 L20 0 Q0 8 -18 0Z" fill="#e8f8ff" ${OL}/>
@@ -66,7 +71,7 @@ export function altoParaisoSVG() {
     <path d="M30 110 Q300 70 620 100 Q900 80 1000 160 Q1020 330 930 420 Q600 470 300 430 Q80 440 40 330 Q10 200 30 110Z" fill="#9cc765" opacity=".6"/>
     ${serra(60, 300, 330, 130)}${serra(640, 270, 330, 110, '#c49a78')}${serra(340, 330, 360, 160, '#ab7c5e')}
     ${mata}
-    ${label(520, 375, '🌳 Parque Nacional da Chapada dos Veadeiros', 23, '#3d5b22', 'stroke="#eef0c0" stroke-width="5" paint-order="stroke"')}
+    ${label(800, 330, 'Chapada dos Veadeiros', 23, '#3d5b22', 'stroke="#eef0c0" stroke-width="5" paint-order="stroke"')}
     ${serra(1240, 290, 320, 120, '#c49a78')}
     <!-- riacho das cachoeiras -->
     <path d="M840 700 Q800 770 850 820 Q890 860 860 910" stroke="#6cc6ee" stroke-width="16" fill="none" stroke-linecap="round"/>

@@ -59,6 +59,8 @@ export const sfx = {
   bolhas: () => { for (let i = 0; i < 9; i++) tone(260 + Math.random() * 500, 0.09, 'sine', 0.08, 420, i * 0.09); },
   estouro: () => { tone(120, 0.5, 'sawtooth', 0.07, -70); tone(90, 0.7, 'square', 0.04, -40, 0.05); },
   ossos: () => [0, 0.09, 0.18, 0.3, 0.39, 0.48].forEach((d, i) => tone([900, 1200, 760, 1050, 1350, 840][i], 0.05, 'square', 0.05, -200, d)),
+  // canto da seriema: gargalhada que vai descendo
+  seriema: () => { for (let i = 0; i < 9; i++) tone(1500 - i * 70, 0.12, 'triangle', 0.09, -260, i * 0.13); },
   latido: () => [0, 0.2].forEach((d) => { tone(420, 0.1, 'sawtooth', 0.07, -200, d); tone(260, 0.08, 'square', 0.04, -90, d + 0.02); }),
   sapo: () => [0, 0.13, 0.26].forEach((d) => tone(190, 0.1, 'sawtooth', 0.06, 90, d)),
   mu: () => { tone(170, 0.9, 'sawtooth', 0.05, -50); tone(255, 0.8, 'sine', 0.05, -80); },
