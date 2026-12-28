@@ -187,6 +187,19 @@ body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none
 #atelie-btn[hidden] { display: none; }
 /* viagem de carro: cor do carro */
 #mg-menu .cor { width: 56px; height: 56px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 0 0 3px #d9cfb4; cursor: pointer; padding: 0; }
+#mg-menu .carro { width: 158px; padding: 10px 8px 8px; border: 5px solid transparent; border-radius: 22px; background: #f1ece0; font-family: inherit; font-size: 19px; font-weight: 800; line-height: 1.1; color: inherit; cursor: pointer; }
+#mg-menu .carro.on { border-color: #2b2340; background: #ffe9a3; }
+#mg-menu .carro .foto { position: relative; display: block; height: 116px; margin-bottom: 6px; }
+#mg-menu .carro .foto > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+#mg-menu .carro .foto i { background: var(--arte) bottom / contain no-repeat, var(--lata); background-blend-mode: multiply; -webkit-mask: var(--arte) bottom / contain no-repeat; mask: var(--arte) bottom / contain no-repeat; }
+#mg-menu .card.garagem { max-width: 940px; }
+@media (max-height: 520px) {   /* celular deitado: tudo numa tela só */
+  #mg-menu .garagem { padding: 8px 14px 12px; gap: 2px; }
+  #mg-menu .carro { width: 112px; padding: 4px; font-size: 15px; }
+  #mg-menu .carro .foto { height: 76px; margin-bottom: 2px; }
+  #mg-menu .garagem .cor { width: 42px; height: 42px; }
+  #mg-menu .garagem .btn.big { min-height: 50px; font-size: 20px; }
+}
 #mg-menu .cor.on { box-shadow: 0 0 0 6px #2b2340; }
 
 /* trilha do cerrado: botões Parar / Foto e o álbum de bichos */
