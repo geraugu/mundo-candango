@@ -3,7 +3,7 @@
 // Cada cena (js/scenes/*.js) só descreve o cenário e chama as funções deste contexto.
 import { Application, Container, Graphics, Sprite, Text, Texture, ColorMatrixFilter, Rectangle } from 'pixi.js';
 import { loadAll, sprite } from './assets.js';
-import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS, JOBS, PAPEIS, ROSTOS, rostoPadrao, topDe } from './rig.js';
+import { Character, SKINS, HAIR_COLORS, HAIR_STYLES, ACCESSORIES, BODIES, TOPS, JACKETS, BOTTOMS, SHOES, EYES, MOUTHS, GLASSES, BAGS, CLOTH_COLORS, JOBS, PAPEIS, ROSTOS, rostoPadrao, topDe, LINHA_DAGUA } from './rig.js';
 import { Animal, loadFrames } from './animal.js';
 import { sfx } from './sound.js';
 import { savedLooks, saveLook, novos, lookOf, criar, remover, MAX_NOVOS, sobrenome, salvarSobrenome, turma } from './turma.js';
@@ -34,7 +34,7 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const rand = (a, b) => a + Math.random() * (b - a);
 const GRAVITY = 2200;
 const WORLD_H = 1000;
-const SWIM_DEPTH = 98;  // quanto do corpo fica embaixo d'água
+const SWIM_DEPTH = LINHA_DAGUA;  // quanto do corpo fica embaixo d'água
 
 export async function startScene(scene) {
   const WORLD_W = scene.worldW;
@@ -469,20 +469,50 @@ export async function startScene(scene) {
   }
   const inPool = (x, y) => ctx.pools.find((p) => x > p.x1 && x < p.x2 && y > p.top && y < p.bottom);
   function startSwim(c, pool, y) {
+    const alvo = c.target && inPool(c.target.x, c.target.y) === pool ? c.target : null;   // tocou lá no meio: nada até lá
     c.leaveSeat();
     c.target = null;
     c.swim = { pool, y: clamp(y, pool.top + 10, pool.bottom - 8) };
     c.root.x = clamp(c.root.x, pool.x1 + 30, pool.x2 - 30);
+    nadaPara(c, alvo?.x ?? c.root.x, alvo?.y ?? y, !!alvo);
     c.pose = 'swim';
     if (!c.waterMask) {
-      c.waterMask = new Graphics().rect(-200, -500, 400, 500 - SWIM_DEPTH).fill(0xffffff);
-      c.ripple = new Graphics().ellipse(0, 0, 62, 9).stroke({ color: 0xffffff, width: 3, alpha: 0.7 });
+      c.waterMask = new Graphics().rect(-320, -500, 640, 500 - SWIM_DEPTH).fill(0xffffff);
+      c.ripple = new Graphics().ellipse(-40, 0, 118, 10).stroke({ color: 0xffffff, width: 3, alpha: 0.7 });
       c.ripple.y = -SWIM_DEPTH;
     }
     c.root.addChild(c.waterMask, c.ripple);
     c.body.mask = c.waterMask;
     c.ripple.visible = true;
     splash(c.root.x, c.swim.y);
+  }
+  // nada até um ponto da piscina e depois fica passeando por ali, de um lado para o outro
+  function nadaPara(c, x, y, rapido = false) {
+    const s = c.swim, { pool } = s, margem = Math.min(150, (pool.x2 - pool.x1) / 4);
+    s.x1 = pool.x1 + margem; s.x2 = pool.x2 - margem;
+    s.casa = clamp(x, s.x1, s.x2);
+    s.tx = s.casa;
+    s.ty = clamp(y, pool.top + 10, pool.bottom - 8);
+    c.nadaRapido = rapido;
+  }
+  function updateSwim(c, dt) {
+    const s = c.swim;
+    let d = s.tx - c.root.x;
+    if (Math.abs(d) < 8) {
+      c.nadaRapido = false;
+      s.lado = c.root.x >= s.x2 - 20 ? -1 : c.root.x <= s.x1 + 20 ? 1 : -(s.lado || -c.facing);
+      s.tx = clamp(s.casa + s.lado * (140 + Math.random() * 120), s.x1, s.x2);
+      d = s.tx - c.root.x;
+    }
+    if (Math.abs(d) > 8) c.facing = d < 0 ? -1 : 1;
+    c.root.x += Math.sign(d) * Math.min(Math.abs(d), (c.nadaRapido ? 230 : 85) * dt);
+    s.y += clamp(s.ty - s.y, -60 * dt, 60 * dt);
+    // espuma das pernas batendo
+    s.pes = (s.pes ?? 0.5) - dt;
+    if (s.pes <= 0) {
+      s.pes = c.nadaRapido ? 0.18 : 0.36;
+      burst(c.root.x - c.facing * (96 + c.tall) * c.size, s.y - 6, { n: 3, colors: [0xffffff, 0xd6f4ff], size: [5, 5], spread: [16, 3], vx: [-50, 50], vy: [-170, -70], gravity: 900, life: [0.3, 0.5], z: s.y + 1 });
+    }
   }
   function stopSwim(c, exitY) {
     if (!c.swim) return;
@@ -854,6 +884,7 @@ export async function startScene(scene) {
         const tx = clamp(wp.x, WALK.left, WALK.right);
         const ty = clamp(wp.y, WALK.top, WALK.bottom);
         if (selected.seat?.bike) selected.seat.bike.rideTo(wp.x, wp.y);
+        else if (selected.swim && inPool(wp.x, ty) === selected.swim.pool) nadaPara(selected, tx, ty, true);
         else {
           if (selected.swim) stopSwim(selected, selected.swim.pool.exitY);
           selected.afterWalk = null;
@@ -1126,7 +1157,7 @@ export async function startScene(scene) {
   }
   function renderPanel() {
     if (!selected || editor.open) { panel.hidden = true; return; }
-    const hint = selected.seat?.kind === 'boat' ? 'toque na água para remar' : selected.seat?.kind === 'bike' ? 'toque no chão para pedalar' : selected.swim ? 'toque no chão para sair da água' : 'toque no chão para andar';
+    const hint = selected.seat?.kind === 'boat' ? 'toque na água para remar' : selected.seat?.kind === 'bike' ? 'toque no chão para pedalar' : selected.swim ? 'toque na água para nadar' : 'toque no chão para andar';
     panel.hidden = false;
     panel.classList.add('small');
     const L = selected.look;
@@ -1424,6 +1455,8 @@ export async function startScene(scene) {
       const rot = c.root.rotation;
       c.root.rotation = 0;
       const canvas = app.renderer.extract.canvas({ target: c.body, resolution: 0.5, antialias: true });
+      // o Pixi transforma o corpo fotografado num "render group", e aí o recorte da linha d'água some com ele inteiro
+      c.body.disableRenderGroup();
       c.root.rotation = rot;
       const url = canvas.toDataURL('image/png');
       fotos.set(c.name, { key, url });
@@ -1660,7 +1693,8 @@ export async function startScene(scene) {
         if (c.seat.facing) c.facing = c.seat.facing;
       } else if (c.swim) {
         if (c.pose !== 'swim' && c.pose !== 'held') c.pose = 'swim';
-        c.root.y = c.swim.y + SWIM_DEPTH + Math.sin(time * 3 + c.root.x) * 4 + (c.swim.pool.bob?.(c.root.x, time) || 0);
+        updateSwim(c, dt);
+        c.root.y = c.swim.y + SWIM_DEPTH + Math.sin(c.t * 3) * 4 + (c.swim.pool.bob?.(c.root.x, time) || 0);
       } else if (c.pose === 'walk') {
         const pool = inPool(c.root.x, c.root.y);
         if (pool) startSwim(c, pool, c.root.y);   // andou para dentro da piscina: tchibum!
