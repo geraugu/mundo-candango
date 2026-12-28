@@ -146,6 +146,9 @@ const SHOULDER = [39, -110];
 const HIP = [14, -66];
 const TORSO_Y = -48;
 export const HIP_Y = HIP[1];
+// Nadando: a linha d'água fica nesta altura do corpo (a partir dos pés) e o corpo deita até este ângulo.
+export const LINHA_DAGUA = 98;
+const DEITA = 1.38;
 
 const hex = (c) => parseInt(c.slice(1), 16);
 
@@ -499,23 +502,29 @@ export class Character {
         else { armL = -0.25; armR = 0.25; }
         break;
       case 'swim':
-        armL = -1.4 + Math.sin(t * 6) * 1.1;   // braçadas alternadas
-        armR = -1.4 + Math.sin(t * 6 + Math.PI) * 1.1;
-        open = Math.sin(t * 1.7) > 0.6;
+        // nado crawl: os braços giram por cima da água, um de cada vez, e as pernas batem
+        this.phase += dt * (this.nadaRapido ? 8 : 5);
+        armL = this.phase;
+        armR = this.phase + Math.PI;
+        legA = Math.sin(t * 13) * 0.24;
+        this.nado = Math.min(1, (this.nado || 0) + dt * 2.2);
         break;
       default:
         break;
     }
 
+    if (this.pose !== 'swim') this.nado = 0;
+    const deita = DEITA * this.nado * (2 - this.nado);   // entra na água de pé e vai deitando
     if (this.jump > 0) {
       this.jump = Math.max(0, this.jump - dt);
       const p = 1 - this.jump / 0.75;
       bob += -Math.sin(p * Math.PI) * 50;
       open = true;
       armR = -2.6 + Math.sin(t * 18) * 0.35;
-      if (this.pose !== 'sit') armL = 0.5;
+      if (this.nado) armR = Math.PI - deita + Math.sin(t * 18) * 0.3;            // acena para fora da água
+      else if (this.pose !== 'sit') armL = 0.5;
     } else if (this.item && this.pose !== 'held' && this.pose !== 'fall') {
-      armR = -0.55 + Math.sin(t * 2) * 0.05;
+      armR = (this.nado ? Math.PI - deita : -0.55) + Math.sin(t * 2) * 0.05;     // nadando, o item vai no alto, sequinho
     }
     // comendo/bebendo: leva a mão à boca e mastiga
     if (this.bite > 0 && this.pose !== 'held' && this.pose !== 'fall') {
@@ -540,13 +549,25 @@ export class Character {
     }
     this.arms[0].rotation = armL;
     this.arms[1].rotation = armR;
-    this.head.rotation = this.headBack.rotation = headR;
+    // deitado na água: junta os ombros e leva os braços para a frente, para a braçada passar da cabeça
+    const braco = (BODIES[this.look.body] || BODIES.crianca).arm;
+    this.arms.forEach((a, i) => {
+      a.position.set((i ? 1 : -1) * SHOULDER[0] * (1 - 0.6 * this.nado), SHOULDER[1] - this.tall - 34 * this.nado);
+      a.scale.y = braco * (1 + 0.4 * this.nado);
+    });
+    this.head.rotation = this.headBack.rotation = headR - deita * 0.94;   // cabeça sempre em pé, com o rosto fora d'água
 
     this.squash = Math.max(0, this.squash - dt * 4);
     const sq = Math.sin(this.squash * Math.PI) * 0.16;
     this.body.scale.set(1 + sq, 1 - sq + breathe);
     this.body.y = lying ? bob * 0.2 : bob; // deitado, o pulinho de alegria fica pequeno
-    this.body.rotation = lean;
+    this.body.rotation = lean + deita;
+    this.body.x = 0;
+    if (this.nado) {                       // o peito fica na linha d'água e o corpo estica para trás
+      const peito = 92 + this.tall;
+      this.body.x = -peito * Math.sin(deita);
+      this.body.y = bob * 0.5 - LINHA_DAGUA - 8 + peito * Math.cos(deita);
+    }
 
     this.blink -= dt;
     if (this.blink <= 0) {
@@ -559,7 +580,7 @@ export class Character {
     this.mouthOpen.visible = open;
     this.mouthSmile.visible = !open;
 
-    if (this.item) this.item.sprite.rotation = -armR;
+    if (this.item) this.item.sprite.rotation = -armR - deita;
 
     const airborne = this.pose === 'held' || this.pose === 'fall';
     const swimming = this.pose === 'swim';
