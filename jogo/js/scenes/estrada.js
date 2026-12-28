@@ -30,7 +30,16 @@ const MAPA_ALTO = '../?mapa=alto-paraiso';
 const MAPA_BSB = '../';
 const DESTINO = VOLTA ? { nome: 'Brasília', mapa: MAPA_BSB, icone: '🏛️' } : { nome: 'Alto Paraíso', mapa: MAPA_ALTO, icone: '⛰️' };
 const ORIGEM = VOLTA ? { nome: 'Alto Paraíso', mapa: MAPA_ALTO, icone: '⛰️' } : { nome: 'Brasília', mapa: MAPA_BSB, icone: '🏛️' };
-const CORES = [0xe63946, 0x2f8fd6, 0xffd23f, 0x3fae6a, 0xff8fb1];
+const CORES = [0xe63946, 0x2f8fd6, 0xffd23f, 0x3fae6a, 0xff8fb1, 0xffffff];
+// Carros para escolher (vistos de trás): arte = lataria tingível, arte_det = o que vai por cima
+const MODELOS = [
+  { id: 'hatch', nome: 'Carrinho', arte: 'ed_carro' },
+  { id: 'eletrico', nome: 'Elétrico ⚡', arte: 'ed_eletrico', eletrico: true },
+  { id: 'fusca', nome: 'Fusquinha', arte: 'ed_fusca' },
+  { id: 'picape', nome: 'Picape', arte: 'ed_picape' },
+  { id: 'kombi', nome: 'Kombi', arte: 'ed_kombi' },
+];
+const GUARDA_COR = 'mundo-candango-carro', GUARDA_MODELO = 'mundo-candango-carro-modelo';
 // Lugares do caminho, na ordem de quem vai de Brasília (fração da viagem)
 const CIDADES = [[0.09, 'Sobradinho'], [0.17, 'Planaltina'], [0.4, 'São Gabriel'], [0.69, 'São João d’Aliança'], [0.92, 'Alto Paraíso']];
 
@@ -114,11 +123,11 @@ function placaBicho() {
   return new Graphics().rect(-7, -190, 14, 190).fill(0x9aa0b0).poly([0, -370, 110, -260, 0, -150, -110, -260]).fill(0xffd23f).stroke({ width: 9, color: 0x2b2340 })
     .ellipse(0, -262, 44, 20).circle(44, -280, 15).rect(-34, -256, 9, 34).rect(22, -256, 9, 34).fill(0x2b2340);
 }
-function carro(cor, frente = false) {
+function carro(cor, { arte = 'ed_carro', frente = false } = {}) {
   const c = new Container();
-  const lata = sprite('ed_carro', 0.5, 1);
+  const lata = sprite(arte, 0.5, 1);
   lata.tint = cor;
-  c.addChild(new Graphics().ellipse(0, -4, 178, 16).fill({ color: 0x000000, alpha: 0.22 }), lata, sprite(frente ? 'ed_frente_det' : 'ed_carro_det', 0.5, 1));
+  c.addChild(new Graphics().ellipse(0, -4, 178, 16).fill({ color: 0x000000, alpha: 0.22 }), lata, sprite(frente ? 'ed_frente_det' : `${arte}_det`, 0.5, 1));
   return c;
 }
 
@@ -239,9 +248,10 @@ export default {
     const meu = new Container();
     const rodas = new Container();             // poeira e estrelinhas atrás do carro
     frente.addChild(rodas, meu);
-    let cor = CORES[Number(localStorage.getItem('mundo-candango-carro')) || 0] ?? CORES[0];
+    let cor = CORES[Number(localStorage.getItem(GUARDA_COR)) || 0] ?? CORES[0];
+    let modelo = MODELOS.find((m) => m.id === localStorage.getItem(GUARDA_MODELO)) || MODELOS[0];
     let lataria;
-    const pintaCarro = () => { meu.removeChildren().forEach((c) => c.destroy({ children: true })); lataria = carro(cor); lataria.scale.set(2.5 * FOCO / CARRO_Z); meu.addChild(lataria); };
+    const pintaCarro = () => { meu.removeChildren().forEach((c) => c.destroy({ children: true })); lataria = carro(cor, modelo); lataria.scale.set(2.5 * FOCO / CARRO_Z); meu.addChild(lataria); };
     pintaCarro();
 
     // espelho retrovisor: mostra a cara de quem vai no carro
@@ -307,6 +317,19 @@ export default {
     acoes.hidden = true;
     document.body.appendChild(acoes);
     const estrelas = () => (batidas <= 1 ? 3 : batidas <= 3 ? 2 : 1);
+    const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
+    // antes da viagem: escolher o carro e a cor
+    function mostraCarros() {
+      menu.innerHTML = `<div class="card garagem" style="--lata:${hex(cor)}">
+        <h2>Qual carro vai viajar?</h2>
+        <div class="row">${MODELOS.map((m) => `<button class="carro ${m === modelo ? 'on' : ''}" data-modelo="${m.id}" aria-pressed="${m === modelo}">
+          <span class="foto"><i style="--arte:url(${new URL(`assets/${m.arte}.svg`, location.href)})"></i><img src="assets/${m.arte}_det.svg" alt=""></span>${m.nome}</button>`).join('')}</div>
+        <div class="row">${CORES.map((c, i) => `<button class="cor ${c === cor ? 'on' : ''}" data-cor="${i}" aria-label="Cor ${i + 1}" style="background:${hex(c)}"></button>`).join('')}</div>
+        <button class="btn big" data-pronto>✅ Vou com este!</button>
+      </div>`;
+      menu.hidden = false;
+      acoes.hidden = true;
+    }
     function mostraMenu() {
       const fim = estado === 'chegou';
       const st = estrelas();
@@ -314,25 +337,33 @@ export default {
         <h2>${fim ? `${'⭐'.repeat(st)}${'☆'.repeat(3 - st)} Chegamos!` : `🚗 Rumo a ${DESTINO.nome}!`}</h2>
         <p>${fim ? `A turma viajou ${KM} km e pegou <b>${cristais} cristais</b> 💎${batidas ? `<br>${batidas === 1 ? 'Só um solavanco' : `${batidas} solavancos`} no caminho.` : '<br>Sem nenhum solavanco!'}` : 'O carro vai para onde o seu <b>dedo</b> estiver.<br>Pegue os <b>cristais</b> 💎, desvie dos <b>buracos</b> e ultrapasse os caminhões.<br>Bicho na pista? <b>Buzina</b> 📣!'}${recorde ? `<br><small>Recorde: ${recorde} 💎</small>` : ''}</p>
         ${fim ? `<a class="btn big" href="${DESTINO.mapa}">${DESTINO.icone} Passear em ${DESTINO.nome}</a>` : ''}
-        <p class="who">${fim ? 'Viajar de novo:' : 'Escolha o carro e quem dirige:'}</p>
-        <div class="row">${CORES.map((c, i) => `<button class="cor ${c === cor ? 'on' : ''}" data-cor="${i}" aria-label="Carro ${i + 1}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('')}</div>
+        <p class="who">${fim ? 'Viajar de novo:' : 'Quem dirige?'}</p>
         <div class="row">${turma().map((t) => `<button class="btn big" data-kid="${t.name}">🚗 ${t.name}</button>`).join('')}</div>
+        <button class="btn" data-trocar>🚙 Trocar de carro</button>
       </div>`;
       menu.hidden = false;
       acoes.hidden = true;
     }
+    const marca = (sel, b) => menu.querySelectorAll(sel).forEach((x) => x.classList.toggle('on', x === b));
     menu.addEventListener('click', (e) => {
-      const c = e.target.closest('[data-cor]');
+      const b = e.target.closest('button');
+      if (!b) return;
+      const { cor: c, modelo: m, kid } = b.dataset;
       if (c) {
-        cor = CORES[Number(c.dataset.cor)];
-        localStorage.setItem('mundo-candango-carro', c.dataset.cor);
+        cor = CORES[Number(c)];
+        localStorage.setItem(GUARDA_COR, c);
+        menu.firstChild.style.setProperty('--lata', hex(cor));
+        marca('.cor', b);
         pintaCarro();
-        menu.querySelectorAll('.cor').forEach((b) => b.classList.toggle('on', b === c));
         sfx.pop();
-        return;
-      }
-      const b = e.target.closest('[data-kid]');
-      if (b) { sfx.magic(); comeca(b.dataset.kid); }
+      } else if (m) {
+        modelo = MODELOS.find((x) => x.id === m);
+        localStorage.setItem(GUARDA_MODELO, m);
+        marca('.carro', b);
+        menu.querySelectorAll('.carro').forEach((x) => x.setAttribute('aria-pressed', x === b));
+        pintaCarro();
+        if (modelo.eletrico) sfx.eletrico(); else sfx.pop();
+      } else if ('pronto' in b.dataset) { sfx.pop(); mostraMenu(); } else if ('trocar' in b.dataset) { sfx.pop(); mostraCarros(); } else if (kid) { sfx.magic(); comeca(kid); }
     });
 
     function comeca(motorista) {
@@ -345,7 +376,7 @@ export default {
       pos = 0; vel = 0; px = alvoX = 0.5; dedo = null;
       batidas = susto = cristais = tremor = 0;
       proxBeira = 0; proxEvento = 9000; eventos = 0; bichoFeitos = 0; disco = 0; ultCidade = '';
-      sfx.jet(1.4);
+      if (modelo.eletrico) sfx.eletrico(); else sfx.jet(1.4);
       hudText();
     }
 
@@ -407,7 +438,7 @@ export default {
       const faixa = Math.random() < 0.6 ? 0.5 : -0.5;
       if (tipo === 'cristais') for (let i = 0; i < 5; i++) nasce({ tipo: 'cristal', z: z + i * 620, x: faixa, u: 5, arte: 'item_cristal' });
       else if (tipo === 'buraco') { nasce({ tipo: 'buraco', z, x: faixa, u: 3.6, arte: 'ed_buraco', chato: true }); for (let i = 0; i < 3; i++) nasce({ tipo: 'cristal', z: z - 600 + i * 620, x: -faixa, u: 5, arte: 'item_cristal' }); }
-      else if (tipo === 'vem') { const c = pick(CORES); nasce({ tipo: 'vem', z, x: -0.5, v: -1700, u: 2.5, faz: () => carro(c, true) }); } else {
+      else if (tipo === 'vem') { const c = pick(CORES); nasce({ tipo: 'vem', z, x: -0.5, v: -1700, u: 2.5, faz: () => carro(c, { frente: true }) }); } else {
         nasce({ tipo: 'caminhao', z, x: 0.5, v: 2300, u: 2.9, arte: 'ed_caminhao' });
         for (let i = 0; i < 3; i++) nasce({ tipo: 'cristal', z: z + 2600 + i * 620, x: -0.5, u: 5, arte: 'item_cristal' });
       }
@@ -646,6 +677,8 @@ export default {
       meu.alpha = susto > 0 && Math.sin(time * 30) < 0 ? 0.55 : 1;
       poeira -= dt;
       if (Math.abs(px) > 1.02 && vel > 800 && poeira <= 0) { poeira = 0.05; solta1(meu.x + rand(-120, 120), meu.y - 8, 0xd99a6a, 2); }
+      // o elétrico anda quietinho e solta umas faíscas verdes
+      if (modelo.eletrico && estado === 'dirige' && vel > 2500 && poeira <= 0) { poeira = 0.22; solta1(meu.x + pick([-1, 1]) * 125, meu.y - 14, pick([0x7ef0c8, 0xb9ff8a]), 1, 0.6); }
       for (let j = particulas.length - 1; j >= 0; j--) {
         const p = particulas[j];
         p.vida -= dt;
@@ -671,6 +704,6 @@ export default {
 
     document.getElementById('loading').remove();
     window.__estrada = { get s() { return { estado, pos, vel, px, batidas, cristais, vivos: vivos.length, naTela: naTela.length }; }, vai(p) { pos = p * FIM; proxEvento = pos + 500; while (proxBeira < beira.length && beira[proxBeira].z < pos) proxBeira++; }, vivos, evento, FIM, app };
-    mostraMenu();
+    mostraCarros();
   },
 };

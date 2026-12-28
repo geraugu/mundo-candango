@@ -2659,6 +2659,46 @@
   "h": 256,
   "res": 2
  },
+ "ed_eletrico": {
+  "w": 360,
+  "h": 256,
+  "res": 2
+ },
+ "ed_eletrico_det": {
+  "w": 360,
+  "h": 256,
+  "res": 2
+ },
+ "ed_fusca": {
+  "w": 360,
+  "h": 256,
+  "res": 2
+ },
+ "ed_fusca_det": {
+  "w": 360,
+  "h": 256,
+  "res": 2
+ },
+ "ed_picape": {
+  "w": 360,
+  "h": 256,
+  "res": 2
+ },
+ "ed_picape_det": {
+  "w": 360,
+  "h": 256,
+  "res": 2
+ },
+ "ed_kombi": {
+  "w": 360,
+  "h": 320,
+  "res": 2
+ },
+ "ed_kombi_det": {
+  "w": 360,
+  "h": 320,
+  "res": 2
+ },
  "ed_frente_det": {
   "w": 360,
   "h": 256,
