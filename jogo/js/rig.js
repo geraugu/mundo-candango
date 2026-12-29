@@ -331,7 +331,7 @@ export class Character {
     return { x: this.root.x, y: this.root.y + this.hipY * this.size };
   }
 
-  cheer() { this.jump = 0.75; }
+  cheer() { this.pulo = this.lua ? 1.7 : 0.75; this.jump = this.pulo; }   // `this.lua`: pouca gravidade (Vale da Lua à noite)
 
   pickUp() {
     this.leaveSeat();
@@ -465,11 +465,11 @@ export class Character {
           this.root.y += (dy / d) * step;
           if (Math.abs(dx) > 2) this.facing = dx < 0 ? -1 : 1;
         }
-        this.phase += dt * 10;
+        this.phase += dt * (this.lua ? 5 : 10);
         legA = Math.sin(this.phase) * 0.42;
         armL = 0.1 - Math.sin(this.phase) * 0.45;
         armR = -0.1 - Math.sin(this.phase) * 0.45;
-        bob = -Math.abs(Math.sin(this.phase)) * 6;
+        bob = -Math.abs(Math.sin(this.phase)) * (this.lua ? 48 : 6);   // na Lua, anda aos saltinhos
         break;
       }
       case 'held':
@@ -517,8 +517,9 @@ export class Character {
     const deita = DEITA * this.nado * (2 - this.nado);   // entra na água de pé e vai deitando
     if (this.jump > 0) {
       this.jump = Math.max(0, this.jump - dt);
-      const p = 1 - this.jump / 0.75;
-      bob += -Math.sin(p * Math.PI) * 50;
+      const p = 1 - this.jump / this.pulo;
+      const alto = this.pulo > 1 && (this.pose === 'idle' || this.pose === 'walk');
+      bob += -Math.sin(p * Math.PI) * (alto ? 230 : 50);
       open = true;
       armR = -2.6 + Math.sin(t * 18) * 0.35;
       if (this.nado) armR = Math.PI - deita + Math.sin(t * 18) * 0.3;            // acena para fora da água
@@ -586,7 +587,7 @@ export class Character {
     const swimming = this.pose === 'swim';
     this.shadow.visible = !airborne && !sitting && !lying && !swimming;
     this.ring.visible = this.selected && !airborne && !sitting && !lying && !swimming;
-    this.shadow.scale.set(1 + bob / 160);
+    this.shadow.scale.set(Math.max(0.35, 1 + bob / 160));
     if (this.facing !== this.ladoEstampa) this.viraEstampas();
     let giro = 1;
     if (this.giro > 0) { this.giro = Math.max(0, this.giro - dt); giro = Math.cos((0.7 - this.giro) / 0.7 * Math.PI * 4); }

@@ -41,9 +41,10 @@ v0.1/               primeiro protótipo, em SVG puro (com criador de personagem)
 A placa verde na BR-020, no alto do mapa, leva a turma de carro para a Chapada dos Veadeiros:
 dá para **dirigir até lá** (minijogo `?cena=estrada`; `&volta=1` faz o caminho de volta) ou **chegar direto**.
 Antes de dirigir a criança escolhe o carro (lista `MODELOS` em `js/scenes/estrada.js`, um deles elétrico) e a cor.
-O segundo mapa abre com `?mapa=alto-paraiso` (`js/mapa-alto-paraiso.js`) e tem quatro lugares:
-`cachoeira`, `naves` (aeroporto de naves alienígenas), `sao-jorge` e `parque-nacional`
-(achar os seis bichos nas moitas, escorregar na corredeira e ver o salto de 120 m). As partes que eles dividem
+O segundo mapa abre com `?mapa=alto-paraiso` (`js/mapa-alto-paraiso.js`) e tem cinco lugares:
+`cachoeira`, `naves` (aeroporto de naves alienígenas), `sao-jorge`, `parque-nacional`
+(achar os seis bichos nas moitas, escorregar na corredeira e ver o salto de 120 m) e `vale-da-lua`
+(nadar no poço verde, cavar poços girando a água com o dedo, a chuva que faz o rio subir e a noite na Lua, com pulos altos e um ET). As partes que eles dividem
 (serra, rede, balões de fala, cristais) ficam em `js/scenes/chapada.js`.
 
 Para gerar de novo a arte em SVG, rode `node tools/gen-poc-assets.mjs`.
