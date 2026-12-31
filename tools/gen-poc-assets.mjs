@@ -2721,6 +2721,79 @@ out('item_biscoito', 70, 84, `<path d="M35 4 A15 15 0 1 1 34.9 4Z M24 30 H46 L64
   <circle cx="35" cy="40" r="3" fill="#e63946"/><circle cx="35" cy="52" r="3" fill="#2fa35a"/>
   <path d="M9 38 Q12 42 9 44 M61 38 Q58 42 61 44 M20 74 Q23 77 26 74 M44 74 Q47 77 50 74" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`, '', 3);
 
+// =================================================================== ANO NOVO
+// Enfeites de Ano Novo (prefixo an_, usados por js/anonovo.js). O número do ano aceso é
+// desenhado no jogo, para valer em qualquer ano.
+{
+  const OLA = 'stroke="#2b2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+  // Relógio de rua: 160x380, pé em (80,380), centro do mostrador em (80,80)
+  out('an_relogio', 160, 380, `
+    <path d="M44 380 L52 356 H108 L116 380Z" fill="#3a3350" ${OLA}/>
+    <rect x="71" y="150" width="18" height="208" fill="url(#o)" ${OLA}/>
+    <rect x="62" y="230" width="36" height="14" rx="6" fill="#e2a91f" ${OLA}/>
+    <path d="M80 210 Q46 186 46 204 Q46 222 80 214 Q114 222 114 204 Q114 186 80 210Z" fill="#fff3c4" ${OLA}/>
+    <circle cx="80" cy="80" r="72" fill="url(#o)" ${OLA}/>
+    <circle cx="80" cy="80" r="57" fill="#fffaf0" stroke="#2b2340" stroke-width="3"/>
+    ${Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6; return `<circle cx="${f(80 + Math.sin(a) * 48)}" cy="${f(80 - Math.cos(a) * 48)}" r="${i % 3 ? 2.5 : 4.5}" fill="#2b2340"/>`; }).join('')}
+    <path d="M28 50 Q40 26 62 18" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>`,
+    lin('o', [[0, '#ffe08a'], [1, '#e2a91f']]), 2);
+
+  // Cacho de balões com peso no chão: 170x330, pé em (85,330)
+  const B = [[50, 120, '#c9d2da'], [120, 124, '#ffd23f'], [85, 60, '#ffffff'], [36, 62, '#ffd23f'], [134, 62, '#f3a6cf'], [85, 150, '#e2a91f']];
+  out('an_baloes', 170, 330, `
+    ${B.map(([x, y]) => `<path d="M${x} ${y + 36} Q${f((x + 85) / 2)} 230 85 296" stroke="#8a8a9a" stroke-width="2.5" fill="none"/>`).join('')}
+    ${B.map(([x, y, c]) => `<path d="M${x - 6} ${y + 42} L${x} ${y + 34} L${x + 6} ${y + 42}Z" fill="${c}" stroke="#2b2340" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="${x}" cy="${y}" rx="31" ry="37" fill="${c}" stroke="#2b2340" stroke-width="3.5"/>
+      <path d="M${x - 17} ${y - 8} Q${x - 15} ${y - 24} ${x - 3} ${y - 27}" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".85"/>`).join('')}
+    <path d="M62 328 L68 296 H102 L108 328Z" fill="#3a3350" ${OLA}/>
+    <path d="M85 298 Q62 280 62 294 Q64 306 85 299 Q106 306 108 294 Q108 280 85 298Z" fill="#ffd23f" stroke="#2b2340" stroke-width="3" stroke-linejoin="round"/>`, '', 2);
+
+  // Mesa da festa: 290x240, pé em (145,240). Uvas, suco de uva, romã e estrelinhas.
+  const uva = (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="#7d3fa8" stroke="#2b2340" stroke-width="2.5"/><circle cx="${x - 3}" cy="${y - 3}" r="2.5" fill="#fff" opacity=".7"/>`;
+  const copo = (x) => `<path d="M${x - 13} 62 H${x + 13} L${x + 9} 108 H${x - 9}Z" fill="#eaf6ff" stroke="#2b2340" stroke-width="3" stroke-linejoin="round"/><path d="M${x - 11} 74 H${x + 11} L${x + 8} 105 H${x - 8}Z" fill="#8a3fb0"/>`;
+  out('an_mesa', 290, 240, `
+    <rect x="40" y="190" width="16" height="50" fill="#8a5a32" ${OLA}/><rect x="234" y="190" width="16" height="50" fill="#8a5a32" ${OLA}/>
+    <path d="M10 108 H280 L272 206 Q252 222 232 206 Q210 222 189 206 Q167 222 145 206 Q123 222 101 206 Q80 222 58 206 Q38 222 18 206Z" fill="#ffffff" ${OLA}/>
+    <path d="M17 190 Q38 206 58 190 Q80 206 101 190 Q123 206 145 190 Q167 206 189 190 Q210 206 232 190 Q252 206 273 190" stroke="#e2a91f" stroke-width="5" fill="none"/>
+    ${[60, 145, 230].map((x) => `<path d="M${x} 134 l5 11 12 1 -9 8 3 12 -11 -7 -11 7 3 -12 -9 -8 12 -1Z" fill="#ffd23f" stroke="#c99a0a" stroke-width="2.5" stroke-linejoin="round"/>`).join('')}
+    <rect x="4" y="100" width="282" height="16" rx="8" fill="#fff3c4" ${OLA}/>
+    <path d="M36 100 Q82 116 128 100 L116 84 H48Z" fill="#c9d2da" ${OLA}/>
+    ${[[60, 80], [78, 82], [96, 80], [106, 72], [68, 66], [86, 67], [77, 52], [94, 54]].map(([x, y]) => uva(x, y)).join('')}
+    <path d="M84 44 Q88 32 100 30" stroke="#5a8a3a" stroke-width="5" fill="none" stroke-linecap="round"/>
+    ${copo(156)}${copo(192)}
+    <path d="M216 100 V64 H262 V100Z" fill="#3a3350" ${OLA}/>
+    ${[226, 239, 252].map((x, i) => `<path d="M${x} 64 L${x + (i - 1) * 8} 26" stroke="#8a8a9a" stroke-width="4" stroke-linecap="round"/><circle cx="${x + (i - 1) * 8}" cy="22" r="8" fill="#ffd23f" stroke="#c99a0a" stroke-width="2.5"/>`).join('')}`, '', 2);
+
+  // Caixa de fogos: 150x160, pé em (75,160)
+  const fog = (x, y, c, r) => `<g transform="rotate(${r} ${x} 90)"><rect x="${x - 11}" y="${y}" width="22" height="70" fill="${c}" stroke="#2b2340" stroke-width="3.5"/><path d="M${x - 11} ${y + 22} L${x + 11} ${y + 10} M${x - 11} ${y + 42} L${x + 11} ${y + 30}" stroke="#fff" stroke-width="6"/><path d="M${x - 16} ${y} L${x} ${y - 28} L${x + 16} ${y}Z" fill="#ffd23f" stroke="#2b2340" stroke-width="3.5" stroke-linejoin="round"/></g>`;
+  out('an_fogos', 150, 160, `${fog(42, 38, '#e63946', -8)}${fog(108, 38, '#2f7de1', 8)}${fog(75, 32, '#a77ae6', 0)}
+    <path d="M10 88 H140 L132 158 H18Z" fill="#3a3350" ${OLA}/>
+    <rect x="4" y="82" width="142" height="16" rx="6" fill="#ffd23f" ${OLA}/>
+    <text x="75" y="136" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" font-size="27" fill="#ffd23f">FOGOS</text>`, '', 2);
+
+  // Globo de espelhos: 130x150, pendurado pelo meio de cima
+  let esp = '';
+  for (let r = -4; r <= 4; r++) for (let k = -4; k <= 4; k++) {
+    const y = 85 + r * 13, w = Math.sqrt(Math.max(0, 1 - ((r * 13) / 60) ** 2)) * 60;
+    const x1 = 65 + Math.sin(((k - 0.5) / 4.5) * (Math.PI / 2)) * w, x2 = 65 + Math.sin(((k + 0.5) / 4.5) * (Math.PI / 2)) * w;
+    esp += `<rect x="${f(x1)}" y="${f(y - 6.5)}" width="${f(x2 - x1)}" height="13" fill="${['#eef6fb', '#b9c8d6', '#d6e2ec', '#ffe08a', '#c3b8f0', '#9fb3c6', '#ffffff'][Math.abs(r * 5 + k * 3 + 40) % 7]}" stroke="#7d8a96" stroke-width="1.5"/>`;
+  }
+  out('an_globo', 130, 150, `<rect x="54" y="0" width="22" height="26" rx="4" fill="#8a96a2" ${OLA}/><clipPath id="c"><circle cx="65" cy="85" r="58"/></clipPath>
+    <circle cx="65" cy="85" r="58" fill="#b9c8d6"/><g clip-path="url(#c)">${esp}</g><circle cx="65" cy="85" r="58" fill="none" ${OLA}/>
+    <path d="M42 56 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4Z" fill="#fff"/>`, '', 2);
+
+  // Laço dourado dos postes: 60x40, centro em (30,20)
+  out('an_laco', 60, 40, `<path d="M30 20 Q10 0 4 14 Q2 28 30 22 Q58 28 56 14 Q50 0 30 20Z" fill="#ffd23f" stroke="#a87a1a" stroke-width="2.5"/>
+    <path d="M26 22 L18 40 M34 22 L42 40" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="20" r="6" fill="#e2a91f" stroke="#a87a1a" stroke-width="2"/>`, '', 2);
+}
+// Itens de Ano Novo: vela estrelinha (a ponta que brilha fica em y=10), suco de uva e cacho de uvas
+out('item_estrelinha', 40, 104, `<path d="M20 100 V46" stroke="#8a8a9a" stroke-width="5" stroke-linecap="round"/><path d="M20 58 V14" stroke="#5b5566" stroke-width="8" stroke-linecap="round"/>
+  <path d="M20 0 l4 8 9 3 -9 4 -4 8 -4 -8 -9 -4 9 -3Z" fill="#ffd23f" stroke="#c99a0a" stroke-width="2" stroke-linejoin="round"/>`, '', 3);
+out('item_sucouva', 56, 96, `<path d="M36 20 L46 2" stroke="#ff8fd1" stroke-width="6" stroke-linecap="round"/><path d="M6 16 H50 L43 92 H13Z" fill="#eaf6ff" stroke="#2b2340" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M10 32 H46 L41 88 H15Z" fill="#8a3fb0"/><path d="M16 40 L19 78" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>`, '', 3);
+out('item_uvas', 72, 88, `<path d="M36 24 Q36 10 46 4" stroke="#6a4a26" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M38 18 Q56 4 66 16 Q56 30 38 18Z" fill="#5fae4a" stroke="#2f6a2a" stroke-width="3" stroke-linejoin="round"/>
+  ${[[18, 32], [36, 30], [54, 32], [27, 46], [45, 46], [36, 60], [20, 56], [52, 58], [36, 76]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10.5" fill="#7d3fa8" stroke="#3a1a5a" stroke-width="3"/><circle cx="${x - 3}" cy="${y - 3}" r="3" fill="#fff" opacity=".7"/>`).join('')}`, '', 3);
+
 // Pista de patinação de Natal na Torre de TV (gelo de verdade, montada em dezembro).
 // Gelo: 960x250, canto de cima em (0,0); a borda de trás (placas brancas e vermelhas)
 // fica em y 0..64 e o gelo de y 50 a 246.

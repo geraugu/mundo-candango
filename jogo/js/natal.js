@@ -1,18 +1,13 @@
 // Natal no Mundo Candango: árvores enfeitadas, pisca-piscas, presentes que abrem (sai um
 // biscoito de gengibre), quebra-nozes que fazem "nhac!" e guirlandas nas portas.
-// Sem neve: em Brasília não neva! Vale de 1º de dezembro até o Dia de Reis (6 de janeiro).
-// Para testar fora da época: ?natal=1 (ou ?natal=0 para desligar).
+// Sem neve: em Brasília não neva! Aparece sozinho de 1º a 27 de dezembro, todo ano; depois
+// entra o Ano Novo (js/anonovo.js). As datas ficam em js/epoca.js.
+// Para ver fora da época: ?epoca=natal.
 import { Container, Graphics, Rectangle } from 'pixi.js';
 import { speak } from './profissoes.js';
+import { EPOCA } from './epoca.js';
 
-export function natalAtivo(hoje = new Date()) {
-  const q = new URLSearchParams(location.search).get('natal');
-  if (q === '1') return true;
-  if (q === '0') return false;
-  const m = hoje.getMonth(), d = hoje.getDate();
-  return m === 11 || (m === 0 && d <= 6);
-}
-export const NATAL = natalAtivo();
+export const NATAL = EPOCA === 'natal';
 
 // Cores das lâmpadas
 const CORES = [0xff3b4e, 0xffd23f, 0x3fd06a, 0x3fa9ff, 0xff8fd1, 0xffffff];
@@ -221,11 +216,11 @@ export function guirlanda(ctx, x, y, s = 1, z = 0) {
 
 // ------------------------------------------------------------------ pisca-pisca nas janelas
 // Prédio da Superquadra: 14 colunas x 5 andares de janelas (mesma conta de tools/gen-poc-assets.mjs).
-function janelasSuperquadra(ctx) {
+export function janelasSuperquadra(ctx, jogos) {
   let s = 2026;
   const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const luz = piscas(ctx, { parent: ctx.backdrop });
-  const JOGOS = [CORES, [0xff3b4e, 0x3fd06a], [0xffd23f], [0x3fa9ff, 0xffffff], [0xff8fd1, 0xffd23f]];
+  const JOGOS = jogos || [CORES, [0xff3b4e, 0x3fd06a], [0xffd23f], [0x3fa9ff, 0xffffff], [0xff8fd1, 0xffd23f]];
   for (let row = 0; row < 5; row++) {
     for (let col = 0; col < 14; col++) {
       if (r() > 0.5) continue;
@@ -295,8 +290,9 @@ export function pistaDePatinacao(ctx, x0, y0 = 750) {
 
 // ------------------------------------------------------------------ cena por cena
 // Antes da cena montar: guarda onde ficam os postes de luz (eles ganham pisca-pisca).
-export function prepararNatal(ctx) {
-  if (!NATAL) return;
+// Vale para qualquer época (o Ano Novo também enfeita os postes).
+export function guardarPostes(ctx) {
+  if (!EPOCA) return;
   const postes = [];
   const place = ctx.place;
   ctx.place = (name, x, y, z, ...r) => {
@@ -304,12 +300,27 @@ export function prepararNatal(ctx) {
     if (name === 'lamp') postes.push({ x, y, z: z ?? y });
     return s;
   };
-  ctx.natal = { postes };
+  ctx.postes = postes;
+}
+
+export function enfeitarPostes(ctx, arteLaco, cores = CORES) {
+  for (const { x, y, z } of ctx.postes || []) {
+    const pole = piscas(ctx, { z: z + 1 });
+    const pts = [];
+    for (let k = 0; k <= 16; k++) pts.push({ x: x + (k % 2 ? 9 : -8), y: y - 280 + k * 16 });
+    pole.fio(pts);
+    pts.forEach((q, i) => pole.lampada(q.x, q.y + 3, cores[i % cores.length], 5));
+    const laco = ctx.sprite(arteLaco, 0.5, 0.5);
+    laco.position.set(x + 1, y - 284);
+    laco.zIndex = z + 2;
+    laco.eventMode = 'none';
+    ctx.actors.addChild(laco);
+  }
 }
 
 // x, y = pé do enfeite no chão. s = tamanho.
 const CENAS = {
-  superquadra: { arvores: [[1470, 812, 1]], quebra: [[815, 800, 0.85, 1], [998, 800, 0.85, -1]], extra: janelasSuperquadra },
+  superquadra: { arvores: [[1470, 812, 1]], quebra: [[815, 800, 0.85, 1], [998, 800, 0.85, -1]], extra: (ctx) => janelasSuperquadra(ctx) },
   esplanada: { arvores: [[2180, 805, 1]], quebra: [[1120, 805, 0.9, -1]] },
   catedral: { arvores: [[1290, 830, 0.9]], quebra: [[2700, 840, 0.9, -1]] },
   lago: { arvores: [[1950, 905, 0.8]], presentes: [[1000, 960, 4]] },
@@ -334,23 +345,7 @@ export function decorarNatal(ctx, scene) {
   if (!NATAL) return;
   const c = CENAS[scene.id] || {};
   // postes de luz: fio em espiral descendo o poste + laço vermelho no alto
-  if (ctx.natal?.postes.length) {
-    for (const { x, y, z } of ctx.natal.postes) {
-      const pole = piscas(ctx, { z: z + 1 });
-      const pts = [];
-      for (let k = 0; k <= 16; k++) {
-        const yy = y - 280 + k * 16;
-        pts.push({ x: x + (k % 2 ? 9 : -8), y: yy });
-      }
-      pole.fio(pts);
-      pts.forEach((q, i) => pole.lampada(q.x, q.y + 3, undefined, 5));
-      const laco = ctx.sprite('nt_laco', 0.5, 0.5);
-      laco.position.set(x + 1, y - 284);
-      laco.zIndex = z + 2;
-      laco.eventMode = 'none';
-      ctx.actors.addChild(laco);
-    }
-  }
+  enfeitarPostes(ctx, 'nt_laco');
   for (const [x, y, s] of c.arvores || []) arvore(ctx, x, y, s);
   for (const [x, y, s = 1, f = 1] of c.quebra || []) quebraNozes(ctx, x, y, s, { facing: f });
   for (const [x, y, t] of c.presentes || []) presente(ctx, x, y, t, 0.8);

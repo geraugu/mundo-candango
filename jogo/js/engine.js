@@ -9,7 +9,9 @@ import { sfx } from './sound.js';
 import { savedLooks, saveLook, novos, lookOf, criar, remover, MAX_NOVOS, sobrenome, salvarSobrenome, turma } from './turma.js';
 import { DEFAULT_JOB_ACTIONS, jobOf, speak } from './profissoes.js';
 import { abreAtelie, atualizaTurma, botoesRoupas } from './atelie.js';
-import { NATAL, prepararNatal, decorarNatal } from './natal.js';
+import { EPOCA } from './epoca.js';
+import { guardarPostes, decorarNatal } from './natal.js';
+import { decorarAnoNovo } from './anonovo.js';
 
 const CREW_KEY = 'mundo-candango-na-cena'; // quem passa pela porta (sessionStorage)
 
@@ -27,7 +29,10 @@ export const ITEM_DEFS = {
   mala: { file: 'item_mala', grip: [0.5, 0.1], icon: '🧳' },
   passagem: { file: 'item_passagem', grip: [0.3, 0.6], icon: '🎫' },
   paodequeijo: { file: 'item_paodequeijo', grip: [0.5, 0.5], icon: '🧀', food: true },
-  biscoito: { file: 'item_biscoito', grip: [0.5, 0.55], icon: '🍪', food: true },
+  biscoito: { file: 'item_biscoito', grip: [0.5, 0.55], icon: '🍪', food: true, epoca: 'natal' },
+  estrelinha: { file: 'item_estrelinha', grip: [0.5, 0.9], icon: '🎇', epoca: 'anonovo' },
+  sucouva: { file: 'item_sucouva', grip: [0.5, 0.7], icon: '🥤', food: true, drink: true, epoca: 'anonovo', soNaMesa: true },
+  uvas: { file: 'item_uvas', grip: [0.5, 0.3], icon: '🍇', food: true, epoca: 'anonovo' },
 };
 // O visual de cada personagem fica guardado (turma.js) e vale em todas as cenas.
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -147,6 +152,10 @@ export async function startScene(scene) {
     surfaces: [],                 // tampos onde dá para pôr objetos: { x1, x2, y, z }
     itemTaps: {},                 // toque num objeto solto: (it) => true se já cuidou do toque
     onItemDrop: [],               // soltar um objeto: (it, wp) => true se já cuidou dele
+    // pedaço do mundo que está na tela agora
+    get tela() { return { x: camX, y: camY, w: app.screen.width / viewScale, h: app.screen.height / viewScale }; },
+    get ehNoite() { return !!nightTarget; },
+    noite(liga) { if (!!nightTarget !== liga) document.getElementById('night').click(); },
     get dragItem() { return drag?.type === 'item' && drag.moved ? drag.item : null; },
     // "fonte" de objetos (caixa, saquinho de sementes…): arrastou, sai um objeto novo no dedo.
     // cria(wp) devolve o objeto (ou null, se não há nada para tirar).
@@ -545,9 +554,10 @@ export async function startScene(scene) {
   let nightTarget = 0;
 
   // ---------------------------------------------------------- monta a cena
-  prepararNatal(ctx);
+  guardarPostes(ctx);
   await scene.build(ctx);
   decorarNatal(ctx, scene);
+  decorarAnoNovo(ctx, scene);
   // a turma criada no ➕ entra em toda cena, perto de quem já está lá
   const freeSpot = (x0, i) => {
     for (let k = 0; k < 12; k++) {
@@ -1609,9 +1619,9 @@ export async function startScene(scene) {
     e.currentTarget.textContent = nightTarget ? '☀️' : '🌙';
     sfx.magic();
   });
-  // biscoito de gengibre só na época do Natal (em toda cena)
-  const spawnable = (scene.items ?? Object.keys(ITEM_DEFS)).filter((k) => k !== 'biscoito');
-  if (NATAL) spawnable.push('biscoito');
+  // objetos de época (biscoito no Natal, estrelinha no Ano Novo) aparecem em toda cena, só na data
+  const spawnable = (scene.items ?? Object.keys(ITEM_DEFS)).filter((k) => !ITEM_DEFS[k].epoca);
+  if (EPOCA) spawnable.push(...Object.keys(ITEM_DEFS).filter((k) => ITEM_DEFS[k].epoca === EPOCA && !ITEM_DEFS[k].soNaMesa));
   document.getElementById('spawn').innerHTML = spawnable
     .map((k) => `<button class="btn round" data-item="${k}" aria-label="${k}">${ITEM_DEFS[k].icon}</button>`).join('');
   document.getElementById('spawn').addEventListener('click', (e) => {

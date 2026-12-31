@@ -1,6 +1,7 @@
 // Carrega a arte listada em assets/manifest.json e cria sprites no tamanho "lógico"
 // de cada arquivo (independente da resolução usada para rasterizar o SVG).
 import { Assets, Sprite } from 'pixi.js';
+import { EPOCA } from './epoca.js';
 
 let manifest = {};
 const textures = {};
@@ -10,6 +11,8 @@ const textures = {};
 // numa resolução menor para caber.
 // Prefixos de arte que pertencem a uma cena só (tv_ = Torre, pa_ = Pastelaria...).
 const SCENE_ART = ['ap', 'pq', 'pa', 'es', 'tv', 'as', 'lg', 'am', 'ct', 'ar', 'pl', 'pc', 'ae', 'ai', 'au', 'af', 'el', 'ax', 'ag', 'td', 'eo', 'lb', 'ho', 'hp', 'co', 'cv', 'cc', 'cp', 'vl', 'nv', 'sj', 'ed'];
+// Enfeites de época: só carregam na data (os do Natal ficam guardados para o ano que vem).
+const EPOCA_ART = { nt: 'natal', an: 'anonovo' };
 // `art`: prefixos (ou nomes completos, como 'eo_maca') que a cena atual usa; a arte das outras cenas não é carregada
 // (abre bem mais rápido em tablet antigo). `maxRes`: limite de nitidez.
 // `only` (opcional): função que diz exatamente quais artes carregar (os minijogos
@@ -21,6 +24,7 @@ export async function loadAll(base, onProgress, maxSize = 4096, opts = {}) {
   const queue = Object.keys(manifest).filter((k) => {
     if (only) return only(k);
     const pre = k.split('_')[0];
+    if (EPOCA_ART[pre]) return EPOCA_ART[pre] === EPOCA;
     return !SCENE_ART.includes(pre) || art.includes(pre) || art.includes(k);
   });
   const total = queue.length;
