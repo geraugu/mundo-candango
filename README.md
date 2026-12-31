@@ -36,6 +36,12 @@ tools/              gerador da arte em SVG e limpador de fundo dos PNGs do Figma
 v0.1/               primeiro protótipo, em SVG puro (com criador de personagem)
 ```
 
+### Decoração de época
+
+O jogo troca de decoração sozinho, pela data do aparelho (`js/epoca.js`): **Natal** de 1º a 27 de dezembro
+(`js/natal.js`, arte `nt_`) e **Ano Novo** de 28 de dezembro a 10 de janeiro (`js/anonovo.js`, arte `an_`).
+Para ver fora da data: `?epoca=natal`, `?epoca=anonovo` ou `?epoca=nenhuma` no endereço da cena.
+
 ### Viagem a Alto Paraíso
 
 A placa verde na BR-020, no alto do mapa, leva a turma de carro para a Chapada dos Veadeiros:

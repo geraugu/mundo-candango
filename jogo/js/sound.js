@@ -57,6 +57,9 @@ export const sfx = {
   pandeiro: () => { tone(150, 0.12, 'sine', 0.16, -60); [0, 0.03, 0.06].forEach((d) => tone(5200 + Math.random() * 1500, 0.07, 'square', 0.018, -900, d)); },
   agua: () => { for (let i = 0; i < 8; i++) tone(700 + Math.random() * 900, 0.07, 'sine', 0.05, 350, i * 0.06); },
   bolhas: () => { for (let i = 0; i < 9; i++) tone(260 + Math.random() * 500, 0.09, 'sine', 0.08, 420, i * 0.09); },
+  // fogos sem estampido: assobio fininho e um brilho de sininhos
+  fogueteSobe: () => tone(500, 0.7, 'sine', 0.025, 900),
+  fogueteAbre: () => [1320, 1760, 2093, 2637].forEach((f, i) => tone(f, 0.35, 'sine', 0.03, -200, i * 0.05)),
   estouro: () => { tone(120, 0.5, 'sawtooth', 0.07, -70); tone(90, 0.7, 'square', 0.04, -40, 0.05); },
   ossos: () => [0, 0.09, 0.18, 0.3, 0.39, 0.48].forEach((d, i) => tone([900, 1200, 760, 1050, 1350, 840][i], 0.05, 'square', 0.05, -200, d)),
   // canto da seriema: gargalhada que vai descendo
